@@ -1,0 +1,3404 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>HOME GROW: Botanical Lab</title>
+    <style>
+        /* ============================================================================
+           DARK GLASSMORPHISM / BOTANICAL LAB STUDIO DESIGN SYSTEM (INLINE CSS)
+           ============================================================================ */
+        :root {
+            --bg-void: #020504;
+            --bg-app: #060b09;
+            --panel-card: rgba(13, 23, 19, 0.90);
+            --panel-sub: rgba(8, 15, 12, 0.95);
+            --border-dim: rgba(52, 211, 153, 0.16);
+            --border-hi: rgba(52, 211, 153, 0.40);
+
+            --text-main: #ecfdf5;
+            --text-mint: #a7f3d0;
+            --text-muted: #94a3b8;
+
+            --emerald: #10b981;
+            --emerald-hi: #34d399;
+            --cyan: #06b6d4;
+            --cyan-hi: #22d3ee;
+            --amber: #f59e0b;
+            --amber-hi: #fbbf24;
+            --rose: #f43f5e;
+            --rose-hi: #fb7185;
+            --purple: #a855f7;
+            --purple-hi: #c084fc;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            background-color: var(--bg-void);
+            color: var(--text-main);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            overflow: hidden;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .mono {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+            font-variant-numeric: tabular-nums;
+        }
+
+        #app-shell {
+            width: 100%;
+            max-width: 480px;
+            height: 100dvh;
+            background-color: var(--bg-app);
+            background-image:
+                radial-gradient(circle at 50% 0%, rgba(16, 185, 129, 0.16) 0%, transparent 50%),
+                radial-gradient(circle at 90% 95%, rgba(6, 182, 212, 0.10) 0%, transparent 45%);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+            border-left: 1px solid var(--border-dim);
+            border-right: 1px solid var(--border-dim);
+            box-shadow: 0 0 80px rgba(0, 0, 0, 0.96);
+        }
+
+        /* Horní telemetrická hlavička */
+        header {
+            background: linear-gradient(180deg, rgba(19, 31, 26, 0.97) 0%, rgba(9, 16, 13, 0.95) 100%);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-bottom: 1px solid var(--border-hi);
+            padding: 7px 10px 8px;
+            flex-shrink: 0;
+            z-index: 20;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.55);
+        }
+
+        .hdr-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 5px;
+            margin-bottom: 6px;
+        }
+
+        .brand-wrap {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            min-width: 0;
+        }
+
+        .brand-logo {
+            width: 32px;
+            height: 32px;
+            border-radius: 9px;
+            background: radial-gradient(circle at 30% 25%, #34d399 0%, #065f46 72%, #022c22 100%);
+            border: 1px solid rgba(110, 231, 183, 0.55);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            box-shadow: 0 3px 10px rgba(16, 185, 129, 0.25), inset 0 1px 2px rgba(255, 255, 255, 0.35);
+        }
+
+        .brand-title {
+            font-size: 13px;
+            font-weight: 800;
+            letter-spacing: 0.02em;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .brand-pill {
+            font-size: 9px;
+            font-weight: 700;
+            color: var(--cyan-hi);
+            background: rgba(6, 182, 212, 0.14);
+            border: 1px solid rgba(34, 211, 238, 0.32);
+            padding: 1px 5px;
+            border-radius: 5px;
+        }
+
+        .live-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background-color: var(--emerald-hi);
+            box-shadow: 0 0 8px var(--emerald-hi);
+            animation: pulseDot 2s infinite;
+        }
+
+        @keyframes pulseDot {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.35; transform: scale(0.75); }
+        }
+
+        .clock-line {
+            font-size: 10px;
+            color: var(--text-mint);
+            margin-top: 1px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .hdr-actions {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            flex-shrink: 0;
+        }
+
+        .tele-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 5px;
+        }
+
+        .tele-box {
+            background: linear-gradient(180deg, rgba(16, 27, 22, 0.94) 0%, rgba(9, 16, 13, 0.96) 100%);
+            border: 1px solid var(--border-dim);
+            border-radius: 8px;
+            padding: 4px 7px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 4px;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+        }
+
+        .tele-lbl {
+            font-size: 8.5px;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .tele-val {
+            font-size: 11px;
+            font-weight: 800;
+            color: var(--text-main);
+        }
+
+        /* Hlavní plocha */
+        main {
+            flex: 1;
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding: 8px 10px 22px;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        main::-webkit-scrollbar { width: 4px; }
+        main::-webkit-scrollbar-thumb { background: rgba(52, 211, 153, 0.25); border-radius: 4px; }
+
+        .tab-section {
+            display: none;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .tab-section.active { display: flex; }
+
+        .card {
+            background: var(--panel-card);
+            border: 1px solid var(--border-dim);
+            border-radius: 14px;
+            padding: 10px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+        }
+
+        .card-hi {
+            background: linear-gradient(165deg, rgba(22, 39, 32, 0.94) 0%, rgba(11, 20, 16, 0.94) 100%);
+            border-color: var(--border-hi);
+        }
+
+        .sub-box {
+            background: var(--panel-sub);
+            border: 1px solid rgba(52, 211, 153, 0.14);
+            border-radius: 10px;
+            padding: 8px 10px;
+        }
+
+        .sec-hdr {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+
+        .sec-title {
+            font-size: 13px;
+            font-weight: 800;
+            color: var(--text-main);
+        }
+
+        .sec-sub {
+            font-size: 11px;
+            color: var(--text-muted);
+            line-height: 1.35;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            font-size: 9.5px;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 6px;
+            background-color: rgba(255, 255, 255, 0.06);
+            color: var(--text-main);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            white-space: nowrap;
+        }
+
+        /* Tlačítka */
+        button {
+            font-family: inherit;
+            cursor: pointer;
+            border: none;
+            outline: none;
+            transition: transform 0.08s ease, opacity 0.15s ease, background-color 0.15s ease;
+        }
+
+        button:active:not(:disabled) { transform: scale(0.96); }
+        button:disabled { opacity: 0.36; cursor: not-allowed; }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            border-radius: 9px;
+            font-weight: 700;
+            font-size: 11px;
+            padding: 7px 10px;
+            min-height: 36px;
+            color: var(--text-main);
+            background: linear-gradient(180deg, rgba(31, 52, 43, 0.95) 0%, rgba(19, 34, 28, 0.95) 100%);
+            border: 1px solid var(--border-dim);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        }
+
+        .btn-xs {
+            min-height: 26px;
+            padding: 3px 7px;
+            font-size: 10px;
+            border-radius: 7px;
+        }
+
+        .btn-emerald {
+            background: linear-gradient(180deg, #10b981 0%, #059669 100%);
+            color: #022015;
+            border-color: var(--emerald-hi);
+            box-shadow: 0 3px 10px rgba(16, 185, 129, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+        }
+
+        .btn-cyan {
+            background: linear-gradient(180deg, rgba(6, 182, 212, 0.28) 0%, rgba(8, 145, 178, 0.22) 100%);
+            color: var(--cyan-hi);
+            border-color: rgba(34, 211, 238, 0.45);
+        }
+
+        .btn-amber {
+            background: linear-gradient(180deg, rgba(245, 158, 11, 0.28) 0%, rgba(217, 119, 6, 0.22) 100%);
+            color: var(--amber-hi);
+            border-color: rgba(251, 191, 36, 0.45);
+        }
+
+        .btn-purple {
+            background: linear-gradient(180deg, rgba(168, 85, 247, 0.28) 0%, rgba(126, 34, 206, 0.22) 100%);
+            color: #e9d5ff;
+            border-color: rgba(192, 132, 252, 0.45);
+        }
+
+        .btn-rose {
+            background: linear-gradient(180deg, rgba(244, 63, 94, 0.28) 0%, rgba(190, 18, 60, 0.22) 100%);
+            color: #fecdd3;
+            border-color: rgba(251, 113, 133, 0.45);
+        }
+
+        /* =========================================================================
+           EMBEDDED 3D STUDIO ARTWORK VIEWPORTS (100% SELF-CONTAINED DATA-URI SVGs)
+           ========================================================================= */
+        .scene-frame {
+            background-color: #040706;
+            border: 1px solid var(--border-hi);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        }
+
+        .scene-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            padding: 7px 10px;
+            background: linear-gradient(180deg, rgba(16, 28, 23, 0.96) 0%, rgba(9, 16, 13, 0.96) 100%);
+            border-bottom: 1px solid var(--border-dim);
+        }
+
+        .cycle-switch {
+            display: flex;
+            background-color: #030605;
+            border: 1px solid var(--border-dim);
+            border-radius: 8px;
+            padding: 2px;
+            gap: 2px;
+            flex-shrink: 0;
+        }
+
+        .cycle-btn {
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 10px;
+            font-weight: 800;
+            color: var(--text-muted);
+            background: transparent;
+            min-height: 25px;
+        }
+
+        .cycle-btn.veg-on {
+            background: linear-gradient(180deg, #38bdf8, #0284c7);
+            color: #031926;
+            box-shadow: 0 0 10px rgba(56, 189, 248, 0.45);
+        }
+
+        .cycle-btn.bloom-on {
+            background: linear-gradient(180deg, #fb923c, #ea580c);
+            color: #240c02;
+            box-shadow: 0 0 10px rgba(249, 115, 22, 0.45);
+        }
+
+        .scene-viewport {
+            position: relative;
+            width: 100%;
+            background: #030605;
+            overflow: hidden;
+        }
+
+        .scene-art {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+            display: block;
+            transition: opacity 0.3s ease, transform 0.45s ease;
+        }
+
+        .scene-vignette {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            box-shadow: inset 0 0 26px rgba(2, 6, 5, 0.85);
+            background: linear-gradient(180deg, rgba(3, 6, 5, 0.14) 0%, transparent 18%, transparent 78%, rgba(3, 6, 5, 0.72) 100%);
+        }
+
+        /* Živé skleněné HUD překryvy přes 3D scénu pěstírny */
+        .hud-probe {
+            position: absolute;
+            top: 41%;
+            right: 14px;
+            background: rgba(6, 15, 13, 0.84);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1px solid rgba(52, 211, 153, 0.60);
+            border-radius: 9px;
+            padding: 5px 8px;
+            text-align: center;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.80);
+            pointer-events: none;
+        }
+
+        .hud-moisture-tube {
+            position: absolute;
+            bottom: 24px;
+            right: 22%;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            background: rgba(6, 15, 13, 0.80);
+            backdrop-filter: blur(6px);
+            border: 1px solid rgba(56, 189, 248, 0.50);
+            border-radius: 99px;
+            padding: 4px 8px 4px 4px;
+            pointer-events: none;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.75);
+        }
+
+        .tube-track {
+            width: 6px;
+            height: 28px;
+            background: #020605;
+            border-radius: 99px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+        }
+
+        .tube-fill {
+            width: 100%;
+            background: linear-gradient(180deg, #38bdf8, #0284c7);
+            border-radius: 99px;
+            transition: height 0.3s ease;
+        }
+
+        .hud-stage-pill {
+            position: absolute;
+            bottom: 10px;
+            left: 10px;
+            background: rgba(6, 14, 11, 0.84);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(52, 211, 153, 0.38);
+            border-radius: 8px;
+            padding: 4px 8px;
+            font-size: 10px;
+            font-weight: 700;
+            color: var(--text-main);
+            pointer-events: none;
+        }
+
+        .jar-thumb {
+            width: 42px;
+            height: 48px;
+            border-radius: 8px;
+            border: 1px solid rgba(52, 211, 153, 0.32);
+            background: #030706;
+            object-fit: cover;
+            flex-shrink: 0;
+        }
+
+        .fx-droplets {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 24px;
+            animation: dropFade 1.1s ease-out forwards;
+        }
+
+        @keyframes dropFade {
+            0% { opacity: 1; transform: translateY(-25px) scale(0.9); }
+            100% { opacity: 0; transform: translateY(35px) scale(1.15); }
+        }
+
+        /* Výběr slotů 1-4 */
+        .slots-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+        }
+
+        .slot-btn {
+            background: var(--panel-card);
+            border: 1px solid var(--border-dim);
+            border-radius: 10px;
+            padding: 5px 4px;
+            text-align: center;
+            font-size: 10px;
+            color: var(--text-muted);
+            min-height: 41px;
+        }
+
+        .slot-btn.selected {
+            border-color: var(--emerald-hi);
+            background: rgba(16, 185, 129, 0.18);
+            color: var(--text-main);
+            box-shadow: 0 0 12px rgba(16, 185, 129, 0.24);
+        }
+
+        .slot-btn.locked { opacity: 0.34; }
+
+        /* Progress bary */
+        .prog-track {
+            width: 100%;
+            height: 7px;
+            background-color: #030605;
+            border-radius: 99px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .prog-fill {
+            height: 100%;
+            border-radius: 99px;
+            transition: width 0.25s ease;
+        }
+
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+
+        .cat-filters {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 5px;
+        }
+
+        .cat-pill {
+            padding: 6px 2px;
+            border-radius: 8px;
+            font-size: 10px;
+            font-weight: 700;
+            background-color: var(--panel-sub);
+            color: var(--text-muted);
+            border: 1px solid var(--border-dim);
+            text-align: center;
+            min-height: 28px;
+        }
+
+        .cat-pill.active {
+            background: linear-gradient(180deg, #10b981, #059669);
+            color: #022015;
+            border-color: var(--emerald-hi);
+        }
+
+        /* Spodní navigace */
+        nav {
+            background: linear-gradient(180deg, rgba(12, 20, 17, 0.96) 0%, rgba(6, 11, 9, 0.98) 100%);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-top: 1px solid var(--border-hi);
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 4px;
+            padding: 5px 8px 8px;
+            flex-shrink: 0;
+            z-index: 20;
+        }
+
+        .nav-tab {
+            background-color: transparent;
+            border: 1px solid transparent;
+            border-radius: 10px;
+            padding: 5px 2px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            color: var(--text-muted);
+            position: relative;
+            min-height: 48px;
+        }
+
+        .nav-tab.active {
+            background: linear-gradient(180deg, rgba(16, 185, 129, 0.22) 0%, rgba(16, 185, 129, 0.10) 100%);
+            border-color: rgba(52, 211, 153, 0.45);
+            color: var(--emerald-hi);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+        }
+
+        .nav-svg {
+            width: 19px;
+            height: 19px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 1.9;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .nav-txt { font-size: 10px; font-weight: 700; }
+
+        .nav-dot {
+            position: absolute;
+            top: 4px;
+            right: 12px;
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background-color: var(--amber-hi);
+            box-shadow: 0 0 6px var(--amber-hi);
+        }
+
+        /* Modály a Toasty */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background-color: rgba(2, 5, 4, 0.90);
+            backdrop-filter: blur(8px);
+            z-index: 100;
+            align-items: center;
+            justify-content: center;
+            padding: 14px;
+        }
+
+        .modal-overlay.open { display: flex; }
+
+        .modal-card {
+            background: rgba(14, 24, 20, 0.98);
+            border: 1px solid var(--border-hi);
+            border-radius: 16px;
+            width: 100%;
+            max-width: 430px;
+            padding: 14px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.95);
+            max-height: 88dvh;
+            overflow-y: auto;
+        }
+
+        #toast-container {
+            position: fixed;
+            top: 96px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 95;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            pointer-events: none;
+            width: 90%;
+            max-width: 370px;
+        }
+
+        .toast-item {
+            background: rgba(13, 25, 20, 0.96);
+            color: var(--text-main);
+            border: 1px solid var(--emerald-hi);
+            border-radius: 10px;
+            padding: 8px 12px;
+            font-size: 11px;
+            font-weight: 700;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.82);
+            text-align: center;
+            transition: opacity 0.25s ease, transform 0.25s ease;
+        }
+
+        textarea {
+            width: 100%;
+            background-color: var(--panel-sub);
+            color: var(--emerald-hi);
+            border: 1px solid var(--border-dim);
+            border-radius: 10px;
+            padding: 8px;
+            font-size: 11px;
+            resize: none;
+        }
+
+        .buyer-avatar {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 13px;
+            flex-shrink: 0;
+            box-shadow: inset 0 2px 5px rgba(255, 255, 255, 0.25), 0 3px 8px rgba(0, 0, 0, 0.55);
+        }
+    </style>
+</head>
+<body>
+
+<div id="app-shell">
+    <!-- HORNÍ TELEMETRICKÁ HLAVIČKA -->
+    <header>
+        <div class="hdr-top">
+            <div class="brand-wrap">
+                <div class="brand-logo" title="HOME GROW: Botanical Lab">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ecfdf5" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 22v-9"/>
+                        <path d="M12 13c-4 0-7-2.5-7-6 3.5 0 6 2 7 6z"/>
+                        <path d="M12 13c4 0 7-2.5 7-6-3.5 0-6 2-7 6z"/>
+                        <path d="M12 9c-2-3.5-1.5-6.5 0-8 1.5 1.5 2 4.5 0 8z"/>
+                    </svg>
+                </div>
+                <div style="min-width:0;">
+                    <div class="brand-title">
+                        <span>HOME GROW</span>
+                        <span class="brand-pill">Botanical Lab</span>
+                        <span class="live-dot" title="Synchronizováno se skutečným časem"></span>
+                    </div>
+                    <div id="hud-real-clock" class="clock-line mono">Načítám hodiny...</div>
+                </div>
+            </div>
+
+            <div class="hdr-actions">
+                <button onclick="fastForwardHours(1)" class="btn btn-xs btn-cyan mono" title="Posunout čas o +1 hodinu">+1h</button>
+                <button onclick="fastForwardHours(6)" class="btn btn-xs btn-cyan mono" title="Posunout čas o +6 hodin">+6h</button>
+                <button onclick="openSaveModal()" class="btn btn-xs" title="Nastavení & Save">⚙️</button>
+            </div>
+        </div>
+
+        <div class="tele-grid">
+            <div class="tele-box">
+                <span class="tele-lbl">Hotovost</span>
+                <span id="hud-cash" class="tele-val mono" style="color:var(--emerald-hi);">2 500 Kč</span>
+            </div>
+            <div class="tele-box">
+                <span class="tele-lbl">Reputace</span>
+                <span id="hud-rep" class="tele-val mono" style="color:var(--purple-hi);">5/100 ★</span>
+            </div>
+            <div class="tele-box">
+                <span class="tele-lbl">Příkon</span>
+                <span id="hud-watts" class="tele-val mono">64 W</span>
+            </div>
+            <div class="tele-box">
+                <span class="tele-lbl">Teplota</span>
+                <span id="hud-temp" class="tele-val mono" style="color:var(--cyan-hi);">22.5 °C</span>
+            </div>
+            <div class="tele-box">
+                <span class="tele-lbl">Vlhkost</span>
+                <span id="hud-hum" class="tele-val mono" style="color:var(--cyan-hi);">55 %</span>
+            </div>
+            <div class="tele-box">
+                <span class="tele-lbl">Zápach</span>
+                <span id="hud-odor" class="tele-val mono" style="color:var(--amber-hi);">0 %</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- HLAVNÍ OBSAH (5 ZÁLOŽEK S VESTAVĚNOU 3D STUDIO GRAFIKOU) -->
+    <main>
+        <!-- 1. ZÁLOŽKA: PĚSTÍRNA -->
+        <section id="sec-grow" class="tab-section active">
+            <div class="scene-frame">
+                <div class="scene-header">
+                    <div style="min-width:0;">
+                        <div id="stage-tent-name" class="sec-title" style="font-size:12px;">Skříň v komoře (60×60×140)</div>
+                        <div id="stage-gear-line" class="sec-sub" style="font-size:10px;">Zářivka CFL 65W • Plastový květináč 11L</div>
+                    </div>
+                    <div class="cycle-switch" title="Světelný režim: 6500K Veg vs 3000K+660nm Květ">
+                        <button id="btn-cycle-veg" onclick="setLightCycle('18/6')" class="cycle-btn veg-on">☀️ 18/6</button>
+                        <button id="btn-cycle-bloom" onclick="setLightCycle('12/12')" class="cycle-btn">🌺 12/12</button>
+                    </div>
+                </div>
+
+                <!-- 3D Pěstební stan s embedovanou grafikou a živými HUD překryvy -->
+                <div class="scene-viewport" style="height:295px;">
+                    <img id="img-grow" class="scene-art" alt="Pěstírna 3D" />
+                    <div class="scene-vignette"></div>
+
+                    <!-- Plovoucí digitální sonda teploty & vlhkosti -->
+                    <div class="hud-probe mono">
+                        <div id="probe-temp" style="font-size:10px; font-weight:800; color:var(--emerald-hi);">22.5°C</div>
+                        <div id="probe-hum" style="font-size:9.5px; font-weight:800; color:var(--cyan-hi);">55% RH</div>
+                    </div>
+
+                    <!-- Trubicový ukazatel vlhkosti substrátu u květináče -->
+                    <div id="hud-moisture-wrap" class="hud-moisture-tube">
+                        <div class="tube-track">
+                            <div id="hud-moisture-fill" class="tube-fill" style="height:76%;"></div>
+                        </div>
+                        <span id="hud-moisture-txt" class="mono" style="font-size:9.5px; font-weight:800; color:var(--cyan-hi);">76%</span>
+                    </div>
+
+                    <!-- Štítek fáze růstu -->
+                    <div id="hud-stage-pill" class="hud-stage-pill mono">🌱 #1 Auto Northern Light • 22%</div>
+
+                    <!-- Animace zalití / hnojení -->
+                    <div id="fx-overlay"></div>
+                </div>
+            </div>
+
+            <!-- Výběr slotů 1-4 -->
+            <div id="slots-selector" class="slots-row"></div>
+
+            <!-- Ovládání vybrané rostliny -->
+            <div id="pot-detail-card" class="card card-hi"></div>
+
+            <!-- Klima & Riziko plísně -->
+            <div class="card">
+                <div class="sec-hdr" style="margin-bottom:5px;">
+                    <span class="sec-title" style="font-size:12px;">🌡️ Klima stanu &amp; Riziko plísně</span>
+                    <span id="climate-badge" class="badge" style="color:var(--emerald-hi);">✓ Ideální podmínky</span>
+                </div>
+                <div style="display:flex; align-items:center; gap:8px; margin-bottom:5px;">
+                    <span style="font-size:10px; color:var(--text-muted); white-space:nowrap;">Riziko plísně:</span>
+                    <div class="prog-track" style="flex:1;">
+                        <div id="mold-risk-bar" class="prog-fill" style="width:0%; background:var(--emerald);"></div>
+                    </div>
+                    <span id="mold-risk-val" class="mono" style="font-size:10px; font-weight:800; color:var(--emerald-hi);">0 %</span>
+                </div>
+                <p id="climate-note" class="sec-sub"></p>
+            </div>
+        </section>
+
+        <!-- 2. ZÁLOŽKA: SEMÍNKA (SEED VAULT VITRÍNA) -->
+        <section id="sec-seeds" class="tab-section">
+            <div class="scene-frame">
+                <div class="scene-header">
+                    <div>
+                        <div class="sec-title" style="font-size:12px;">❄️ Seed Vault — Chladicí vitrína</div>
+                        <div class="sec-sub" style="font-size:10px;">15 šlechtěných linií • Reálný cyklus ~19 až 28 hodin</div>
+                    </div>
+                    <span class="badge mono" style="color:var(--cyan-hi);">2.0 °C • 40% RH</span>
+                </div>
+                <div class="scene-viewport" style="height:205px;">
+                    <img id="img-seeds" class="scene-art" alt="Seed Vault 3D" />
+                    <div class="scene-vignette"></div>
+                </div>
+            </div>
+
+            <div class="card card-hi" style="padding:8px 10px;">
+                <div class="cat-filters">
+                    <button id="flt-all" onclick="setSeedFilter('all')" class="cat-pill active">Vše (15)</button>
+                    <button id="flt-auto" onclick="setSeedFilter('auto')" class="cat-pill">Auto</button>
+                    <button id="flt-fem" onclick="setSeedFilter('fem')" class="cat-pill">Fem</button>
+                    <button id="flt-fast" onclick="setSeedFilter('fast')" class="cat-pill">Fast ⚡</button>
+                    <button id="flt-cali" onclick="setSeedFilter('cali')" class="cat-pill">Cali/F1</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="sec-sub" style="margin-bottom:6px; font-weight:700;">🎒 Zásoba zakoupených semínek:</div>
+                <div id="owned-seeds-wrap" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+            </div>
+
+            <div id="catalog-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+        </section>
+
+        <!-- 3. ZÁLOŽKA: OBCHOD (GROW SHOP 3D) -->
+        <section id="sec-gear" class="tab-section">
+            <div class="scene-frame">
+                <div class="scene-header">
+                    <div>
+                        <div class="sec-title" style="font-size:12px;">🏪 GROW SHOP — Technika &amp; Substráty</div>
+                        <div class="sec-sub" style="font-size:10px;">7 kategorií profesionální výbavy pro domácí pěstírnu</div>
+                    </div>
+                    <span class="badge" style="color:var(--emerald-hi);">Skladem</span>
+                </div>
+                <div class="scene-viewport" style="height:205px;">
+                    <img id="img-shop" class="scene-art" alt="Grow Shop 3D" />
+                    <div class="scene-vignette"></div>
+                </div>
+            </div>
+
+            <div id="gear-categories-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+        </section>
+
+        <!-- 4. ZÁLOŽKA: SUŠÁRNA & ZAVAŘOVAČKY -->
+        <section id="sec-dry" class="tab-section">
+            <div class="scene-frame">
+                <div class="scene-header">
+                    <div>
+                        <div class="sec-title" style="font-size:12px;">🕸️ Sušicí komora &amp; Zrání ve skle</div>
+                        <div class="sec-sub" style="font-size:10px;">Sušení hlavou dolů + Boveda 62% curing</div>
+                    </div>
+                    <span id="nets-cap-badge" class="badge mono" style="color:var(--amber-hi);">0 / 1 pater</span>
+                </div>
+                <div class="scene-viewport" style="height:205px;">
+                    <img id="img-dry" class="scene-art" alt="Sušicí komora 3D" />
+                    <div class="scene-vignette"></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="sec-hdr">
+                    <span class="sec-title">1. Čerstvá sklizeň (Mokré květy)</span>
+                    <span class="badge">Ke sušení</span>
+                </div>
+                <p class="sec-sub" style="margin-bottom:8px;">Pověs čerstvé květy na sušicí síť (~6 h). Vyschnou na 25 % své mokré váhy.</p>
+                <div id="wet-list" style="display:flex; flex-direction:column; gap:6px;"></div>
+            </div>
+
+            <div class="card">
+                <div class="sec-hdr">
+                    <span class="sec-title">2. Závěsné sušicí sítě</span>
+                    <span class="sec-sub">Průběh sušení</span>
+                </div>
+                <div id="nets-list" style="display:flex; flex-direction:column; gap:6px;"></div>
+            </div>
+
+            <div class="card">
+                <div class="sec-hdr">
+                    <span class="sec-title">3. Zavařovačky (Curing &amp; Boveda 62%)</span>
+                    <span id="curing-tier-badge" class="badge" style="color:var(--cyan-hi);">Základní uložení</span>
+                </div>
+                <p class="sec-sub" style="margin-bottom:8px;">Ve sklenicích úroda dozrává (+6 h na úroveň: Sušené → Vyzrálé → Top Shelf). Pravidelně ji odvětrej (Burp)!</p>
+                <div id="jars-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+            </div>
+
+            <div id="rosin-section" class="card" style="display:none;">
+                <div class="sec-hdr">
+                    <span class="sec-title" style="color:var(--amber-hi);">🔥 Hydraulický Rosin Press</span>
+                    <span class="badge" style="color:var(--amber-hi);">Live Rosin</span>
+                </div>
+                <p class="sec-sub" style="margin-bottom:8px;">Slisuj 5 g květů ze sklenice za tepla na 1 g čistého Live Rosinu (hodnota 1 750 Kč/g).</p>
+                <div id="rosin-list" style="display:flex; flex-direction:column; gap:6px;"></div>
+            </div>
+        </section>
+
+        <!-- 5. ZÁLOŽKA: FIRMIČKA & REPUTACE -->
+        <section id="sec-biz" class="tab-section">
+            <div class="scene-frame">
+                <div class="scene-header">
+                    <div>
+                        <div class="sec-title" style="font-size:12px;">💼 Botanical Club &amp; Malá firmička</div>
+                        <div id="biz-tier-name" class="sec-sub" style="font-size:10px;">Začínající domácí pěstitel</div>
+                    </div>
+                    <span id="biz-rep-badge" class="badge mono" style="color:var(--purple-hi); font-size:11px;">5 / 100 ★</span>
+                </div>
+                <div class="scene-viewport" style="height:195px;">
+                    <img id="img-biz" class="scene-art" alt="Botanical Club 3D" />
+                    <div class="scene-vignette"></div>
+                </div>
+                <div style="padding:7px 10px; background:rgba(10,17,14,0.96); border-top:1px solid var(--border-dim);">
+                    <div class="prog-track">
+                        <div id="biz-rep-bar" class="prog-fill" style="width:5%; background:linear-gradient(90deg, var(--emerald), var(--purple));"></div>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; font-size:10px; color:var(--text-muted); margin-top:4px;">
+                        <span>Vyšší reputace zvedá výkupní ceny i limity odběru</span>
+                        <span id="biz-price-bonus" class="mono" style="color:var(--emerald-hi);">Bonus: +2%</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="sec-hdr">
+                    <span class="sec-title">📱 Živé poptávky od odběratelů</span>
+                    <button onclick="requestNewOrder()" class="btn btn-xs btn-cyan">🔄 Nová poptávka</button>
+                </div>
+                <div id="orders-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+            </div>
+
+            <div class="card">
+                <div class="sec-hdr">
+                    <span class="sec-title">🤝 Stálí odběratelé (Přímý odkup)</span>
+                    <span class="sec-sub">Důvěra 1–5 ★</span>
+                </div>
+                <div id="buyers-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+            </div>
+        </section>
+    </main>
+
+    <!-- SPODNÍ NAVIGACE -->
+    <nav>
+        <button onclick="switchTab('grow')" data-tab="grow" class="nav-tab active">
+            <svg class="nav-svg" viewBox="0 0 24 24">
+                <path d="M7 20h10"/>
+                <path d="M10 20c5.5-2.5.8-6.4 3-10"/>
+                <path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z"/>
+                <path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"/>
+            </svg>
+            <span class="nav-txt">Pěstírna</span>
+        </button>
+        <button onclick="switchTab('seeds')" data-tab="seeds" class="nav-tab">
+            <svg class="nav-svg" viewBox="0 0 24 24">
+                <path d="M12 2C7.5 7 5 11.2 5 15a7 7 0 0 0 14 0c0-3.8-2.5-8-7-13z"/>
+                <path d="M12 10v11"/>
+            </svg>
+            <span class="nav-txt">Semínka</span>
+        </button>
+        <button onclick="switchTab('gear')" data-tab="gear" class="nav-tab">
+            <svg class="nav-svg" viewBox="0 0 24 24">
+                <circle cx="9" cy="21" r="1"/>
+                <circle cx="20" cy="21" r="1"/>
+                <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+            </svg>
+            <span class="nav-txt">Obchod</span>
+        </button>
+        <button onclick="switchTab('dry')" data-tab="dry" class="nav-tab">
+            <svg class="nav-svg" viewBox="0 0 24 24">
+                <rect x="6" y="6" width="12" height="15" rx="3"/>
+                <path d="M8 3h8v3H8z"/>
+                <path d="M12 11v6"/>
+                <path d="M9 14h6"/>
+            </svg>
+            <span class="nav-txt">Sušárna</span>
+            <span id="dot-dry" class="nav-dot" style="display:none;"></span>
+        </button>
+        <button onclick="switchTab('biz')" data-tab="biz" class="nav-tab">
+            <svg class="nav-svg" viewBox="0 0 24 24">
+                <rect x="3" y="7" width="18" height="14" rx="2"/>
+                <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                <polygon points="12 11 13.1 13.2 15.5 13.6 13.8 15.3 14.2 17.7 12 16.5 9.8 17.7 10.2 15.3 8.5 13.6 10.9 13.2 12 11"/>
+            </svg>
+            <span class="nav-txt">Firmička</span>
+            <span id="dot-biz" class="nav-dot" style="display:none;"></span>
+        </button>
+    </nav>
+</div>
+
+<!-- TOAST NOTIFIKACE -->
+<div id="toast-container"></div>
+
+<!-- MODÁL: ZASAZENÍ SEMÍNKA -->
+<div id="modal-plant" class="modal-overlay">
+    <div class="modal-card">
+        <div class="sec-hdr">
+            <span class="sec-title">🌱 Zasadit semínko do květináče</span>
+            <button onclick="closeModal('modal-plant')" class="btn btn-xs">✕</button>
+        </div>
+        <div id="modal-plant-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+    </div>
+</div>
+
+<!-- MODÁL: OFFLINE SOUHRN -->
+<div id="modal-offline" class="modal-overlay">
+    <div class="modal-card">
+        <div class="sec-hdr">
+            <div>
+                <div class="sec-title">⏱️ Souhrn za dobu nepřítomnosti</div>
+                <div id="offline-duration-lbl" class="sec-sub mono" style="color:var(--emerald-hi);">Pryč: 0 m</div>
+            </div>
+            <button onclick="closeModal('modal-offline')" class="btn btn-xs">✕</button>
+        </div>
+        <div id="offline-body" class="sub-box" style="margin-bottom:12px; display:flex; flex-direction:column; gap:6px; font-size:12px;"></div>
+        <button onclick="closeModal('modal-offline')" class="btn btn-emerald" style="width:100%;">Pokračovat v pěstování</button>
+    </div>
+</div>
+
+<!-- MODÁL: NASTAVENÍ, PRŮVODCE & SAVE -->
+<div id="modal-save" class="modal-overlay">
+    <div class="modal-card" style="display:flex; flex-direction:column; gap:10px;">
+        <div class="sec-hdr" style="margin-bottom:0;">
+            <span class="sec-title">⚙️ Nastavení &amp; Průvodce</span>
+            <button onclick="closeModal('modal-save')" class="btn btn-xs">✕</button>
+        </div>
+        <div class="sub-box" style="font-size:11px; line-height:1.45; display:flex; flex-direction:column; gap:5px;">
+            <div><b style="color:var(--emerald-hi);">Reálný čas (~19–28 h):</b> Hra běží podle skutečných hodin. Zálivka vydrží ~9 h. Pro rychlé vyzkoušení použij nahoře <b>+1h</b> a <b>+6h</b>.</div>
+            <div><b style="color:var(--cyan-hi);">Světlo 18/6 vs. 12/12:</b> Samonakvétačky kvetou samy (35 %). Fotoperiodické odrůdy (<i>Fem, Fast, Cali/F1</i>) přepni na <b>12/12</b> – spustí se květ i protažení (<i>Stretch</i>).</div>
+            <div><b style="color:var(--amber-hi);">Proplach &amp; Curing:</b> Od 70 % použij <b>Proplach (Flush)</b> pro +20 % ceny. Usuš na síti (~6 h), nech dozrát ve sklenicích a odvětrávej (<i>Burp</i>).</div>
+        </div>
+        <div class="sub-box" style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-size:12px; font-weight:700;">Zvukové efekty (Web Audio)</span>
+            <button id="btn-audio-toggle" onclick="toggleAudio()" class="btn btn-xs btn-emerald">🔊 Zapnuto</button>
+        </div>
+        <div class="grid-2">
+            <button onclick="exportSaveString()" class="btn btn-cyan">📤 Kopírovat save</button>
+            <button onclick="importSaveString()" class="btn btn-purple">📥 Načíst save</button>
+        </div>
+        <textarea id="save-textarea" rows="2" placeholder="Kód uložené pozice..."></textarea>
+        <button id="btn-reset-save" onclick="confirmResetSave()" class="btn btn-rose" style="width:100%;">🗑️ Resetovat hru</button>
+    </div>
+</div>
+
+<!-- MODÁL: UDÁLOST -->
+<div id="modal-event" class="modal-overlay">
+    <div class="modal-card" style="text-align:center; display:flex; flex-direction:column; gap:10px;">
+        <div id="event-emoji" style="font-size:34px;">👃</div>
+        <div id="event-title" class="sec-title" style="font-size:15px;">Upozornění</div>
+        <p id="event-desc" class="sec-sub" style="font-size:12px; line-height:1.45;"></p>
+        <button onclick="closeModal('modal-event')" class="btn btn-emerald" style="width:100%;">Rozumím</button>
+    </div>
+</div>
+
+<script>
+/* ============================================================================
+   HOME GROW: Botanical Lab — 100% Self-Contained Embedded 3D Artwork Engine
+   (Žádné externí soubory — připraveno pro okamžité nahrání na GitHub Pages)
+   ============================================================================ */
+
+// 1. EMBEDDED 3D DATA-URI SVG ARTWORK ENGINE (VŠECH 5 ZÁLOŽEK + FÁZE ROSTLIN + SKLENICE)
+const EmbeddedArtwork = {
+    cache: {},
+
+    toUri(svg) {
+        return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.trim());
+    },
+
+    // Detailní botanický 7prstý list s žilnatinou a stínem
+    leafCluster(cx, cy, scale, leafHi, leafMid, leafDark) {
+        const angles = [-72, -46, -22, 0, 22, 46, 72];
+        const lengths = [0.58, 0.78, 0.94, 1.08, 0.94, 0.78, 0.58];
+        let blades = '';
+        angles.forEach((deg, idx) => {
+            const len = 36 * scale * lengths[idx];
+            const w = 5.4 * scale * lengths[idx];
+            blades += `
+                <g transform="translate(${cx},${cy}) rotate(${deg})">
+                    <path d="M0,0 C${-w},${-len * 0.35} ${-w * 0.85},${-len * 0.78} 0,${-len} C${w * 0.85},${-len * 0.78} ${w},${-len * 0.35} 0,0 Z"
+                          fill="${idx % 2 === 0 ? leafMid : leafDark}" stroke="${leafHi}" stroke-width="${0.45 * scale}" stroke-opacity="0.55"/>
+                    <line x1="0" y1="0" x2="0" y2="${-len * 0.88}" stroke="${leafHi}" stroke-width="${0.55 * scale}" stroke-opacity="0.6"/>
+                </g>`;
+        });
+        return blades;
+    },
+
+    // Objemová 3D pryskyřičná palice s kalichy, bliznami a třpytem trichomů
+    budCluster(cx, cy, rx, ry, budHi, budMid, budDark, pistilCol, leafHi, leafDark) {
+        let out = `
+            <g>
+                <path d="M${cx - rx * 1.35},${cy + ry * 0.35} Q${cx},${cy - ry * 0.1} ${cx + rx * 1.35},${cy + ry * 0.35} Q${cx},${cy + ry * 0.65} ${cx - rx * 1.35},${cy + ry * 0.35} Z"
+                      fill="${leafDark}" stroke="${leafHi}" stroke-width="0.6" stroke-opacity="0.5"/>
+                <ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${budDark}"/>
+                <ellipse cx="${cx - rx * 0.14}" cy="${cy - ry * 0.08}" rx="${rx * 0.82}" ry="${ry * 0.84}" fill="${budMid}"/>
+                <ellipse cx="${cx - rx * 0.24}" cy="${cy - ry * 0.22}" rx="${rx * 0.45}" ry="${ry * 0.52}" fill="${budHi}" opacity="0.65"/>`;
+        for (let i = 0; i < 6; i++) {
+            const a = (i / 6) * Math.PI * 2;
+            const px1 = cx + Math.cos(a) * rx * 0.55;
+            const py1 = cy + Math.sin(a) * ry * 0.55;
+            const px2 = cx + Math.cos(a + 0.35) * rx * 1.05;
+            const py2 = cy + Math.sin(a + 0.35) * ry * 0.95 - 3;
+            out += `<path d="M${px1.toFixed(1)},${py1.toFixed(1)} Q${((px1 + px2) / 2).toFixed(1)},${(py1 - 4).toFixed(1)} ${px2.toFixed(1)},${py2.toFixed(1)}"
+                          fill="none" stroke="${pistilCol}" stroke-width="1.2" stroke-linecap="round"/>`;
+        }
+        // Třpytivé trichomy
+        for (let t = 0; t < 7; t++) {
+            const tx = cx - rx * 0.5 + ((t * 19) % 10) * (rx * 0.1);
+            const ty = cy - ry * 0.55 + ((t * 23) % 10) * (ry * 0.11);
+            out += `<circle cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="0.95" fill="#ffffff" opacity="0.85"/>`;
+        }
+        out += `</g>`;
+        return out;
+    },
+
+    // 1. PĚSTÍRNA — 3D Mylar Growbox + 4 LED lišty + Uhlíkový filtr + Rostlina podle fáze
+    getGrowTentSvg(cycle, stage, strain) {
+        const isBloom = cycle === '12/12';
+        const s = strain || {
+            leafHi: '#4ade80', leafMid: '#15803d', leafDark: '#052e16',
+            budHi: '#e9d5ff', budMid: '#7e22ce', budDark: '#3b0764', pistilCol: '#fb923c'
+        };
+        const key = `tent_${cycle}_${stage}_${s.id || 'def'}`;
+        if (this.cache[key]) return this.cache[key];
+
+        const lightCore = isBloom ? '#ffedd5' : '#ffffff';
+        const lightGlow = isBloom ? '#fb923c' : '#bae6fd';
+        const beamTop = isBloom ? 'rgba(251, 146, 60, 0.36)' : 'rgba(186, 230, 253, 0.32)';
+        const beamMid = isBloom ? 'rgba(244, 63, 94, 0.11)' : 'rgba(56, 189, 248, 0.09)';
+
+        let potAndPlant = '';
+        if (stage !== 'empty') {
+            // Textilní květináč Smart Pot + substrát s perlitem
+            potAndPlant += `
+                <g>
+                    <ellipse cx="220" cy="272" rx="48" ry="8" fill="#000000" opacity="0.72"/>
+                    <path d="M180,214 L260,214 L255,266 Q254,273 245,273 L195,273 Q186,273 185,266 Z" fill="url(#potGrad)" stroke="#3f3f46" stroke-width="1"/>
+                    <path d="M174,225 L181,225 L181,244 L174,244 Z" fill="none" stroke="#52525b" stroke-width="2.5" rx="2"/>
+                    <path d="M259,225 L266,225 L266,244 L259,244 Z" fill="none" stroke="#52525b" stroke-width="2.5" rx="2"/>
+                    <ellipse cx="220" cy="214" rx="40" ry="6.5" fill="#291d16" stroke="#443025" stroke-width="1"/>
+                    <circle cx="204" cy="213" r="1.4" fill="#e7e5e4" opacity="0.75"/>
+                    <circle cx="226" cy="215" r="1.6" fill="#e7e5e4" opacity="0.8"/>
+                    <circle cx="238" cy="212" r="1.2" fill="#e7e5e4" opacity="0.7"/>
+                    <circle cx="214" cy="212" r="1.1" fill="#e7e5e4" opacity="0.65"/>
+                </g>`;
+
+            if (stage === 'seedling') {
+                potAndPlant += `
+                    <g>
+                        <path d="M220,214 Q219,200 220,188" stroke="#4ade80" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+                        <ellipse cx="212" cy="197" rx="7" ry="3.2" transform="rotate(-18 212 197)" fill="#16a34a"/>
+                        <ellipse cx="228" cy="197" rx="7" ry="3.2" transform="rotate(18 228 197)" fill="#16a34a"/>
+                        ${this.leafCluster(220, 188, 0.52, s.leafHi, s.leafMid, s.leafDark)}
+                    </g>`;
+            } else if (stage === 'veg') {
+                potAndPlant += `
+                    <g>
+                        <path d="M220,214 L220,136" stroke="#15803d" stroke-width="4.5" stroke-linecap="round"/>
+                        <path d="M220,192 Q196,178 182,164" stroke="#166534" stroke-width="2.6" fill="none"/>
+                        <path d="M220,192 Q244,178 258,164" stroke="#166534" stroke-width="2.6" fill="none"/>
+                        <path d="M220,170 Q192,155 178,140" stroke="#15803d" stroke-width="2.4" fill="none"/>
+                        <path d="M220,170 Q248,155 262,140" stroke="#15803d" stroke-width="2.4" fill="none"/>
+                        ${this.leafCluster(182, 164, 0.85, s.leafHi, s.leafMid, s.leafDark)}
+                        ${this.leafCluster(258, 164, 0.85, s.leafHi, s.leafMid, s.leafDark)}
+                        ${this.leafCluster(178, 140, 0.92, s.leafHi, s.leafMid, s.leafDark)}
+                        ${this.leafCluster(262, 140, 0.92, s.leafHi, s.leafMid, s.leafDark)}
+                        ${this.leafCluster(202, 152, 0.95, s.leafHi, s.leafMid, s.leafDark)}
+                        ${this.leafCluster(238, 152, 0.95, s.leafHi, s.leafMid, s.leafDark)}
+                        ${this.leafCluster(220, 134, 1.05, s.leafHi, s.leafMid, s.leafDark)}
+                    </g>`;
+            } else if (stage === 'flower' || stage === 'ripe') {
+                const sc = stage === 'ripe' ? 1.15 : 0.92;
+                potAndPlant += `
+                    <g>
+                        <path d="M220,214 L220,104" stroke="#14532d" stroke-width="5.2" stroke-linecap="round"/>
+                        <path d="M220,194 Q188,176 168,154" stroke="#166534" stroke-width="3" fill="none"/>
+                        <path d="M220,194 Q252,176 272,154" stroke="#166534" stroke-width="3" fill="none"/>
+                        <path d="M220,168 Q186,146 172,124" stroke="#15803d" stroke-width="2.8" fill="none"/>
+                        <path d="M220,168 Q254,146 268,124" stroke="#15803d" stroke-width="2.8" fill="none"/>
+                        ${this.leafCluster(168, 162, 0.95, s.leafHi, s.leafMid, s.leafDark)}
+                        ${this.leafCluster(272, 162, 0.95, s.leafHi, s.leafMid, s.leafDark)}
+                        ${this.leafCluster(176, 132, 1.0, s.leafHi, s.leafMid, s.leafDark)}
+                        ${this.leafCluster(264, 132, 1.0, s.leafHi, s.leafMid, s.leafDark)}
+                        ${this.leafCluster(220, 146, 1.08, s.leafHi, s.leafMid, s.leafDark)}
+                        ${this.budCluster(168, 150, 11 * sc, 18 * sc, s.budHi, s.budMid, s.budDark, s.pistilCol, s.leafHi, s.leafDark)}
+                        ${this.budCluster(272, 150, 11 * sc, 18 * sc, s.budHi, s.budMid, s.budDark, s.pistilCol, s.leafHi, s.leafDark)}
+                        ${this.budCluster(174, 120, 12 * sc, 21 * sc, s.budHi, s.budMid, s.budDark, s.pistilCol, s.leafHi, s.leafDark)}
+                        ${this.budCluster(266, 120, 12 * sc, 21 * sc, s.budHi, s.budMid, s.budDark, s.pistilCol, s.leafHi, s.leafDark)}
+                        ${this.budCluster(198, 134, 11 * sc, 19 * sc, s.budHi, s.budMid, s.budDark, s.pistilCol, s.leafHi, s.leafDark)}
+                        ${this.budCluster(242, 134, 11 * sc, 19 * sc, s.budHi, s.budMid, s.budDark, s.pistilCol, s.leafHi, s.leafDark)}
+                        ${this.budCluster(220, 102, 16 * sc, 31 * sc, s.budHi, s.budMid, s.budDark, s.pistilCol, s.leafHi, s.leafDark)}
+                    </g>`;
+            }
+        }
+
+        const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 295" width="440" height="295">
+            <defs>
+                <pattern id="mylarTex" width="12" height="12" patternUnits="userSpaceOnUse">
+                    <rect width="12" height="12" fill="#232b29"/>
+                    <polygon points="6,0 12,6 6,12 0,6" fill="#35403d" opacity="0.55"/>
+                    <polygon points="6,2 10,6 6,10 2,6" fill="#52615d" opacity="0.35"/>
+                </pattern>
+                <linearGradient id="wallBack" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#64748b" stop-opacity="0.45"/>
+                    <stop offset="50%" stop-color="#1e293b" stop-opacity="0.55"/>
+                    <stop offset="100%" stop-color="#090d0c" stop-opacity="0.88"/>
+                </linearGradient>
+                <linearGradient id="beamGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="${beamTop}"/>
+                    <stop offset="55%" stop-color="${beamMid}"/>
+                    <stop offset="100%" stop-color="rgba(0,0,0,0)"/>
+                </linearGradient>
+                <linearGradient id="potGrad" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stop-color="#3f3f46"/>
+                    <stop offset="35%" stop-color="#1f1f23"/>
+                    <stop offset="100%" stop-color="#09090b"/>
+                </linearGradient>
+                <filter id="ledBlur" x="-30%" y="-30%" width="160%" height="160%">
+                    <feGaussianBlur stdDeviation="5"/>
+                </filter>
+            </defs>
+
+            <!-- Vnější rám stanu -->
+            <rect width="440" height="295" fill="#040706"/>
+
+            <!-- Zadní stěna s Mylar texturou -->
+            <rect x="64" y="24" width="312" height="222" fill="url(#mylarTex)"/>
+            <rect x="64" y="24" width="312" height="222" fill="url(#wallBack)"/>
+
+            <!-- Levá & Pravá boční perspektivní stěna -->
+            <polygon points="16,4 64,24 64,246 16,282" fill="url(#mylarTex)"/>
+            <polygon points="16,4 64,24 64,246 16,282" fill="#0f172a" opacity="0.58"/>
+            <polygon points="424,4 376,24 376,246 424,282" fill="url(#mylarTex)"/>
+            <polygon points="424,4 376,24 376,246 424,282" fill="#0f172a" opacity="0.58"/>
+
+            <!-- Podlaha / vana stanu -->
+            <polygon points="64,246 376,246 424,282 16,282" fill="#18201e" stroke="#334155" stroke-width="1"/>
+            <polygon points="72,248 368,248 408,277 32,277" fill="#0d1311" stroke="#1e293b" stroke-width="1"/>
+
+            <!-- Boční větrací mřížky a oblouky zipů -->
+            <path d="M24,62 Q52,66 52,110 L52,225" fill="none" stroke="#090d0c" stroke-width="3.5"/>
+            <path d="M416,62 Q388,66 388,110 L388,225" fill="none" stroke="#090d0c" stroke-width="3.5"/>
+            <polygon points="24,186 52,178 52,216 24,226" fill="#090d0c" stroke="#334155" stroke-width="1"/>
+            <polygon points="416,186 388,178 388,216 416,226" fill="#090d0c" stroke="#334155" stroke-width="1"/>
+
+            <!-- Hliníkové nosné tyče konstrukce -->
+            <rect x="62" y="24" width="4" height="222" fill="#64748b"/>
+            <rect x="374" y="24" width="4" height="222" fill="#64748b"/>
+            <rect x="62" y="22" width="316" height="4" fill="#94a3b8"/>
+
+            <!-- Horní uhlíkový filtr a odtahový ventilátor -->
+            <g>
+                <rect x="150" y="14" width="56" height="26" rx="5" fill="#475569" stroke="#94a3b8" stroke-width="1"/>
+                <rect x="155" y="16" width="46" height="22" fill="#64748b" opacity="0.6"/>
+                <path d="M206,20 Q232,12 254,22" fill="none" stroke="#94a3b8" stroke-width="12" stroke-linecap="round"/>
+                <circle cx="256" cy="24" r="13" fill="#1e293b" stroke="#64748b" stroke-width="1.5"/>
+                <circle cx="256" cy="24" r="7" fill="#090d0c"/>
+            </g>
+
+            <!-- Volumetrický světelný kužel z LED lišt -->
+            <polygon points="94,46 346,46 396,265 44,265" fill="url(#beamGrad)"/>
+
+            <!-- 4-lištový profesionální LED systém -->
+            <g>
+                <line x1="115" y1="24" x2="115" y2="40" stroke="#94a3b8" stroke-width="1.5"/>
+                <line x1="325" y1="24" x2="325" y2="40" stroke="#94a3b8" stroke-width="1.5"/>
+                <rect x="86" y="38" width="268" height="7" rx="3" fill="#1e293b" stroke="#64748b" stroke-width="1"/>
+                <rect x="96" y="44" width="248" height="6" rx="2" fill="${lightGlow}" filter="url(#ledBlur)"/>
+                <rect x="96" y="44" width="248" height="4" rx="2" fill="${lightCore}"/>
+            </g>
+
+            <!-- Klipsnový cirkulační ventilátor vlevo -->
+            <g transform="translate(88, 168)">
+                <circle r="13" fill="#0f172a" stroke="#475569" stroke-width="1.5"/>
+                <circle r="9" fill="#1e293b"/>
+                <circle r="3" fill="#94a3b8"/>
+            </g>
+
+            <!-- Rostlina & Květináč -->
+            ${potAndPlant}
+        </svg>`;
+
+        const uri = this.toUri(svg);
+        this.cache[key] = uri;
+        return uri;
+    },
+
+    // 2. SEMÍNKA — Prosvětlená chladicí vitrína Seed Vault (2.0 °C)
+    getSeedVaultSvg() {
+        if (this.cache.vault) return this.cache.vault;
+        const packColors = [
+            ['#16a34a', '#052e16'], ['#7e22ce', '#2e1065'], ['#0284c7', '#082f49'],
+            ['#ca8a04', '#422006'], ['#059669', '#022c22'], ['#9333ea', '#3b0764'],
+            ['#65a30d', '#1a2e05'], ['#e11d48', '#4c0519'], ['#0d9488', '#042f2e']
+        ];
+        let packs = '';
+        for (let r = 0; r < 3; r++) {
+            const y = 44 + r * 44;
+            packs += `<line x1="158" y1="${y + 34}" x2="282" y2="${y + 34}" stroke="#bae6fd" stroke-width="2" opacity="0.65"/>`;
+            for (let c = 0; c < 3; c++) {
+                const x = 166 + c * 39;
+                const [c1, c2] = packColors[(r * 3 + c) % packColors.length];
+                packs += `
+                    <g transform="translate(${x}, ${y})">
+                        <rect width="30" height="33" rx="3" fill="${c2}" stroke="#94a3b8" stroke-width="0.7"/>
+                        <circle cx="15" cy="16" r="8" fill="${c1}" opacity="0.85"/>
+                        <rect x="5" y="4" width="20" height="3" rx="1" fill="#e2e8f0" opacity="0.75"/>
+                        <rect x="7" y="27" width="16" height="2.5" rx="1" fill="#34d399" opacity="0.85"/>
+                    </g>`;
+            }
+        }
+
+        const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 205" width="440" height="205">
+            <defs>
+                <radialGradient id="vaultBg" cx="50%" cy="50%" r="60%">
+                    <stop offset="0%" stop-color="#0e7490" stop-opacity="0.45"/>
+                    <stop offset="100%" stop-color="#030709"/>
+                </radialGradient>
+                <linearGradient id="steelBody" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stop-color="#475569"/>
+                    <stop offset="30%" stop-color="#94a3b8"/>
+                    <stop offset="70%" stop-color="#64748b"/>
+                    <stop offset="100%" stop-color="#334155"/>
+                </linearGradient>
+                <linearGradient id="fridgeGlow" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#164e63"/>
+                    <stop offset="50%" stop-color="#082f49"/>
+                    <stop offset="100%" stop-color="#041522"/>
+                </linearGradient>
+            </defs>
+            <rect width="440" height="205" fill="url(#vaultBg)"/>
+            <ellipse cx="220" cy="192" rx="95" ry="9" fill="#000000" opacity="0.75"/>
+
+            <!-- Nerezový korpus chladničky -->
+            <rect x="142" y="10" width="156" height="182" rx="10" fill="url(#steelBody)" stroke="#cbd5e1" stroke-width="1"/>
+            <!-- Digitální displej teploty -->
+            <rect x="192" y="14" width="56" height="11" rx="3" fill="#020617"/>
+            <text x="220" y="22.5" fill="#38bdf8" font-family="monospace" font-size="8" font-weight="bold" text-anchor="middle">2.0 °C</text>
+
+            <!-- Skleněné dveře a LED rámeček -->
+            <rect x="152" y="30" width="136" height="152" rx="5" fill="url(#fridgeGlow)" stroke="#e0f2fe" stroke-width="2.2"/>
+            <!-- Madlo dveří -->
+            <rect x="145" y="55" width="4" height="96" rx="2" fill="#e2e8f0"/>
+
+            <!-- Police a balíčky semínek -->
+            ${packs}
+
+            <!-- Odlesk skla -->
+            <polygon points="154,32 215,32 175,180 154,180" fill="#ffffff" opacity="0.07"/>
+        </svg>`;
+        this.cache.vault = this.toUri(svg);
+        return this.cache.vault;
+    },
+
+    // 3. OBCHOD — Izometrický 3D domeček GROW SHOP
+    getGrowShopSvg() {
+        if (this.cache.shop) return this.cache.shop;
+        const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 205" width="440" height="205">
+            <defs>
+                <radialGradient id="shopBg" cx="50%" cy="55%" r="60%">
+                    <stop offset="0%" stop-color="#1e293b"/>
+                    <stop offset="100%" stop-color="#050807"/>
+                </radialGradient>
+                <linearGradient id="warmInterior" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#fef3c7"/>
+                    <stop offset="50%" stop-color="#d97706" stop-opacity="0.45"/>
+                    <stop offset="100%" stop-color="#451a03"/>
+                </linearGradient>
+                <linearGradient id="woodSign" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#b45309"/>
+                    <stop offset="100%" stop-color="#78350f"/>
+                </linearGradient>
+            </defs>
+            <rect width="440" height="205" fill="url(#shopBg)"/>
+
+            <!-- Chodník / Podstavec -->
+            <polygon points="85,176 355,176 376,192 64,192" fill="#64748b" stroke="#94a3b8" stroke-width="1"/>
+            <polygon points="64,192 376,192 376,198 64,198" fill="#334155"/>
+
+            <!-- Budova Grow Shopu -->
+            <rect x="102" y="24" width="236" height="152" rx="4" fill="#475569" stroke="#94a3b8" stroke-width="1"/>
+            <rect x="96" y="16" width="248" height="12" rx="3" fill="#64748b" stroke="#cbd5e1" stroke-width="1"/>
+
+            <!-- Dřevěný štít GROW SHOP -->
+            <rect x="136" y="32" width="168" height="24" rx="4" fill="url(#woodSign)" stroke="#fbbf24" stroke-width="1"/>
+            <text x="220" y="48" fill="#fef3c7" font-family="sans-serif" font-size="13" font-weight="900" letter-spacing="1.5" text-anchor="middle">GROW SHOP</text>
+
+            <!-- Výloha vlevo + Vstupní dveře vpravo -->
+            <rect x="114" y="64" width="144" height="102" rx="2" fill="url(#warmInterior)" stroke="#1e293b" stroke-width="2"/>
+            <rect x="268" y="64" width="56" height="112" rx="2" fill="url(#warmInterior)" stroke="#1e293b" stroke-width="2"/>
+
+            <!-- Svítící LED panely u stropu výlohy -->
+            <rect x="128" y="70" width="46" height="5" rx="2" fill="#ffffff"/>
+            <rect x="194" y="70" width="46" height="5" rx="2" fill="#ffffff"/>
+
+            <!-- Dřevěné regály s lahvemi hnojiv a květináči -->
+            <rect x="122" y="96" width="128" height="4" fill="#92400e"/>
+            <rect x="122" y="128" width="128" height="4" fill="#92400e"/>
+            <rect x="122" y="156" width="128" height="4" fill="#92400e"/>
+
+            <!-- Lahve hnojiv & květináče na policích -->
+            <rect x="130" y="82" width="10" height="14" rx="2" fill="#10b981"/>
+            <rect x="144" y="82" width="10" height="14" rx="2" fill="#f59e0b"/>
+            <rect x="158" y="82" width="10" height="14" rx="2" fill="#a855f7"/>
+            <rect x="196" y="82" width="10" height="14" rx="2" fill="#06b6d4"/>
+            <rect x="210" y="82" width="10" height="14" rx="2" fill="#22c55e"/>
+            <rect x="224" y="82" width="10" height="14" rx="2" fill="#f43f5e"/>
+
+            <rect x="130" y="112" width="18" height="16" rx="2" fill="#27272a"/>
+            <rect x="154" y="112" width="18" height="16" rx="2" fill="#3f3f46"/>
+            <rect x="198" y="112" width="18" height="16" rx="2" fill="#27272a"/>
+            <rect x="222" y="112" width="18" height="16" rx="2" fill="#3f3f46"/>
+
+            <!-- Pult s pokladnou uvnitř -->
+            <rect x="274" y="136" width="44" height="38" fill="#78350f"/>
+            <rect x="282" y="124" width="22" height="12" rx="2" fill="#cbd5e1"/>
+
+            <!-- Áčko poutač před obchodem -->
+            <g transform="translate(242, 148)">
+                <polygon points="4,0 24,0 28,36 0,36" fill="#18181b" stroke="#b45309" stroke-width="2"/>
+                <path d="M14,26 L14,12 M14,20 L8,15 M14,20 L20,15" stroke="#4ade80" stroke-width="1.6" stroke-linecap="round"/>
+            </g>
+        </svg>`;
+        this.cache.shop = this.toUri(svg);
+        return this.cache.shop;
+    },
+
+    // 4. SUŠÁRNA — Sterilní sušicí komora se zavěšenými palicemi
+    getDryingRoomSvg(hasBuds) {
+        const key = `dry_${hasBuds ? 'full' : 'empty'}`;
+        if (this.cache[key]) return this.cache[key];
+
+        let hanging = '';
+        if (hasBuds) {
+            const xs = [135, 175, 265, 305];
+            xs.forEach((x, idx) => {
+                const len = idx % 2 === 0 ? 52 : 44;
+                hanging += `
+                    <g>
+                        <line x1="${x}" y1="36" x2="${x}" y2="${36 + len}" stroke="#d6d3d1" stroke-width="1.5"/>
+                        ${this.budCluster(x, 36 + len + 18, 15, 26, '#e9d5ff', '#6b21a8', '#2e1065', '#fb923c', '#86efac', '#14532d')}
+                    </g>`;
+            });
+        } else {
+            [145, 220, 295].forEach(x => {
+                hanging += `<circle cx="${x}" cy="44" r="6" fill="none" stroke="#d6d3d1" stroke-width="1.5"/>`;
+            });
+        }
+
+        const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 205" width="440" height="205">
+            <defs>
+                <linearGradient id="dryWall" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#3f3f46"/>
+                    <stop offset="100%" stop-color="#18181b"/>
+                </linearGradient>
+            </defs>
+            <rect width="440" height="205" fill="#090a0a"/>
+            <!-- Zadní stěna komory -->
+            <rect x="74" y="20" width="292" height="145" fill="url(#dryWall)"/>
+            <!-- Boční stěny -->
+            <polygon points="20,4 74,20 74,165 20,196" fill="#27272a"/>
+            <polygon points="420,4 366,20 366,165 420,196" fill="#27272a"/>
+            <!-- Podlaha -->
+            <polygon points="74,165 366,165 420,196 20,196" fill="#1c1917"/>
+
+            <!-- Teplé nepřímé LED podsvícení stropu -->
+            <line x1="74" y1="22" x2="366" y2="22" stroke="#fef3c7" stroke-width="2.5"/>
+
+            <!-- Nerezové závěsné tyče -->
+            <rect x="92" y="32" width="256" height="5" rx="2" fill="#cbd5e1"/>
+
+            <!-- Digitální vlhkoměr na zadní stěně -->
+            <rect x="206" y="82" width="28" height="32" rx="4" fill="#090d0c" stroke="#34d399" stroke-width="1.2"/>
+            <text x="220" y="96" fill="#34d399" font-family="monospace" font-size="7" font-weight="bold" text-anchor="middle">20°C</text>
+            <text x="220" y="107" fill="#38bdf8" font-family="monospace" font-size="7" font-weight="bold" text-anchor="middle">55%</text>
+
+            <!-- Nerezový stůl se sušicími síty vlevo dole -->
+            <polygon points="62,146 184,146 168,184 36,184" fill="#94a3b8"/>
+            <rect x="36" y="184" width="6" height="18" fill="#64748b"/>
+            <rect x="162" y="184" width="6" height="18" fill="#64748b"/>
+            ${hasBuds ? `<polygon points="72,140 168,140 156,168 54,168" fill="#b45309" stroke="#fde68a" stroke-width="1"/>` : ''}
+
+            <!-- Odvlhčovač vpravo dole -->
+            <rect x="304" y="138" width="26" height="36" rx="4" fill="#d6d3d1" stroke="#78716c" stroke-width="1"/>
+            <rect x="308" y="143" width="18" height="8" rx="1" fill="#292524"/>
+
+            <!-- Zavěšené palice -->
+            ${hanging}
+        </svg>`;
+        this.cache[key] = this.toUri(svg);
+        return this.cache[key];
+    },
+
+    // 5. FIRMIČKA — Luxusní Botanical Club Lounge s neonem a zarámovaným obrazem
+    getBotanicalClubSvg() {
+        if (this.cache.club) return this.cache.club;
+        const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 195" width="440" height="195">
+            <defs>
+                <radialGradient id="clubBg" cx="50%" cy="35%" r="65%">
+                    <stop offset="0%" stop-color="#1e2923"/>
+                    <stop offset="100%" stop-color="#050807"/>
+                </radialGradient>
+                <filter id="neonGlow" x="-30%" y="-30%" width="160%" height="160%">
+                    <feGaussianBlur stdDeviation="3.5" result="blur"/>
+                    <feMerge>
+                        <feMergeNode in="blur"/>
+                        <feMergeNode in="SourceGraphic"/>
+                    </feMerge>
+                </filter>
+            </defs>
+            <rect width="440" height="195" fill="url(#clubBg)"/>
+
+            <!-- Podlaha a koberec -->
+            <polygon points="0,152 440,152 440,195 0,195" fill="#0c1210"/>
+            <polygon points="118,162 322,162 356,192 84,192" fill="#292524" stroke="#a16207" stroke-width="1.2"/>
+
+            <!-- Neonový nápis na stěně -->
+            <g filter="url(#neonGlow)">
+                <text x="220" y="34" fill="#fdba74" font-family="sans-serif" font-size="16" font-weight="900" letter-spacing="2" text-anchor="middle">HOME GROW</text>
+                <text x="220" y="51" fill="#a7f3d0" font-family="Georgia, serif" font-style="italic" font-size="13" text-anchor="middle">Botanical Club</text>
+            </g>
+
+            <!-- Zarámovaný obraz growboxu na čestném místě -->
+            <rect x="186" y="62" width="68" height="46" rx="2" fill="#090d0c" stroke="#d4d4d8" stroke-width="2"/>
+            <rect x="192" y="67" width="56" height="36" fill="#334155"/>
+            <line x1="202" y1="72" x2="238" y2="72" stroke="#ffffff" stroke-width="2"/>
+
+            <!-- Krb uprostřed dole -->
+            <rect x="202" y="124" width="36" height="28" rx="2" fill="#09090b" stroke="#3f3f46" stroke-width="1"/>
+            <polygon points="212,148 220,134 228,148" fill="#f97316"/>
+
+            <!-- Mramorový bar vlevo -->
+            <rect x="24" y="114" width="128" height="42" rx="3" fill="#18181b" stroke="#fbbf24" stroke-width="0.8"/>
+            <rect x="20" y="111" width="136" height="5" rx="2" fill="#3f3f46"/>
+
+            <!-- Závěsná teplá světla nad barem -->
+            <line x1="56" y1="0" x2="56" y2="62" stroke="#78716c" stroke-width="1"/>
+            <circle cx="56" cy="64" r="4" fill="#fde68a"/>
+            <line x1="82" y1="0" x2="82" y2="74" stroke="#78716c" stroke-width="1"/>
+            <circle cx="82" cy="76" r="4" fill="#fde68a"/>
+
+            <!-- Smaragdově zelená sametová křesla Chesterfield -->
+            <rect x="28" y="142" width="84" height="34" rx="8" fill="#065f46" stroke="#10b981" stroke-width="1"/>
+            <rect x="328" y="142" width="84" height="34" rx="8" fill="#065f46" stroke="#10b981" stroke-width="1"/>
+
+            <!-- Konferenční stolek -->
+            <polygon points="174,166 266,166 276,178 164,178" fill="#451a03" stroke="#92400e" stroke-width="1"/>
+        </svg>`;
+        this.cache.club = this.toUri(svg);
+        return this.cache.club;
+    },
+
+    // 6. ZAVAŘOVACÍ SKLENICE S BOVEDA 62% SÁČKEM
+    getCuredJarSvg(strain) {
+        const s = strain || { budHi: '#e9d5ff', budMid: '#7e22ce', budDark: '#3b0764', pistilCol: '#fb923c', leafHi: '#4ade80', leafDark: '#052e16' };
+        const key = `jar_${s.id || 'def'}`;
+        if (this.cache[key]) return this.cache[key];
+
+        const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 74" width="64" height="74">
+            <rect width="64" height="74" fill="#030706"/>
+            <!-- Víčko sklenice -->
+            <rect x="19" y="6" width="26" height="7" rx="2" fill="#94a3b8" stroke="#e2e8f0" stroke-width="0.8"/>
+            <!-- Skleněný korpus -->
+            <rect x="13" y="14" width="38" height="54" rx="8" fill="#0f172a" stroke="#bae6fd" stroke-width="1.5"/>
+            <!-- Boveda 62% sáček uvnitř -->
+            <rect x="24" y="19" width="21" height="24" rx="2" transform="rotate(12 34 31)" fill="#d6c5b3" stroke="#78716c" stroke-width="0.7"/>
+            <text x="34" y="31" transform="rotate(12 34 31)" fill="#0284c7" font-family="sans-serif" font-size="6.5" font-weight="900" text-anchor="middle">62%</text>
+            <!-- Palice uvnitř sklenice -->
+            ${this.budCluster(26, 48, 9, 13, s.budHi, s.budMid, s.budDark, s.pistilCol, s.leafHi, s.leafDark)}
+            ${this.budCluster(39, 50, 8.5, 12, s.budHi, s.budMid, s.budDark, s.pistilCol, s.leafHi, s.leafDark)}
+            ${this.budCluster(32, 38, 8.5, 11, s.budHi, s.budMid, s.budDark, s.pistilCol, s.leafHi, s.leafDark)}
+            <!-- Odlesk skla -->
+            <line x1="17" y1="20" x2="17" y2="60" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" opacity="0.35"/>
+        </svg>`;
+        this.cache[key] = this.toUri(svg);
+        return this.cache[key];
+    }
+};
+
+// 2. KATALOG 15 ODRŮD (Čisté obecné kategorie bez názvů e-shopů)
+const SEEDS_CATALOG = [
+    // AUTOFLOWERING
+    {
+        id: 'auto_nl', cat: 'auto', catLabel: 'Autoflowering', genetics: 'Indica',
+        name: 'Auto Northern Light', price: 61, thc: 18, cycleHours: 19.5,
+        baseHeightCm: 68, baseWetG: 68, odorFactor: 0.45, basePriceG: 180,
+        leafHi: '#4ade80', leafMid: '#15803d', leafDark: '#052e16',
+        budHi: '#a7f3d0', budMid: '#10b981', budDark: '#064e3b', pistilCol: '#f59e0b',
+        desc: 'Odolná samonakvétačka (~19,5 h) s minimálním zápachem. Nejlepší volba do první skříně.'
+    },
+    {
+        id: 'auto_blueberry', cat: 'auto', catLabel: 'Autoflowering', genetics: 'Indica',
+        name: 'Auto Blueberry', price: 65, thc: 20, cycleHours: 20,
+        baseHeightCm: 72, baseWetG: 76, odorFactor: 0.85, basePriceG: 200,
+        leafHi: '#34d399', leafMid: '#047857', leafDark: '#022c22',
+        budHi: '#e9d5ff', budMid: '#7e22ce', budDark: '#3b0764', pistilCol: '#fb923c',
+        desc: 'Sladké borůvkové aroma s fialovými kalichy palic. Kvete automaticky (~20 h).'
+    },
+    {
+        id: 'auto_amnesia', cat: 'auto', catLabel: 'Autoflowering', genetics: 'Sativa',
+        name: 'Auto Amnesia Haze', price: 72, thc: 22, cycleHours: 21,
+        baseHeightCm: 88, baseWetG: 84, odorFactor: 1.15, basePriceG: 225,
+        leafHi: '#a3e635', leafMid: '#65a30d', leafDark: '#1a2e05',
+        budHi: '#ecfccb', budMid: '#84cc16', budDark: '#365314', pistilCol: '#f97316',
+        desc: 'Citrusově kořeněná Sativa v rychlé samonakvétací verzi (~21 h).'
+    },
+    {
+        id: 'auto_gorilla', cat: 'auto', catLabel: 'Autoflowering', genetics: 'Hybrid',
+        name: 'Auto Gorilla Glue', price: 75, thc: 24, cycleHours: 21.5,
+        baseHeightCm: 84, baseWetG: 90, odorFactor: 1.35, basePriceG: 235,
+        leafHi: '#4ade80', leafMid: '#16a34a', leafDark: '#052e16',
+        budHi: '#bbf7d0', budMid: '#22c55e', budDark: '#14532d', pistilCol: '#ea580c',
+        desc: 'Bohatá pryskyřice a lepkavé šišky i v auto verzi (~21,5 h). Výraznější vůně.'
+    },
+    // FEMINIZOVANÉ
+    {
+        id: 'fem_ww', cat: 'fem', catLabel: 'Feminizované', genetics: 'Hybrid',
+        name: 'White Widow', price: 61, thc: 21, cycleHours: 23,
+        baseHeightCm: 85, baseWetG: 112, odorFactor: 1.0, basePriceG: 225,
+        leafHi: '#5eead4', leafMid: '#0d9488', leafDark: '#042f2e',
+        budHi: '#ecfdf5', budMid: '#10b981', budDark: '#064e3b', pistilCol: '#f59e0b',
+        desc: 'Legendární klasika (~23 h) obalená bílými trichomy. Přepni na 12/12 po vyrostení.'
+    },
+    {
+        id: 'fem_skunk', cat: 'fem', catLabel: 'Feminizované', genetics: 'Hybrid',
+        name: 'Super Skunk', price: 64, thc: 20, cycleHours: 22.5,
+        baseHeightCm: 82, baseWetG: 118, odorFactor: 1.65, basePriceG: 215,
+        leafHi: '#4ade80', leafMid: '#15803d', leafDark: '#052e16',
+        budHi: '#fef08a', budMid: '#65a30d', budDark: '#1a2e05', pistilCol: '#ea580c',
+        desc: 'Vděčný výnos (~22,5 h), ale velmi silné aroma – bez uhlíkového filtru provoní celý dům.'
+    },
+    {
+        id: 'fem_amnesia', cat: 'fem', catLabel: 'Feminizované', genetics: 'Sativa',
+        name: 'Amnesia', price: 69, thc: 23, cycleHours: 24.5,
+        baseHeightCm: 105, baseWetG: 136, odorFactor: 1.35, basePriceG: 265,
+        leafHi: '#a3e635', leafMid: '#65a30d', leafDark: '#1a2e05',
+        budHi: '#ecfccb', budMid: '#84cc16', budDark: '#365314', pistilCol: '#f97316',
+        desc: 'Silná Sativa (~24,5 h) s výrazným stretchem po přepnutí na 12/12. Hlídej výšku stanu!'
+    },
+    {
+        id: 'fem_black_dom', cat: 'fem', catLabel: 'Feminizované', genetics: 'Indica',
+        name: 'Black Dominator', price: 75, thc: 22, cycleHours: 23.5,
+        baseHeightCm: 78, baseWetG: 124, odorFactor: 1.4, basePriceG: 250,
+        leafHi: '#34d399', leafMid: '#065f46', leafDark: '#011c16',
+        budHi: '#d8b4fe', budMid: '#6b21a8', budDark: '#2e1065', pistilCol: '#f59e0b',
+        desc: 'Kompaktní tmavě zelená Indica (~23,5 h) s masivní hlavní palicí a silnou pryskyřicí.'
+    },
+    // FAST VERZE
+    {
+        id: 'fast_ak47', cat: 'fast', catLabel: 'Fast Verze', genetics: 'Hybrid',
+        name: 'AK47 Fast', price: 63, thc: 21, cycleHours: 21.5,
+        baseHeightCm: 82, baseWetG: 108, odorFactor: 1.25, basePriceG: 230,
+        leafHi: '#4ade80', leafMid: '#15803d', leafDark: '#052e16',
+        budHi: '#86efac', budMid: '#16a34a', budDark: '#14532d', pistilCol: '#f97316',
+        desc: 'Zrychlená fotoperiodická verze AK-47 (~21,5 h). Po přepnutí na 12/12 dozrává rychle.'
+    },
+    {
+        id: 'fast_kush_mints', cat: 'fast', catLabel: 'Fast Verze', genetics: 'Indica',
+        name: 'Kush Mints Fast', price: 89, thc: 26, cycleHours: 22,
+        baseHeightCm: 86, baseWetG: 126, odorFactor: 1.45, basePriceG: 305,
+        leafHi: '#34d399', leafMid: '#059669', leafDark: '#022c22',
+        budHi: '#99f6e4', budMid: '#0d9488', budDark: '#115e59', pistilCol: '#fb923c',
+        desc: 'Svěží mentolovo-sušenkový profil, 26 % THC a zkrácená doba květu (~22 h).'
+    },
+    {
+        id: 'fast_white_fire', cat: 'fast', catLabel: 'Fast Verze', genetics: 'Hybrid',
+        name: 'White Fire OG Fast', price: 95, thc: 27, cycleHours: 22.5,
+        baseHeightCm: 90, baseWetG: 134, odorFactor: 1.55, basePriceG: 325,
+        leafHi: '#22c55e', leafMid: '#15803d', leafDark: '#052e16',
+        budHi: '#a7f3d0', budMid: '#10b981', budDark: '#064e3b', pistilCol: '#ea580c',
+        desc: 'Hutné květy pokryté silnou vrstvou pryskyřice a rychlý nástup květu (~22,5 h).'
+    },
+    // CALI & F1
+    {
+        id: 'cali_sherbet', cat: 'cali', catLabel: 'Cali & F1', genetics: 'Cali',
+        name: 'Sunset Sherbet', price: 89, thc: 26, cycleHours: 25,
+        baseHeightCm: 88, baseWetG: 136, odorFactor: 1.65, basePriceG: 345,
+        leafHi: '#34d399', leafMid: '#047857', leafDark: '#022c22',
+        budHi: '#f3e8ff', budMid: '#7e22ce', budDark: '#3b0764', pistilCol: '#fb923c',
+        desc: 'Kalifornská dezertní genetika (~25 h) s fialovými kalichy a sladkým ovocným profilem.'
+    },
+    {
+        id: 'cali_gelato', cat: 'cali', catLabel: 'Cali & F1', genetics: 'Cali',
+        name: 'Gelato #41', price: 96, thc: 27, cycleHours: 25.5,
+        baseHeightCm: 90, baseWetG: 146, odorFactor: 1.75, basePriceG: 375,
+        leafHi: '#34d399', leafMid: '#065f46', leafDark: '#011c16',
+        budHi: '#e9d5ff', budMid: '#6b21a8', budDark: '#2e1065', pistilCol: '#f59e0b',
+        desc: 'Krémové terpeny, fialovo-zelené palice (~25,5 h) a vysoký zájem znalců.'
+    },
+    {
+        id: 'f1_godfather', cat: 'cali', catLabel: 'Cali & F1', genetics: 'Cali',
+        name: 'Godfather OG F1', price: 109, thc: 30, cycleHours: 26.5,
+        baseHeightCm: 96, baseWetG: 160, odorFactor: 2.0, basePriceG: 415,
+        leafHi: '#10b981', leafMid: '#065f46', leafDark: '#011c16',
+        budHi: '#f5d0fe', budMid: '#86198f', budDark: '#4a044e', pistilCol: '#f97316',
+        desc: 'Extrémně silný F1 hybrid (~26,5 h) s 30 % THC. Vyžaduje uhlíkový filtr a přesné klima.'
+    },
+    {
+        id: 'f1_biscotti', cat: 'cali', catLabel: 'Cali & F1', genetics: 'Cali',
+        name: 'Cherry Biscotti F1', price: 109, thc: 29, cycleHours: 27.5,
+        baseHeightCm: 94, baseWetG: 168, odorFactor: 2.05, basePriceG: 435,
+        leafHi: '#34d399', leafMid: '#047857', leafDark: '#011c16',
+        budHi: '#fef08a', budMid: '#a16207', budDark: '#422006', pistilCol: '#f43f5e',
+        desc: 'Zlatavo-fialový fenotyp (~27,5 h). Třešňovo-mandlové aroma a špičková hustota květů.'
+    }
+];
+
+// 3. OBCHOD — 7 KATEGORIÍ VYBAVENÍ
+const GROWSHOP_CATEGORIES = [
+    {
+        key: 'tent', title: '1. Prostor & Stan', icon: '⛺',
+        tiers: [
+            { name: 'Skříň v komoře (60×60×140)', cost: 0, pots: 1, maxHeightCm: 95, odorMult: 1.35, desc: 'Základní domácí skříň pro 1 květináč. Nízký strop omezuje vysoké Sativy.' },
+            { name: 'Growbox 80×80×180 Mylar', cost: 2400, pots: 2, maxHeightCm: 135, odorMult: 1.0, desc: 'Diamantová Mylar fólie zvyšuje odraz světla a pojme 2 květináče.' },
+            { name: 'Growbox 120×120×200 Pro', cost: 6800, pots: 3, maxHeightCm: 160, odorMult: 0.85, desc: 'Pevný hliníkový rám 1680D, větrací rukávy a místo pro 3 rostliny.' },
+            { name: 'Dvouzónový stan 150×150×220', cost: 16500, pots: 4, maxHeightCm: 185, odorMult: 0.70, desc: 'Profesionální pěstební box pro 4 velké rostliny bez omezení výšky.' }
+        ]
+    },
+    {
+        key: 'light', title: '2. Osvětlení', icon: '💡',
+        tiers: [
+            { name: 'Úsporná zářivka CFL 65W', cost: 0, watts: 65, speedMult: 1.0, yieldMult: 1.0, heatAdd: 1.5, desc: 'Slabé světlo pro začátek. Nízká spotřeba, ale menší hustota palic.' },
+            { name: 'Vysoce účinné LED 125W', cost: 1600, watts: 125, speedMult: 1.16, yieldMult: 1.26, heatAdd: 2.0, desc: 'Čtyřlištové LED světlo s pasivním chlazením a vysokou účinností.' },
+            { name: 'Full-Spectrum LED Bar 240W', cost: 4500, watts: 240, speedMult: 1.30, yieldMult: 1.48, heatAdd: 2.3, desc: 'Diody Samsung LM301H + 660nm deep-red pro masivní květ.' },
+            { name: 'Lumatek ZEUS 465W + UnderCanopy', cost: 12500, watts: 465, speedMult: 1.45, yieldMult: 1.78, heatAdd: 3.1, desc: 'Špičkový LED systém včetně spodních lišt pro prosvícení celého keře.' }
+        ]
+    },
+    {
+        key: 'air', title: '3. Vzduch & Pach (Filtry)', icon: '🌪️',
+        tiers: [
+            { name: 'Klipový stolní větrák', cost: 0, watts: 15, odorRed: 0.05, coolPower: 0.5, humDrop: 2, desc: 'Pouze míchá vzduch uvnitř. Zápach uniká do bytu.' },
+            { name: 'Potrubní odtahový ventilátor', cost: 1100, watts: 35, odorRed: 0.25, coolPower: 2.2, humDrop: 8, desc: 'Odvádí teplý a vlhký vzduch ven ze stanu.' },
+            { name: 'Uhlíkový filtr Prima Klima', cost: 2800, watts: 45, odorRed: 0.78, coolPower: 3.2, humDrop: 13, desc: 'Aktivní uhlí pohltí většinu zápachu z kvetoucích rostlin.' },
+            { name: 'EC ventilátor + Sonoflex + ONA gel', cost: 7400, watts: 55, odorRed: 0.96, coolPower: 4.8, humDrop: 18, desc: 'Tichý automatický odtah s 96% filtrací pachu.' }
+        ]
+    },
+    {
+        key: 'pot', title: '4. Květináče & Substrát', icon: '🪴',
+        tiers: [
+            { name: 'Plastový květináč 11L + Zemina', cost: 0, yieldMult: 1.0, autoWater: false, desc: 'Klasický plastový květináč. Hlídej vlhkost, ať kořeny nepřeliješ.' },
+            { name: 'Textilní Smart Pot 15L + Light-Mix', cost: 650, yieldMult: 1.16, autoWater: false, desc: 'Prodyšná textilie okysličuje kořeny (Air-Pruning) a zvyšuje výnos.' },
+            { name: 'Air-Pot 20L + Coco / Perlit', cost: 1900, yieldMult: 1.34, autoWater: false, desc: 'Perforovaný květináč s kokosovým vláknem pro rychlý růst kořenů.' },
+            { name: 'AutoPot Hydro Tray systém', cost: 5200, yieldMult: 1.52, autoWater: true, desc: 'Automatické doplňování vody ze zásobníku – rostliny nikdy nevyschnou.' }
+        ]
+    },
+    {
+        key: 'nutrients', title: '5. Hnojiva & Boostery', icon: '🧪',
+        tiers: [
+            { name: 'Základní zahradní NPK', cost: 0, yieldMult: 1.0, qualBonus: 0, desc: 'Obyčejná výživa. Před sklizní nezapomeň na proplach čistou vodou.' },
+            { name: 'BioBizz Organický Starter Pack', cost: 950, yieldMult: 1.15, qualBonus: 6, desc: '100% organická výživa pro čistou chuť a bohaté terpeny.' },
+            { name: 'Plagron + PK 13/14 + CalMag', cost: 2600, yieldMult: 1.32, qualBonus: 12, desc: 'Květový booster PK 13/14 výrazně zvětšuje objem a tvrdost palic.' },
+            { name: 'Advanced Nutrients + Mykorhiza', cost: 6200, yieldMult: 1.52, qualBonus: 18, desc: 'Prospěšné houby a enzymy pro maximální produkci pryskyřice.' }
+        ]
+    },
+    {
+        key: 'climate', title: '6. Klima & Měření', icon: '🌡️',
+        tiers: [
+            { name: 'Odhad od oka', cost: 0, speedMult: 1.0, humDrop: 0, desc: 'Bez přesného digitálního kontroléru.' },
+            { name: 'Digitální LCD Klima Kontrolér', cost: 550, speedMult: 1.05, humDrop: 3, desc: 'Nástěnný LCD panel se sondou u vrcholků rostlin.' },
+            { name: 'pH/EC metr + Odvlhčovač vzduchu', cost: 3400, speedMult: 1.14, humDrop: 14, desc: 'Snižuje vlhkost v květu a chrání husté palice před plísní.' },
+            { name: 'CO₂ lahev + Řídicí jednotka', cost: 9800, speedMult: 1.28, humDrop: 18, desc: 'Obohacení vzduchem CO₂ zrychluje fotosyntézu o téměř 30 %.' }
+        ]
+    },
+    {
+        key: 'harvest', title: '7. Sklizeň & Rosin Press', icon: '🏺',
+        tiers: [
+            { name: 'Zahradnické nůžky + Papírový sáček', cost: 0, racks: 1, dryMult: 1.0, maxCure: 1, hasRosin: false, desc: '1 patro na sušení. Květy lze jen usušit bez dalšího zrání.' },
+            { name: 'Závěsná patrová sušicí síť', cost: 850, racks: 3, dryMult: 1.35, maxCure: 2, hasRosin: false, desc: '3 patra na sušení a rychlejší proudění vzduchu.' },
+            { name: 'Zavařovačky + Boveda 62% sáčky', cost: 2400, racks: 4, dryMult: 1.55, maxCure: 3, hasRosin: false, desc: 'Umožňuje zrání (Curing) až na úroveň Top Shelf (+55 % k ceně).' },
+            { name: 'Boveda 62% + Hydraulický Rosin Press', cost: 8900, racks: 6, dryMult: 1.80, maxCure: 3, hasRosin: true, desc: '6 sušicích pater a vyhřívaný lis na výrobu čistého Live Rosinu.' }
+        ]
+    }
+];
+
+// 4. 5 STÁLÝCH ODBĚRATELŮ MALÉ FIRMIČKY
+const BUYERS_DATA = [
+    { id: 'kuba', name: 'Kuba (Kamarád z hospody)', initials: 'KU', color: '#38bdf8', favType: 'Indica', desc: 'Bere pravidelně menší množství na víkend. Má rád klasickou Indicu.' },
+    { id: 'mara', name: 'Mára (Soused ze čtvrti)', initials: 'MÁ', color: '#34d399', favType: 'Hybrid', desc: 'Spolehlivý odběratel, ocení poctivě usušené a propláchnuté květy.' },
+    { id: 'tereza', name: 'Tereza (Fajnšmekr přes terpeny)', initials: 'TE', color: '#c084fc', favType: 'Sativa', desc: 'Hledá čisté Sativy, organickou kvalitu a vyzrálé sklenice.' },
+    { id: 'ondrej', name: 'Ondřej (Sběratel genetik)', initials: 'ON', color: '#fbbf24', favType: 'Cali', desc: 'Vyhledává vzácné Cali a F1 odrůdy s vysokým THC.' },
+    { id: 'viktor', name: 'Viktor (Soukromý klub)', initials: 'VI', color: '#fb7185', favType: 'any', desc: 'Bere větší balíky a vykupuje prémiový Live Rosin za top ceny.' }
+];
+
+const CURE_LABELS = ['Čerstvé', 'Sušené', 'Vyzrálé', 'Top Shelf'];
+const CURE_MULTS = [1.0, 1.0, 1.25, 1.55];
+const CZ_DAYS = ['Neděle', 'Pondělí', 'Úterý', 'Středa', 'Čtvrtek', 'Pátek', 'Sobota'];
+
+// 5. HERNÍ STAV
+let state = {
+    lastTickMs: Date.now(),
+    lastCalendarDay: new Date().toDateString(),
+    cash: 2500,
+    reputation: 5,
+    odor: 0,
+    temp: 22.5,
+    humidity: 55,
+    moldRisk: 0,
+    watts: 64,
+    lightCycle: '18/6',
+    selectedPot: 0,
+    seedFilter: 'all',
+    audioOn: true,
+
+    gear: {
+        tent: 0, light: 0, air: 0, pot: 0, nutrients: 0, climate: 0, harvest: 0
+    },
+
+    seeds: {
+        auto_nl: 1
+    },
+
+    pots: Array.from({ length: 4 }, (_, i) => ({
+        id: i,
+        strainId: i === 0 ? 'auto_nl' : null,
+        progress: i === 0 ? 22 : 0,
+        isFlowering: false,
+        stretchDone: false,
+        heightCm: i === 0 ? 22 : 0,
+        lightBurn: false,
+        hasMold: false,
+        water: 76,
+        nutrients: 68,
+        health: 100,
+        overwatered: false,
+        overfed: false
+    })),
+
+    wetStash: [],
+    dryingNets: [],
+    curedJars: [],
+    rosinStash: [],
+    trust: { kuba: 1, mara: 1, tereza: 1, ondrej: 1, viktor: 1 },
+    orders: []
+};
+
+let activeTab = 'grow';
+let plantingSlot = 0;
+let resetArmed = false;
+
+// 6. WEB AUDIO ZVUKY
+const AudioFX = {
+    ctx: null,
+    play(type) {
+        if (!state.audioOn) return;
+        try {
+            if (!this.ctx) {
+                const AC = window.AudioContext || window.webkitAudioContext;
+                if (AC) this.ctx = new AC();
+            }
+            if (!this.ctx) return;
+            if (this.ctx.state === 'suspended') this.ctx.resume();
+            const now = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+
+            if (type === 'water') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(340, now);
+                osc.frequency.exponentialRampToValueAtTime(680, now + 0.14);
+                gain.gain.setValueAtTime(0.09, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+                osc.start(now); osc.stop(now + 0.14);
+            } else if (type === 'coin') {
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(880, now);
+                osc.frequency.setValueAtTime(1174, now + 0.07);
+                gain.gain.setValueAtTime(0.11, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+                osc.start(now); osc.stop(now + 0.22);
+            } else if (type === 'snip') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(820, now);
+                osc.frequency.exponentialRampToValueAtTime(210, now + 0.08);
+                gain.gain.setValueAtTime(0.08, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+                osc.start(now); osc.stop(now + 0.08);
+            } else if (type === 'warn') {
+                osc.type = 'square';
+                osc.frequency.setValueAtTime(200, now);
+                osc.frequency.setValueAtTime(150, now + 0.14);
+                gain.gain.setValueAtTime(0.08, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+                osc.start(now); osc.stop(now + 0.28);
+            } else {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(520, now);
+                gain.gain.setValueAtTime(0.05, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+                osc.start(now); osc.stop(now + 0.06);
+            }
+        } catch (e) {}
+    }
+};
+
+// 7. UKLÁDÁNÍ A NAČÍTÁNÍ (LOCALSTORAGE + JSON EXPORT/IMPORT PRO GITHUB PAGES)
+const SAVE_KEY = 'home_grow_github_embedded_v7';
+
+function saveGame() {
+    try {
+        state.lastTickMs = Date.now();
+        localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+    } catch (e) {}
+}
+
+function loadGame() {
+    try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed.cash === 'number') {
+            state = {
+                ...state,
+                ...parsed,
+                gear: { ...state.gear, ...(parsed.gear || {}) },
+                trust: { ...state.trust, ...(parsed.trust || {}) }
+            };
+            while (state.pots.length < 4) {
+                state.pots.push({
+                    id: state.pots.length, strainId: null, progress: 0, isFlowering: false,
+                    stretchDone: false, heightCm: 0, lightBurn: false, hasMold: false,
+                    water: 70, nutrients: 60, health: 100, overwatered: false, overfed: false
+                });
+            }
+        }
+    } catch (e) {
+        try { localStorage.removeItem(SAVE_KEY); } catch (err) {}
+    }
+}
+
+function openSaveModal() {
+    resetArmed = false;
+    document.getElementById('btn-reset-save').textContent = '🗑️ Resetovat hru';
+    document.getElementById('btn-audio-toggle').textContent = state.audioOn ? '🔊 Zapnuto' : '🔇 Vypnuto';
+    document.getElementById('modal-save').classList.add('open');
+}
+
+function exportSaveString() {
+    try {
+        const code = btoa(unescape(encodeURIComponent(JSON.stringify(state))));
+        const ta = document.getElementById('save-textarea');
+        ta.value = code;
+        ta.select();
+        document.execCommand('copy');
+        AudioFX.play('coin');
+        showToast('📋 Kód pozice zkopírován!');
+    } catch (e) {
+        showToast('❌ Export se nezdařil.');
+    }
+}
+
+function importSaveString() {
+    const raw = document.getElementById('save-textarea').value.trim();
+    if (!raw) {
+        showToast('Vlož nejprve save kód.');
+        return;
+    }
+    try {
+        const decoded = JSON.parse(decodeURIComponent(escape(atob(raw))));
+        if (!decoded || typeof decoded.cash !== 'number') throw new Error('Invalid');
+        state = decoded;
+        state.lastTickMs = Date.now();
+        saveGame();
+        closeModal('modal-save');
+        AudioFX.play('coin');
+        renderAll();
+        showToast('✅ Pozice načtena!');
+    } catch (e) {
+        AudioFX.play('warn');
+        showToast('❌ Neplatný save kód!');
+    }
+}
+
+function confirmResetSave() {
+    const btn = document.getElementById('btn-reset-save');
+    if (!resetArmed) {
+        resetArmed = true;
+        btn.textContent = '⚠️ Klikni ještě jednou pro potvrzení!';
+        AudioFX.play('warn');
+        return;
+    }
+    try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+    location.reload();
+}
+
+// 8. POMOCNÉ VÝPOČTY
+function getGear(key) {
+    const cat = GROWSHOP_CATEGORIES.find(c => c.key === key);
+    const idx = Math.min(cat.tiers.length - 1, state.gear[key] || 0);
+    return cat.tiers[idx];
+}
+
+function getStrain(id) {
+    return SEEDS_CATALOG.find(s => s.id === id) || SEEDS_CATALOG[0];
+}
+
+function formatMoney(v) {
+    return Math.round(v).toLocaleString('cs-CZ') + ' Kč';
+}
+
+function formatHours(hFloat) {
+    if (!isFinite(hFloat) || hFloat <= 0.01) return 'Hotovo!';
+    const mins = Math.max(1, Math.round(hFloat * 60));
+    const h = Math.floor(mins / 60);
+    const m = mins % 60;
+    if (h === 0) return `${m} m`;
+    if (m === 0) return `${h} h`;
+    return `${h} h ${m} m`;
+}
+
+function getRepBonusMult() {
+    return 1 + (state.reputation / 100) * 0.35;
+}
+
+function calcWattsAndDailyCost() {
+    const light = getGear('light');
+    const air = getGear('air');
+    const mult = state.lightCycle === '18/6' ? 0.75 : 0.50;
+    const avgW = Math.round(light.watts * mult + air.watts);
+    state.watts = avgW;
+    return Math.max(15, Math.round(avgW * 0.24));
+}
+
+function triggerDropletFx(type) {
+    const ov = document.getElementById('fx-overlay');
+    if (!ov) return;
+    ov.innerHTML = `<div class="fx-droplets">${type === 'feed' ? '🧪 ✨ 💧' : '💧 💦 💧'}</div>`;
+    setTimeout(() => { if (ov) ov.innerHTML = ''; }, 1150);
+}
+
+function showToast(text) {
+    const box = document.getElementById('toast-container');
+    const el = document.createElement('div');
+    el.className = 'toast-item';
+    el.textContent = text;
+    box.appendChild(el);
+    setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(-6px)';
+        setTimeout(() => el.remove(), 260);
+    }, 2300);
+}
+
+function showEventModal(emoji, title, desc) {
+    document.getElementById('event-emoji').textContent = emoji;
+    document.getElementById('event-title').textContent = title;
+    document.getElementById('event-desc').textContent = desc;
+    document.getElementById('modal-event').classList.add('open');
+}
+
+function closeModal(id) {
+    document.getElementById(id).classList.remove('open');
+}
+
+function toggleAudio() {
+    state.audioOn = !state.audioOn;
+    document.getElementById('btn-audio-toggle').textContent = state.audioOn ? '🔊 Zapnuto' : '🔇 Vypnuto';
+    if (state.audioOn) AudioFX.play('switch');
+}
+
+function fastForwardHours(hrs) {
+    AudioFX.play('switch');
+    advanceSimulationSeconds(hrs * 3600, true);
+    state.lastTickMs = Date.now();
+    showToast(`⏩ Simulační čas posunut o +${hrs} h.`);
+    renderAll();
+    saveGame();
+}
+
+function switchTab(tab) {
+    activeTab = tab;
+    AudioFX.play('switch');
+    document.querySelectorAll('.tab-section').forEach(s => s.classList.remove('active'));
+    document.getElementById(`sec-${tab}`).classList.add('active');
+    document.querySelectorAll('.nav-tab').forEach(b => {
+        b.classList.toggle('active', b.dataset.tab === tab);
+    });
+    renderAll();
+}
+
+function renderAll() {
+    updateHeaderHUD();
+    if (activeTab === 'grow') renderGrowTab();
+    if (activeTab === 'seeds') renderSeedsTab();
+    if (activeTab === 'gear') renderGearTab();
+    if (activeTab === 'dry') renderDryTab();
+    if (activeTab === 'biz') renderBizTab();
+}
+
+// 9. VYKRESLENÍ ZÁLOŽKY 1: PĚSTÍRNA
+function renderGrowTab() {
+    const tent = getGear('tent');
+    const light = getGear('light');
+    const potEq = getGear('pot');
+
+    document.getElementById('stage-tent-name').textContent = tent.name;
+    document.getElementById('stage-gear-line').textContent = `${light.name} • ${potEq.name}`;
+
+    document.getElementById('btn-cycle-veg').className = `cycle-btn ${state.lightCycle === '18/6' ? 'veg-on' : ''}`;
+    document.getElementById('btn-cycle-bloom').className = `cycle-btn ${state.lightCycle === '12/12' ? 'bloom-on' : ''}`;
+
+    document.getElementById('probe-temp').textContent = `${state.temp.toFixed(1)}°C`;
+    document.getElementById('probe-hum').textContent = `${Math.round(state.humidity)}% RH`;
+
+    const idx = Math.min(tent.pots - 1, state.selectedPot);
+    state.selectedPot = idx;
+    const pot = state.pots[idx];
+
+    let stageKey = 'empty';
+    let strainObj = null;
+    if (pot && pot.strainId) {
+        strainObj = getStrain(pot.strainId);
+        if (pot.progress >= 72) stageKey = 'ripe';
+        else if (pot.isFlowering || pot.progress >= 42) stageKey = 'flower';
+        else if (pot.progress >= 18) stageKey = 'veg';
+        else stageKey = 'seedling';
+    }
+
+    const growImg = document.getElementById('img-grow');
+    const artUri = EmbeddedArtwork.getGrowTentSvg(state.lightCycle, stageKey, strainObj);
+    if (growImg.getAttribute('src') !== artUri) {
+        growImg.src = artUri;
+    }
+
+    const mWrap = document.getElementById('hud-moisture-wrap');
+    const stPill = document.getElementById('hud-stage-pill');
+    if (pot && pot.strainId) {
+        mWrap.style.display = 'flex';
+        document.getElementById('hud-moisture-fill').style.height = `${Math.round(pot.water)}%`;
+        document.getElementById('hud-moisture-txt').textContent = `${Math.round(pot.water)}%`;
+        stPill.textContent = `🌱 #${idx + 1} ${strainObj.name} • ${Math.floor(pot.progress)}%`;
+    } else {
+        mWrap.style.display = 'none';
+        stPill.textContent = `⛺ Prázdný slot #${idx + 1} — připraveno k výsadbě`;
+    }
+
+    // Sloty 1-4
+    const row = document.getElementById('slots-selector');
+    row.innerHTML = '';
+    for (let i = 0; i < 4; i++) {
+        const unlocked = i < tent.pots;
+        const p = state.pots[i];
+        const btn = document.createElement('button');
+        btn.className = `slot-btn ${state.selectedPot === i ? 'selected' : ''} ${!unlocked ? 'locked' : ''}`;
+        if (!unlocked) {
+            btn.disabled = true;
+            btn.innerHTML = `<div>🔒 Slot #${i + 1}</div><div style="font-size:9px;">Větší stan</div>`;
+        } else if (!p || !p.strainId) {
+            btn.onclick = () => selectPot(i);
+            btn.innerHTML = `<div style="font-weight:700; color:var(--emerald-hi);">+ Slot #${i + 1}</div><div style="font-size:9px;">Prázdný</div>`;
+        } else {
+            const s = getStrain(p.strainId);
+            btn.onclick = () => selectPot(i);
+            btn.innerHTML = `<div style="font-weight:700; color:${s.budHi}; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">#${i + 1} ${s.name.split(' ')[0]}</div><div class="mono" style="font-size:9px;">${Math.floor(p.progress)}%</div>`;
+        }
+        row.appendChild(btn);
+    }
+
+    // Detail vybrané rostliny
+    const detailCard = document.getElementById('pot-detail-card');
+    if (!pot || !pot.strainId) {
+        detailCard.innerHTML = `
+            <div style="text-align:center; padding:6px 0;">
+                <div class="sec-title" style="margin-bottom:4px;">Květináč #${idx + 1} je prázdný</div>
+                <p class="sec-sub" style="margin-bottom:10px;">Zasaď semínko ze své zásoby nebo si vyber novou odrůdu ve Seed Vaultu.</p>
+                <div class="grid-2">
+                    <button onclick="openPlantModal(${idx})" class="btn btn-emerald">🌱 Zasadit ze zásoby</button>
+                    <button onclick="switchTab('seeds')" class="btn btn-cyan">❄️ Otevřít Seed Vault</button>
+                </div>
+            </div>
+        `;
+    } else {
+        const s = strainObj;
+        const ready = pot.progress >= 100;
+        const climate = getGear('climate');
+        const speedMult = light.speedMult * climate.speedMult;
+
+        let stageText = '2. Vegetace (Růst)';
+        if (ready) stageText = '4. Zralá ke sklizni!';
+        else if (pot.isFlowering) stageText = pot.progress >= 72 ? '3. Pozdní květ (Flush)' : '3. Fáze květu (12/12)';
+        else if (pot.progress < 18) stageText = '1. Klíček / Sazenice';
+
+        let remLabel = 'Hotovo!';
+        if (!ready) {
+            if (s.cat !== 'auto' && !pot.isFlowering && pot.progress >= 41.9) {
+                remLabel = 'Přepni nahoře na 12/12!';
+            } else {
+                const remPct = Math.max(0, 100 - pot.progress);
+                const remH = (remPct / 100) * (s.cycleHours / speedMult);
+                remLabel = `Zbývá ${formatHours(remH)}`;
+            }
+        }
+
+        const estDry = calcExpectedDryG(pot, s);
+        const canFlush = pot.isFlowering && pot.progress >= 70;
+        const isFlushed = pot.nutrients <= 22;
+
+        detailCard.innerHTML = `
+            <div class="sec-hdr">
+                <div>
+                    <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                        <span class="sec-title" style="color:${s.budHi};">#${idx + 1} ${s.name}</span>
+                        <span class="badge">${s.catLabel} • THC ${s.thc}%</span>
+                    </div>
+                    <div class="sec-sub" style="margin-top:2px;">
+                        <b style="color:var(--emerald-hi);">${stageText}</b> (${Math.floor(pot.progress)}%) • <span class="mono" style="color:var(--cyan-hi);">${remLabel}</span>
+                    </div>
+                </div>
+                <div style="text-align:right;">
+                    <div style="font-size:10px; color:var(--text-muted);">Odhad sušiny</div>
+                    <div class="mono" style="font-size:13px; font-weight:800; color:var(--emerald-hi);">~${estDry} g</div>
+                </div>
+            </div>
+
+            <div class="grid-3" style="margin-bottom:10px;">
+                <div>
+                    <div style="display:flex; justify-content:space-between; font-size:10px; margin-bottom:3px;">
+                        <span style="color:var(--text-muted);">💧 Voda</span>
+                        <span class="mono" style="font-weight:700; color:${pot.overwatered ? 'var(--rose-hi)' : 'var(--cyan-hi)'};">${Math.round(pot.water)}%</span>
+                    </div>
+                    <div class="prog-track"><div class="prog-fill" style="width:${pot.water}%; background:${pot.overwatered ? 'var(--rose)' : 'var(--cyan)'};"></div></div>
+                </div>
+                <div>
+                    <div style="display:flex; justify-content:space-between; font-size:10px; margin-bottom:3px;">
+                        <span style="color:var(--text-muted);">🧪 Živiny</span>
+                        <span class="mono" style="font-weight:700; color:${pot.overfed ? 'var(--rose-hi)' : 'var(--purple-hi)'};">${Math.round(pot.nutrients)}%</span>
+                    </div>
+                    <div class="prog-track"><div class="prog-fill" style="width:${pot.nutrients}%; background:${pot.overfed ? 'var(--rose)' : 'var(--purple)'};"></div></div>
+                </div>
+                <div>
+                    <div style="display:flex; justify-content:space-between; font-size:10px; margin-bottom:3px;">
+                        <span style="color:var(--text-muted);">❤️ Zdraví</span>
+                        <span class="mono" style="font-weight:700; color:var(--emerald-hi);">${Math.round(pot.health)}%</span>
+                    </div>
+                    <div class="prog-track"><div class="prog-fill" style="width:${pot.health}%; background:var(--emerald);"></div></div>
+                </div>
+            </div>
+
+            ${pot.overwatered ? `<div style="font-size:10px; color:var(--rose-hi); margin-bottom:6px;">⚠️ Substrát je přelitý (>80 %)! Nech zeminu proschnout.</div>` : ''}
+            ${pot.lightBurn ? `<div style="font-size:10px; color:var(--amber-hi); margin-bottom:6px;">🔥 Rostlina (${pot.heightCm} cm) přerostla strop stanu (${tent.maxHeightCm} cm)!</div>` : ''}
+            ${pot.hasMold ? `<div style="font-size:10px; color:var(--rose-hi); margin-bottom:6px;">🍄 Vysoká vlhkost v květu způsobila plíseň palic!</div>` : ''}
+
+            ${ready ? `
+                <button onclick="harvestPot(${idx})" class="btn btn-emerald" style="width:100%; font-size:12px;">
+                    ✂️ Sklidit zralé palice (~${estDry} g sušiny)
+                </button>
+            ` : `
+                <div class="grid-3">
+                    <button onclick="waterPot(${idx})" class="btn btn-cyan">💧 Zalít</button>
+                    <button onclick="feedPot(${idx})" class="btn btn-purple">🧪 Hnojivo</button>
+                    <button onclick="flushPot(${idx})" ${canFlush ? '' : 'disabled'} class="btn ${isFlushed ? 'btn-emerald' : 'btn-amber'}">
+                        ${isFlushed ? '✨ Propláchlé' : '🚿 Proplach'}
+                    </button>
+                </div>
+            `}
+        `;
+    }
+
+    const mRisk = Math.round(state.moldRisk);
+    const mBar = document.getElementById('mold-risk-bar');
+    const mVal = document.getElementById('mold-risk-val');
+    mBar.style.width = `${mRisk}%`;
+    mBar.style.background = mRisk > 65 ? 'var(--rose)' : mRisk > 30 ? 'var(--amber)' : 'var(--emerald)';
+    mVal.textContent = `${mRisk} %`;
+    mVal.style.color = mRisk > 65 ? 'var(--rose-hi)' : mRisk > 30 ? 'var(--amber-hi)' : 'var(--emerald-hi)';
+
+    const badge = document.getElementById('climate-badge');
+    const note = document.getElementById('climate-note');
+    if (state.humidity > 63 && state.lightCycle === '12/12') {
+        badge.textContent = '⚠️ Vysoká vlhkost v květu';
+        badge.style.color = 'var(--rose-hi)';
+        note.textContent = 'Vlhkost nad 63 % v květu zvyšuje riziko plísně palic. Vylepši odtah nebo odvlhčovač v Obchodě.';
+    } else if (state.temp > 28.5) {
+        badge.textContent = '🌡️ Teplo ve stanu';
+        badge.style.color = 'var(--amber-hi)';
+        note.textContent = 'Světlo zahřívá box nad 28,5 °C. Odtahový ventilátor pomůže srazit teplotu.';
+    } else {
+        badge.textContent = '✓ Ideální podmínky';
+        badge.style.color = 'var(--emerald-hi)';
+        note.textContent = `Strop stanu: ${tent.maxHeightCm} cm • Filtrace pachu: ${Math.round(getGear('air').odorRed * 100)} % • Zálivka vydrží ~9 reálných hodin.`;
+    }
+}
+
+function selectPot(idx) {
+    const tent = getGear('tent');
+    if (idx >= tent.pots) return;
+    state.selectedPot = idx;
+    AudioFX.play('switch');
+    renderGrowTab();
+}
+
+function setLightCycle(cycle) {
+    if (state.lightCycle === cycle) return;
+    state.lightCycle = cycle;
+    AudioFX.play('switch');
+
+    const tent = getGear('tent');
+    if (cycle === '12/12') {
+        let switched = 0;
+        for (let i = 0; i < tent.pots; i++) {
+            const p = state.pots[i];
+            if (!p || !p.strainId) continue;
+            const s = getStrain(p.strainId);
+            if (s.cat !== 'auto' && !p.isFlowering) {
+                p.isFlowering = true;
+                switched++;
+                if (!p.stretchDone) {
+                    p.stretchDone = true;
+                    const stretch = s.genetics === 'Sativa' ? 1.52 : 1.32;
+                    p.heightCm = Math.round(p.heightCm * stretch);
+                    if (p.heightCm > tent.maxHeightCm) {
+                        p.lightBurn = true;
+                        p.health = Math.max(45, p.health - 12);
+                    }
+                }
+            }
+        }
+        showToast(switched > 0 ? '🌺 Přepnuto na 12/12! LED spektrum 3000K+660nm spouští květ.' : '🌺 Květní spektrum 12/12 aktivní.');
+    } else {
+        showToast('☀️ Růstové spektrum 18/6 (6500K) aktivní.');
+    }
+
+    renderAll();
+    saveGame();
+}
+
+function waterPot(idx) {
+    const p = state.pots[idx];
+    if (!p || !p.strainId) return;
+    p.water = Math.min(100, p.water + 34);
+    triggerDropletFx('water');
+    if (p.water > 80) {
+        p.overwatered = true;
+        p.health = Math.max(40, p.health - 5);
+        AudioFX.play('warn');
+        showToast('⚠️ Přelil jsi kořeny (>80 %)! Nech substrát teď proschnout.');
+    } else {
+        p.overwatered = false;
+        AudioFX.play('water');
+        showToast('💧 Zalito čistou vodou (+34 % vlhkost substrátu).');
+    }
+    renderGrowTab();
+    saveGame();
+}
+
+function feedPot(idx) {
+    const p = state.pots[idx];
+    if (!p || !p.strainId) return;
+    if (state.cash < 25) {
+        AudioFX.play('warn');
+        showToast('❌ Dávka hnojiva stojí 25 Kč.');
+        return;
+    }
+    state.cash -= 25;
+    p.nutrients = Math.min(100, p.nutrients + 38);
+    p.water = Math.min(100, p.water + 10);
+    triggerDropletFx('feed');
+    if (p.nutrients > 88) {
+        p.overfed = true;
+        p.health = Math.max(40, p.health - 7);
+        AudioFX.play('warn');
+        showToast('⚠️ Přehnojení! Špičky listů se pálí.');
+    } else {
+        p.overfed = false;
+        p.health = Math.min(100, p.health + 3);
+        AudioFX.play('water');
+        showToast('🧪 Přihnojeno živinami NPK (-25 Kč).');
+    }
+    updateHeaderHUD();
+    renderGrowTab();
+    saveGame();
+}
+
+function flushPot(idx) {
+    const p = state.pots[idx];
+    if (!p || !p.strainId) return;
+    p.nutrients = Math.max(5, p.nutrients - 35);
+    p.water = Math.min(80, p.water + 22);
+    p.overfed = false;
+    triggerDropletFx('flush');
+    AudioFX.play('water');
+    showToast('🚿 Proplach (Flush) čistou vodou! Zvýší čistotu a výkupní cenu.');
+    renderGrowTab();
+    saveGame();
+}
+
+function calcExpectedDryG(pot, s) {
+    const light = getGear('light');
+    const potEq = getGear('pot');
+    const nut = getGear('nutrients');
+    const hMult = 0.55 + (pot.health / 100) * 0.45;
+    const burnPen = pot.lightBurn ? 0.82 : 1.0;
+    const moldPen = pot.hasMold ? 0.65 : 1.0;
+    const wet = s.baseWetG * light.yieldMult * potEq.yieldMult * nut.yieldMult * hMult * burnPen * moldPen;
+    return Math.max(4, Math.round(wet * 0.25));
+}
+
+function harvestPot(idx) {
+    const p = state.pots[idx];
+    if (!p || !p.strainId || p.progress < 100) return;
+
+    const s = getStrain(p.strainId);
+    const nut = getGear('nutrients');
+    const dryTarget = calcExpectedDryG(p, s);
+    const wetGrams = Math.round(dryTarget / 0.25);
+    const flushed = p.nutrients <= 22;
+    const quality = Math.min(100, Math.round(p.health + nut.qualBonus + (flushed ? 8 : 0)));
+
+    state.wetStash.push({
+        id: Date.now() + Math.random(),
+        strainId: s.id,
+        wetGrams,
+        quality,
+        flushed
+    });
+
+    state.pots[idx] = {
+        id: idx, strainId: null, progress: 0, isFlowering: false,
+        stretchDone: false, heightCm: 0, lightBurn: false, hasMold: false,
+        water: 70, nutrients: 60, health: 100, overwatered: false, overfed: false
+    };
+
+    AudioFX.play('snip');
+    showToast(`✂️ Sklizeno ${wetGrams} g mokrých květů (${s.name})! Pověs je v Sušárně.`);
+    renderAll();
+    saveGame();
+}
+
+function openPlantModal(slotIdx) {
+    plantingSlot = slotIdx;
+    const list = document.getElementById('modal-plant-list');
+    list.innerHTML = '';
+
+    const owned = Object.entries(state.seeds).filter(([_, cnt]) => cnt > 0);
+    if (owned.length === 0) {
+        list.innerHTML = `
+            <div style="text-align:center; padding:12px;">
+                <p class="sec-sub" style="margin-bottom:10px;">Nemáš v zásobě žádná semínka. Vyber si novou odrůdu ve Seed Vaultu!</p>
+                <button onclick="closeModal('modal-plant'); switchTab('seeds')" class="btn btn-emerald">❄️ Otevřít Seed Vault</button>
+            </div>
+        `;
+    } else {
+        owned.forEach(([id, cnt]) => {
+            const s = getStrain(id);
+            const row = document.createElement('div');
+            row.className = 'sub-box';
+            row.style.cssText = 'display:flex; align-items:center; justify-content:space-between; gap:8px;';
+            row.innerHTML = `
+                <div>
+                    <div style="font-size:13px; font-weight:800; color:${s.budHi};">${s.name} <span style="color:var(--text-main);">(${cnt} ks)</span></div>
+                    <div class="sec-sub mono">${s.catLabel} • Cyklus ~${s.cycleHours} h • Výnos ~${Math.round(s.baseWetG * 0.25)} g</div>
+                </div>
+                <button onclick="plantSeed('${s.id}')" class="btn btn-emerald">Zasadit</button>
+            `;
+            list.appendChild(row);
+        });
+    }
+    document.getElementById('modal-plant').classList.add('open');
+}
+
+function plantSeed(strainId) {
+    if (!state.seeds[strainId] || state.seeds[strainId] <= 0) return;
+    state.seeds[strainId]--;
+    const s = getStrain(strainId);
+
+    state.pots[plantingSlot] = {
+        id: plantingSlot,
+        strainId: s.id,
+        progress: 2,
+        isFlowering: false,
+        stretchDone: false,
+        heightCm: 8,
+        lightBurn: false,
+        hasMold: false,
+        water: 74,
+        nutrients: 70,
+        health: 100,
+        overwatered: false,
+        overfed: false
+    };
+
+    AudioFX.play('water');
+    closeModal('modal-plant');
+    showToast(`🌱 Zasazeno: ${s.name} (doba růstu ~${s.cycleHours} h)`);
+    renderAll();
+    saveGame();
+}
+
+// 10. VYKRESLENÍ ZÁLOŽKY 2: SEMÍNKA
+function setSeedFilter(f) {
+    state.seedFilter = f;
+    AudioFX.play('switch');
+    ['all', 'auto', 'fem', 'fast', 'cali'].forEach(k => {
+        document.getElementById(`flt-${k}`).classList.toggle('active', k === f);
+    });
+    renderSeedsTab();
+}
+
+function renderSeedsTab() {
+    const seedsImg = document.getElementById('img-seeds');
+    const vaultUri = EmbeddedArtwork.getSeedVaultSvg();
+    if (seedsImg.getAttribute('src') !== vaultUri) {
+        seedsImg.src = vaultUri;
+    }
+
+    const bag = document.getElementById('owned-seeds-wrap');
+    bag.innerHTML = '';
+    const owned = Object.entries(state.seeds).filter(([_, c]) => c > 0);
+    if (owned.length === 0) {
+        bag.innerHTML = `<span class="sec-sub">Zatím nemáš žádná semínka v batohu.</span>`;
+    } else {
+        owned.forEach(([id, c]) => {
+            const s = getStrain(id);
+            const chip = document.createElement('button');
+            chip.className = 'btn btn-xs';
+            chip.onclick = () => switchTab('grow');
+            chip.innerHTML = `<span style="color:${s.budHi};">${s.name}</span> <span class="mono">×${c}</span>`;
+            bag.appendChild(chip);
+        });
+    }
+
+    const list = document.getElementById('catalog-list');
+    list.innerHTML = '';
+    const items = state.seedFilter === 'all'
+        ? SEEDS_CATALOG
+        : SEEDS_CATALOG.filter(s => s.cat === state.seedFilter);
+
+    items.forEach(s => {
+        const canBuy = state.cash >= s.price;
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+                <div>
+                    <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                        <span class="sec-title" style="color:${s.budHi};">${s.name}</span>
+                        <span class="badge">${s.catLabel} • ${s.genetics} • THC ${s.thc}%</span>
+                    </div>
+                    <p class="sec-sub" style="margin-top:4px;">${s.desc}</p>
+                </div>
+                <button onclick="buySeed('${s.id}')" class="btn ${canBuy ? 'btn-emerald' : ''}" style="flex-shrink:0;">
+                    ${s.price} Kč
+                </button>
+            </div>
+            <div class="grid-3 mono" style="margin-top:8px; padding-top:8px; border-top:1px solid rgba(255,255,255,0.06); text-align:center; font-size:10px;">
+                <div><span style="color:var(--text-muted); display:block;">CYKLUS</span><b>~${s.cycleHours} h</b></div>
+                <div><span style="color:var(--text-muted); display:block;">SUŠINA</span><b style="color:var(--emerald-hi);">~${Math.round(s.baseWetG * 0.25)} g</b></div>
+                <div><span style="color:var(--text-muted); display:block;">VÝŠKA / PACH</span><b>${s.baseHeightCm}cm • ${s.odorFactor > 1.3 ? 'Silný' : 'Nízký'}</b></div>
+            </div>
+        `;
+        list.appendChild(card);
+    });
+}
+
+function buySeed(id) {
+    const s = getStrain(id);
+    if (state.cash < s.price) {
+        AudioFX.play('warn');
+        showToast('❌ Nemáš dostatek hotovosti!');
+        return;
+    }
+    state.cash -= s.price;
+    state.seeds[id] = (state.seeds[id] || 0) + 1;
+    AudioFX.play('coin');
+    showToast(`🌱 Koupeno: 1× ${s.name} (-${s.price} Kč)`);
+    updateHeaderHUD();
+    renderSeedsTab();
+    saveGame();
+}
+
+// 11. VYKRESLENÍ ZÁLOŽKY 3: OBCHOD
+function renderGearTab() {
+    const shopImg = document.getElementById('img-shop');
+    const shopUri = EmbeddedArtwork.getGrowShopSvg();
+    if (shopImg.getAttribute('src') !== shopUri) {
+        shopImg.src = shopUri;
+    }
+
+    const list = document.getElementById('gear-categories-list');
+    list.innerHTML = '';
+
+    GROWSHOP_CATEGORIES.forEach(cat => {
+        const curIdx = state.gear[cat.key] || 0;
+        const curTier = cat.tiers[curIdx];
+        const nextTier = cat.tiers[curIdx + 1];
+
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `
+            <div class="sec-hdr" style="margin-bottom:4px;">
+                <span class="sec-title">${cat.icon} ${cat.title}</span>
+                <span class="badge mono" style="color:var(--emerald-hi);">Úroveň ${curIdx + 1}/${cat.tiers.length}</span>
+            </div>
+            <div style="font-size:12px; font-weight:700; color:var(--cyan-hi);">${curTier.name}</div>
+            <p class="sec-sub" style="margin-top:2px;">${curTier.desc}</p>
+
+            ${nextTier ? `
+                <div class="sub-box" style="margin-top:8px; display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                    <div>
+                        <div style="font-size:11px; font-weight:700; color:var(--text-main);">Další: ${nextTier.name}</div>
+                        <div style="font-size:10px; color:var(--text-muted);">${nextTier.desc}</div>
+                    </div>
+                    <button onclick="buyGear('${cat.key}')" class="btn ${state.cash >= nextTier.cost ? 'btn-emerald' : ''}" style="flex-shrink:0;">
+                        ${formatMoney(nextTier.cost)}
+                    </button>
+                </div>
+            ` : `
+                <div style="margin-top:8px; font-size:11px; font-weight:700; color:var(--emerald-hi);">✓ Maximální vybavení v této kategorii</div>
+            `}
+        `;
+        list.appendChild(card);
+    });
+}
+
+function buyGear(key) {
+    const cat = GROWSHOP_CATEGORIES.find(c => c.key === key);
+    const nextIdx = (state.gear[key] || 0) + 1;
+    const nextTier = cat.tiers[nextIdx];
+    if (!nextTier) return;
+
+    if (state.cash < nextTier.cost) {
+        AudioFX.play('warn');
+        showToast('❌ Nemáš dostatek hotovosti!');
+        return;
+    }
+
+    state.cash -= nextTier.cost;
+    state.gear[key] = nextIdx;
+    AudioFX.play('coin');
+    showToast(`🛒 Pořízeno: ${nextTier.name}!`);
+    renderAll();
+    saveGame();
+}
+
+// 12. VYKRESLENÍ ZÁLOŽKY 4: SUŠÁRNA & CURING
+function renderDryTab() {
+    const hasBuds = state.dryingNets.length > 0 || state.wetStash.length > 0;
+    const dryImg = document.getElementById('img-dry');
+    const dryUri = EmbeddedArtwork.getDryingRoomSvg(hasBuds);
+    if (dryImg.getAttribute('src') !== dryUri) {
+        dryImg.src = dryUri;
+    }
+
+    const harvestEq = getGear('harvest');
+
+    const wetBox = document.getElementById('wet-list');
+    wetBox.innerHTML = '';
+    if (state.wetStash.length === 0) {
+        wetBox.innerHTML = `<div class="sec-sub">Žádná čerstvá sklizeň ke sušení.</div>`;
+    } else {
+        state.wetStash.forEach((item, idx) => {
+            const s = getStrain(item.strainId);
+            const canHang = state.dryingNets.length < harvestEq.racks;
+            const row = document.createElement('div');
+            row.className = 'sub-box';
+            row.style.cssText = 'display:flex; align-items:center; justify-content:space-between; gap:8px;';
+            row.innerHTML = `
+                <div>
+                    <div style="font-size:12px; font-weight:800; color:${s.budHi};">${s.name} • ${item.wetGrams} g čerstvých</div>
+                    <div class="sec-sub mono">Po usušení: ~${Math.max(1, Math.round(item.wetGrams * 0.25))} g • Kvalita ${item.quality}%</div>
+                </div>
+                <button onclick="hangWetOnNet(${idx})" ${canHang ? '' : 'disabled'} class="btn btn-amber">🕸️ Na síť</button>
+            `;
+            wetBox.appendChild(row);
+        });
+    }
+
+    document.getElementById('nets-cap-badge').textContent = `${state.dryingNets.length} / ${harvestEq.racks} pater`;
+    const netsBox = document.getElementById('nets-list');
+    netsBox.innerHTML = '';
+    if (state.dryingNets.length === 0) {
+        netsBox.innerHTML = `<div class="sec-sub">Sušicí síť je prázdná.</div>`;
+    } else {
+        const dryRate = (100 / 6) * harvestEq.dryMult;
+        state.dryingNets.forEach((net, idx) => {
+            const s = getStrain(net.strainId);
+            const done = net.progress >= 100;
+            const dryG = Math.max(1, Math.round(net.wetGrams * 0.25));
+            const remH = done ? 0 : (100 - net.progress) / dryRate;
+            const row = document.createElement('div');
+            row.className = 'sub-box';
+            row.style.cssText = 'display:flex; align-items:center; justify-content:space-between; gap:8px;';
+            row.innerHTML = `
+                <div style="flex:1; min-width:0;">
+                    <div style="display:flex; justify-content:space-between; font-size:11px; font-weight:700; margin-bottom:4px;">
+                        <span style="color:${s.budHi};">${s.name} (→ ${dryG} g)</span>
+                        <span class="mono">${Math.floor(net.progress)}%</span>
+                    </div>
+                    <div class="prog-track"><div class="prog-fill" style="width:${net.progress}%; background:${done ? 'var(--emerald)' : 'var(--amber)'};"></div></div>
+                </div>
+                ${done ? `
+                    <button onclick="jarFromNet(${idx})" class="btn btn-emerald">Do sklenice ✓</button>
+                ` : `<span class="mono" style="font-size:10px; color:var(--cyan-hi);">Zbývá ${formatHours(remH)}</span>`}
+            `;
+            netsBox.appendChild(row);
+        });
+    }
+
+    const hasBoveda = harvestEq.maxCure >= 3;
+    document.getElementById('curing-tier-badge').textContent = hasBoveda ? 'Zavařovačky + Boveda 62%' : 'Základní uložení';
+    const jarsBox = document.getElementById('jars-list');
+    jarsBox.innerHTML = '';
+    if (state.curedJars.length === 0) {
+        jarsBox.innerHTML = `<div class="sec-sub">Ve sklenicích zatím nic nezraje.</div>`;
+    } else {
+        state.curedJars.forEach((jar, idx) => {
+            const s = getStrain(jar.strainId);
+            const cLabel = CURE_LABELS[jar.cureLevel] || 'Sušené';
+            const canCure = jar.cureLevel < harvestEq.maxCure;
+            const remCureH = canCure ? Math.max(0, 6 - jar.cureHours) : 0;
+            const mult = (CURE_MULTS[jar.cureLevel] * (jar.flushed ? 1.20 : 1.0)).toFixed(2);
+            const jarUri = EmbeddedArtwork.getCuredJarSvg(s);
+
+            const row = document.createElement('div');
+            row.className = 'sub-box';
+            row.style.cssText = 'display:flex; align-items:center; gap:9px;';
+            row.innerHTML = `
+                <img src="${jarUri}" class="jar-thumb" alt="Zavařovačka" />
+                <div style="flex:1; min-width:0;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px; gap:6px;">
+                        <div style="min-width:0;">
+                            <span style="font-size:12px; font-weight:800; color:${s.budHi};">${s.name}</span>
+                            <span class="mono" style="font-size:12px; font-weight:800; margin-left:6px;">${jar.grams} g</span>
+                            ${jar.flushed ? '<span style="font-size:10px; color:var(--cyan-hi); margin-left:4px;">[Flushed]</span>' : ''}
+                        </div>
+                        <span class="badge" style="color:var(--emerald-hi);">${cLabel} (×${mult})</span>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                        <span class="sec-sub" style="font-size:10px;">
+                            ${canCure ? `Další stupeň za <b class="mono" style="color:var(--cyan-hi);">${formatHours(remCureH)}</b>` : !hasBoveda ? 'Kup Bovedu v Obchodě' : 'Plně vyzrálé Top Shelf'}
+                        </span>
+                        ${canCure ? `
+                            <button onclick="burpJar(${idx})" ${jar.burpedToday ? 'disabled' : ''} class="btn btn-xs btn-cyan">
+                                ${jar.burpedToday ? 'Odvětráno ✓' : '💨 Odvětrat (Burp)'}
+                            </button>
+                        ` : ''}
+                    </div>
+                </div>
+            `;
+            jarsBox.appendChild(row);
+        });
+    }
+
+    const rosinSec = document.getElementById('rosin-section');
+    if (harvestEq.hasRosin) {
+        rosinSec.style.display = 'block';
+        const rList = document.getElementById('rosin-list');
+        rList.innerHTML = '';
+        const pressable = state.curedJars.filter(j => j.grams >= 5);
+        if (pressable.length === 0 && state.rosinStash.length === 0) {
+            rList.innerHTML = `<div class="sec-sub">Potřebuješ alespoň 5 g ve sklenici k vylisování 1 g Live Rosinu.</div>`;
+        } else {
+            pressable.forEach(j => {
+                const s = getStrain(j.strainId);
+                const row = document.createElement('div');
+                row.className = 'sub-box';
+                row.style.cssText = 'display:flex; justify-content:space-between; align-items:center;';
+                row.innerHTML = `
+                    <span style="font-size:12px; font-weight:700;">5 g <b style="color:${s.budHi};">${s.name}</b> → 1 g Live Rosin</span>
+                    <button onclick="pressRosin('${j.id}')" class="btn btn-xs btn-amber">🔥 Vylisovat</button>
+                `;
+                rList.appendChild(row);
+            });
+            state.rosinStash.forEach(r => {
+                const s = getStrain(r.strainId);
+                const badge = document.createElement('div');
+                badge.className = 'badge';
+                badge.style.color = 'var(--amber-hi)';
+                badge.textContent = `🍯 Skladem: ${r.grams} g Live Rosin (${s.name})`;
+                rList.appendChild(badge);
+            });
+        }
+    } else {
+        rosinSec.style.display = 'none';
+    }
+}
+
+function hangWetOnNet(wetIdx) {
+    const harvestEq = getGear('harvest');
+    if (state.dryingNets.length >= harvestEq.racks) return;
+    const item = state.wetStash[wetIdx];
+    if (!item) return;
+
+    state.dryingNets.push({
+        id: Date.now() + Math.random(),
+        strainId: item.strainId,
+        wetGrams: item.wetGrams,
+        quality: item.quality,
+        flushed: item.flushed,
+        progress: 0
+    });
+    state.wetStash.splice(wetIdx, 1);
+    AudioFX.play('switch');
+    showToast('🕸️ Pověšeno na sušicí síť (~6 h).');
+    renderDryTab();
+    saveGame();
+}
+
+function jarFromNet(netIdx) {
+    const net = state.dryingNets[netIdx];
+    if (!net || net.progress < 100) return;
+
+    const dryG = Math.max(1, Math.round(net.wetGrams * 0.25));
+    const existing = state.curedJars.find(j => j.strainId === net.strainId && j.cureLevel === 1 && j.flushed === net.flushed);
+    if (existing) {
+        existing.grams += dryG;
+    } else {
+        state.curedJars.push({
+            id: String(Date.now() + Math.random()),
+            strainId: net.strainId,
+            grams: dryG,
+            quality: net.quality,
+            flushed: net.flushed,
+            cureLevel: 1,
+            cureHours: 0,
+            burpedToday: false
+        });
+    }
+
+    state.dryingNets.splice(netIdx, 1);
+    AudioFX.play('coin');
+    showToast(`🏺 Uloženo ${dryG} g do zavařovačky!`);
+    renderDryTab();
+    updateHeaderHUD();
+    saveGame();
+}
+
+function burpJar(jarIdx) {
+    const jar = state.curedJars[jarIdx];
+    if (!jar || jar.burpedToday) return;
+    jar.burpedToday = true;
+    jar.cureHours += 2.5;
+    jar.quality = Math.min(100, jar.quality + 3);
+    AudioFX.play('switch');
+    showToast('💨 Sklenice odvětrána (Burp): zrání +2,5 h!');
+    renderDryTab();
+    saveGame();
+}
+
+function pressRosin(jarId) {
+    const idx = state.curedJars.findIndex(j => j.id === jarId);
+    if (idx === -1 || state.curedJars[idx].grams < 5) return;
+    const jar = state.curedJars[idx];
+    jar.grams -= 5;
+    if (jar.grams <= 0) state.curedJars.splice(idx, 1);
+
+    const ex = state.rosinStash.find(r => r.strainId === jar.strainId);
+    if (ex) ex.grams += 1;
+    else state.rosinStash.push({ strainId: jar.strainId, grams: 1 });
+
+    AudioFX.play('coin');
+    showToast('🔥 Vylisován 1 g prémiového Live Rosinu!');
+    renderDryTab();
+    saveGame();
+}
+
+// 13. VYKRESLENÍ ZÁLOŽKY 5: FIRMIČKA & REPUTACE
+function spawnOrder() {
+    if (state.orders.length >= 3) return;
+    const buyer = BUYERS_DATA[Math.floor(Math.random() * BUYERS_DATA.length)];
+    const trustLvl = state.trust[buyer.id] || 1;
+
+    let pool = SEEDS_CATALOG;
+    if (buyer.favType !== 'any') {
+        const filtered = SEEDS_CATALOG.filter(s => s.genetics === buyer.favType);
+        if (filtered.length > 0) pool = filtered;
+    }
+
+    const stockedIds = state.curedJars.filter(j => j.grams > 0).map(j => j.strainId);
+    const matching = pool.filter(s => stockedIds.includes(s.id));
+    const chosenPool = (matching.length > 0 && Math.random() < 0.65) ? matching : pool;
+    const s = chosenPool[Math.floor(Math.random() * chosenPool.length)];
+
+    const repBonusG = Math.floor(state.reputation / 20);
+    const grams = Math.min(25, 2 + trustLvl * 2 + repBonusG + Math.floor(Math.random() * 2));
+    const priceMult = getRepBonusMult() * (1 + (trustLvl - 1) * 0.07);
+    const offer = Math.round(grams * s.basePriceG * priceMult);
+
+    state.orders.push({
+        id: Date.now() + Math.random(),
+        buyerId: buyer.id,
+        strainId: s.id,
+        grams,
+        offer,
+        haggled: false
+    });
+}
+
+function requestNewOrder() {
+    if (state.orders.length >= 3) {
+        showToast('Máš už 3 aktivní poptávky.');
+        return;
+    }
+    spawnOrder();
+    AudioFX.play('switch');
+    renderBizTab();
+}
+
+function renderBizTab() {
+    const bizImg = document.getElementById('img-biz');
+    const clubUri = EmbeddedArtwork.getBotanicalClubSvg();
+    if (bizImg.getAttribute('src') !== clubUri) {
+        bizImg.src = clubUri;
+    }
+
+    const rep = Math.round(state.reputation);
+    document.getElementById('biz-rep-badge').textContent = `${rep} / 100 ★`;
+    document.getElementById('biz-rep-bar').style.width = `${rep}%`;
+
+    const tierLabel = rep >= 80 ? 'Vyhlášený domácí kultivátor'
+        : rep >= 50 ? 'Zavedená malá pěstební firmička'
+        : rep >= 20 ? 'Spolehlivý lokální dodavatel'
+        : 'Začínající domácí pěstitel';
+    document.getElementById('biz-tier-name').textContent = tierLabel;
+    document.getElementById('biz-price-bonus').textContent = `Bonus: +${Math.round((getRepBonusMult() - 1) * 100)}%`;
+
+    const oBox = document.getElementById('orders-list');
+    oBox.innerHTML = '';
+    if (state.orders.length === 0) {
+        oBox.innerHTML = `<div class="sec-sub">Zatím nepřišla žádná nová zpráva od odběratelů.</div>`;
+    } else {
+        state.orders.forEach(ord => {
+            const b = BUYERS_DATA.find(x => x.id === ord.buyerId) || BUYERS_DATA[0];
+            const s = getStrain(ord.strainId);
+            const jar = state.curedJars.find(j => j.strainId === ord.strainId && j.grams >= ord.grams);
+
+            const div = document.createElement('div');
+            div.className = 'sub-box';
+            div.innerHTML = `
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+                    <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+                        <div class="buyer-avatar" style="background:radial-gradient(circle at 30% 30%, ${b.color}44, #0a1410); border:1.5px solid ${b.color}; color:${b.color};">${b.initials}</div>
+                        <div style="min-width:0;">
+                            <div style="font-size:12px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${b.name}</div>
+                            <div class="sec-sub" style="font-size:10px;">
+                                Poptává: <b style="color:${s.budHi};">${ord.grams} g ${s.name}</b>
+                            </div>
+                        </div>
+                    </div>
+                    <span class="mono" style="font-size:13px; font-weight:800; color:var(--emerald-hi); flex-shrink:0;">${formatMoney(ord.offer)}</span>
+                </div>
+                <div style="font-size:10px; margin-bottom:7px; color:${jar ? 'var(--emerald-hi)' : 'var(--rose-hi)'}; font-weight:700;">
+                    ${jar ? `✓ Skladem ve sklenici (${jar.grams} g)` : '✗ Nedostatek této odrůdy ve sklenici'}
+                </div>
+                <div class="grid-3">
+                    <button onclick="declineOrder(${ord.id})" class="btn btn-xs">Odmítnout</button>
+                    <button onclick="haggleOrder(${ord.id})" ${ord.haggled ? 'disabled' : ''} class="btn btn-xs btn-amber">
+                        ${ord.haggled ? 'Domluveno' : '💬 Smlouvat'}
+                    </button>
+                    <button onclick="fulfillOrder(${ord.id})" ${jar ? '' : 'disabled'} class="btn btn-xs btn-emerald">
+                        🤝 Předat
+                    </button>
+                </div>
+            `;
+            oBox.appendChild(div);
+        });
+    }
+
+    const bBox = document.getElementById('buyers-list');
+    bBox.innerHTML = '';
+    BUYERS_DATA.forEach(b => {
+        const trust = state.trust[b.id] || 1;
+        const stars = '★'.repeat(trust) + '☆'.repeat(5 - trust);
+        const bestJar = state.curedJars.find(j => j.grams >= 2);
+        const hasRosin = b.id === 'viktor' && state.rosinStash.some(r => r.grams >= 1);
+
+        const div = document.createElement('div');
+        div.className = 'sub-box';
+        div.innerHTML = `
+            <div style="display:flex; align-items:center; gap:9px; margin-bottom:6px;">
+                <div class="buyer-avatar" style="background:radial-gradient(circle at 30% 30%, ${b.color}44, #0a1410); border:1.5px solid ${b.color}; color:${b.color};">${b.initials}</div>
+                <div style="flex:1; min-width:0;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:4px;">
+                        <span style="font-size:12px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${b.name}</span>
+                        <span class="mono" style="font-size:11px; color:var(--amber-hi); flex-shrink:0;">${stars}</span>
+                    </div>
+                    <p class="sec-sub" style="font-size:10.5px; margin-top:2px;">${b.desc} (Preferuje: <b>${b.favType}</b>)</p>
+                </div>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                ${bestJar ? `
+                    <button onclick="directSellJar('${b.id}', '${bestJar.id}')" class="btn btn-xs btn-emerald">
+                        Prodat 2g ${getStrain(bestJar.strainId).name}
+                    </button>
+                ` : `<span class="sec-sub" style="font-size:10px;">Nemáš alespoň 2 g ve sklenici</span>`}
+                ${hasRosin ? `
+                    <button onclick="directSellRosin()" class="btn btn-xs btn-amber">
+                        🍯 Prodat 1g Rosin (1 750 Kč)
+                    </button>
+                ` : ''}
+            </div>
+        `;
+        bBox.appendChild(div);
+    });
+}
+
+function declineOrder(id) {
+    state.orders = state.orders.filter(o => o.id !== id);
+    renderBizTab();
+    updateHeaderHUD();
+}
+
+function haggleOrder(id) {
+    const ord = state.orders.find(o => o.id === id);
+    if (!ord || ord.haggled) return;
+    ord.haggled = true;
+    const trust = state.trust[ord.buyerId] || 1;
+    const chance = 0.50 + trust * 0.05 + (state.reputation / 100) * 0.20;
+    if (Math.random() < chance) {
+        ord.offer = Math.round(ord.offer * 1.18);
+        AudioFX.play('coin');
+        showToast('😎 Vyjednávání vyšlo! Nabídka +18 %.');
+    } else {
+        state.orders = state.orders.filter(o => o.id !== id);
+        AudioFX.play('warn');
+        showToast('😒 Odběratel si to rozmyslel a zrušil poptávku.');
+    }
+    renderBizTab();
+}
+
+function fulfillOrder(id) {
+    const ord = state.orders.find(o => o.id === id);
+    if (!ord) return;
+    const jIdx = state.curedJars.findIndex(j => j.strainId === ord.strainId && j.grams >= ord.grams);
+    if (jIdx === -1) return;
+
+    const jar = state.curedJars[jIdx];
+    const mult = CURE_MULTS[jar.cureLevel] * (jar.flushed ? 1.20 : 1.0);
+    const payout = Math.round(ord.offer * mult);
+
+    jar.grams -= ord.grams;
+    if (jar.grams <= 0) state.curedJars.splice(jIdx, 1);
+
+    state.cash += payout;
+    const repGain = Math.max(1, Math.round(ord.grams * 0.6 + jar.cureLevel));
+    state.reputation = Math.min(100, state.reputation + repGain);
+    state.trust[ord.buyerId] = Math.min(5, (state.trust[ord.buyerId] || 1) + 1);
+    state.orders = state.orders.filter(o => o.id !== id);
+
+    AudioFX.play('coin');
+    showToast(`🤝 Předáno! +${formatMoney(payout)} a +${repGain} ★ reputace.`);
+    renderAll();
+    saveGame();
+}
+
+function directSellJar(buyerId, jarId) {
+    const jIdx = state.curedJars.findIndex(j => j.id === jarId);
+    if (jIdx === -1 || state.curedJars[jIdx].grams < 2) return;
+
+    const jar = state.curedJars[jIdx];
+    const s = getStrain(jar.strainId);
+    const b = BUYERS_DATA.find(x => x.id === buyerId);
+    const favMult = (b && b.favType === s.genetics) ? 1.15 : 1.0;
+    const cureMult = CURE_MULTS[jar.cureLevel] * (jar.flushed ? 1.20 : 1.0);
+    const payout = Math.round(2 * s.basePriceG * favMult * cureMult * getRepBonusMult());
+
+    jar.grams -= 2;
+    if (jar.grams <= 0) state.curedJars.splice(jIdx, 1);
+
+    state.cash += payout;
+    state.reputation = Math.min(100, state.reputation + 1);
+    AudioFX.play('coin');
+    showToast(`💵 Prodáno 2 g (${s.name}) za ${formatMoney(payout)}!`);
+    renderAll();
+    saveGame();
+}
+
+function directSellRosin() {
+    const rIdx = state.rosinStash.findIndex(r => r.grams >= 1);
+    if (rIdx === -1) return;
+    state.rosinStash[rIdx].grams -= 1;
+    if (state.rosinStash[rIdx].grams <= 0) state.rosinStash.splice(rIdx, 1);
+
+    const payout = Math.round(1750 * getRepBonusMult());
+    state.cash += payout;
+    state.reputation = Math.min(100, state.reputation + 4);
+    AudioFX.play('coin');
+    showToast(`🍯 Prodán 1 g Live Rosinu za ${formatMoney(payout)}!`);
+    renderAll();
+    saveGame();
+}
+
+// 14. REÁLNÝ ČAS (Date.now() + new Date()) A SIMULAČNÍ SMYČKA
+function advanceSimulationSeconds(dtSec, silent = false) {
+    if (dtSec <= 0) return null;
+    const dtHours = dtSec / 3600;
+
+    const todayStr = new Date().toDateString();
+    if (state.lastCalendarDay !== todayStr) {
+        state.lastCalendarDay = todayStr;
+        state.curedJars.forEach(j => { j.burpedToday = false; });
+    }
+
+    const tent = getGear('tent');
+    const light = getGear('light');
+    const air = getGear('air');
+    const potEq = getGear('pot');
+    const climate = getGear('climate');
+    const harvestEq = getGear('harvest');
+
+    const dailyPower = calcWattsAndDailyCost();
+    const powerUsed = dailyPower * dtHours;
+    let powerSpent = 0;
+    if (state.cash >= powerUsed) {
+        state.cash -= powerUsed;
+        powerSpent = powerUsed;
+    } else {
+        powerSpent = state.cash;
+        state.cash = 0;
+    }
+
+    const lightHeat = state.lightCycle === '18/6' ? light.heatAdd : light.heatAdd * 0.72;
+    const targetTemp = 21.0 + lightHeat - air.coolPower;
+    const blend = Math.min(1, dtHours * 1.8);
+    state.temp += (targetTemp - state.temp) * blend;
+
+    const activePots = state.pots.slice(0, tent.pots).filter(p => p.strainId !== null);
+    const transpiration = activePots.reduce((sum, p) => sum + 4 + (p.heightCm / 25), 0);
+    const targetHum = 46 + transpiration - air.humDrop - climate.humDrop;
+    state.humidity = Math.max(36, Math.min(82, state.humidity + (targetHum - state.humidity) * blend));
+
+    const anyFlowering = activePots.some(p => p.isFlowering);
+    if (anyFlowering && state.humidity > 63) {
+        state.moldRisk = Math.min(100, state.moldRisk + (state.humidity - 61) * 1.1 * dtHours);
+        if (state.moldRisk >= 100) {
+            const target = activePots.find(p => p.isFlowering && !p.hasMold);
+            if (target) {
+                target.hasMold = true;
+                state.moldRisk = 25;
+                if (!silent) {
+                    AudioFX.play('warn');
+                    showToast(`🍄 Vysoká vlhkost způsobila plíseň na rostlině #${target.id + 1}!`);
+                }
+            }
+        }
+    } else if (state.moldRisk > 0) {
+        state.moldRisk = Math.max(0, state.moldRisk - 4.0 * dtHours);
+    }
+
+    const totalSpeed = light.speedMult * climate.speedMult;
+    let rawOdor = 0;
+    const readyList = [];
+
+    for (let i = 0; i < tent.pots; i++) {
+        const pot = state.pots[i];
+        if (!pot || !pot.strainId) continue;
+        const s = getStrain(pot.strainId);
+        const wasReady = pot.progress >= 100;
+
+        if (pot.progress < 100) {
+            if (potEq.autoWater) {
+                pot.water = 68;
+                pot.overwatered = false;
+            } else {
+                pot.water = Math.max(0, pot.water - 5.6 * dtHours);
+                if (pot.water <= 74) pot.overwatered = false;
+            }
+
+            pot.nutrients = Math.max(0, pot.nutrients - 3.4 * dtHours);
+            if (pot.nutrients <= 72) pot.overfed = false;
+
+            if (s.cat === 'auto' && !pot.isFlowering && pot.progress >= 35) {
+                pot.isFlowering = true;
+                pot.stretchDone = true;
+                pot.heightCm = Math.round(pot.heightCm * 1.35);
+            }
+
+            let speedFactor = 1.0;
+            if (pot.water < 20) { speedFactor *= 0.45; pot.health = Math.max(35, pot.health - 1.4 * dtHours); }
+            if (pot.overwatered) speedFactor *= 0.55;
+            if (pot.nutrients < 15 && pot.progress < 72) speedFactor *= 0.75;
+            if (pot.hasMold) { speedFactor *= 0.45; pot.health = Math.max(30, pot.health - 2.0 * dtHours); }
+            if (state.temp > 29) speedFactor *= 0.70;
+
+            const step = (100 / s.cycleHours) * totalSpeed * speedFactor * dtHours;
+
+            if (s.cat !== 'auto' && !pot.isFlowering) {
+                pot.progress = Math.min(42, pot.progress + step * 0.9);
+                const maxVegH = Math.round(s.baseHeightCm * 0.65);
+                pot.heightCm = Math.min(maxVegH, Math.round(8 + (pot.progress / 42) * (maxVegH - 8)));
+            } else {
+                pot.progress = Math.min(100, pot.progress + step);
+                const targetMaxH = Math.round(s.baseHeightCm * (pot.stretchDone ? 1.05 : 0.9));
+                const idealH = Math.round(8 + (pot.progress / 100) * (targetMaxH - 8));
+                if (pot.heightCm < idealH) {
+                    pot.heightCm = Math.min(targetMaxH, idealH);
+                    if (pot.heightCm > tent.maxHeightCm && !pot.lightBurn) {
+                        pot.lightBurn = true;
+                        pot.health = Math.max(40, pot.health - 15);
+                    }
+                }
+            }
+
+            if (!wasReady && pot.progress >= 100) {
+                readyList.push(s.name);
+            }
+        }
+
+        const bloomOdorMult = pot.isFlowering ? 2.1 : 0.4;
+        rawOdor += s.odorFactor * bloomOdorMult * 13 * tent.odorMult;
+    }
+
+    state.odor = Math.min(100, Math.round(rawOdor * (1 - air.odorRed)));
+
+    if (state.odor >= 90) {
+        state.odor = 35;
+        const fine = Math.min(state.cash, 450);
+        state.cash = Math.max(0, state.cash - fine);
+        state.reputation = Math.max(0, state.reputation - 4);
+        if (!silent) {
+            AudioFX.play('warn');
+            showEventModal(
+                '👃',
+                'Stížnost souseda na zápach!',
+                `Z bytu se linul silný odér z kvetoucích rostlin. Musel jsi rychle koupit neutralizéry pachu (-${formatMoney(fine)}) a reputace tvé firmičky klesla o -4 ★. Pořiď uhlíkový filtr!`
+            );
+        }
+    }
+
+    let netsDone = 0;
+    const dryPerHour = (100 / 6) * harvestEq.dryMult;
+    state.dryingNets.forEach(n => {
+        if (n.progress < 100) {
+            n.progress = Math.min(100, n.progress + dryPerHour * dtHours);
+            if (n.progress >= 100) netsDone++;
+        }
+    });
+
+    let jarsUp = 0;
+    state.curedJars.forEach(j => {
+        if (j.cureLevel < harvestEq.maxCure) {
+            j.cureHours += dtHours;
+            while (j.cureHours >= 6 && j.cureLevel < harvestEq.maxCure) {
+                j.cureHours -= 6;
+                j.cureLevel++;
+                jarsUp++;
+                if (!silent) showToast(`🏺 ${getStrain(j.strainId).name} vyzrála na: ${CURE_LABELS[j.cureLevel]}!`);
+            }
+        }
+    });
+
+    if (state.orders.length < 3 && Math.random() < Math.min(0.95, dtHours * 0.5)) {
+        spawnOrder();
+    }
+
+    return { dtHours, powerSpent, readyList, netsDone, jarsUp };
+}
+
+function showOfflineReport(rep) {
+    if (!rep || rep.dtHours < (5 / 60)) return;
+    const tent = getGear('tent');
+    const plants = state.pots.slice(0, tent.pots).filter(p => p.strainId !== null);
+
+    document.getElementById('offline-duration-lbl').textContent = `Byl jsi pryč: ${formatHours(rep.dtHours)}`;
+    const body = document.getElementById('offline-body');
+    const lines = [];
+
+    if (plants.length > 0) {
+        plants.forEach((p, idx) => {
+            const s = getStrain(p.strainId);
+            const wTxt = p.water < 25 ? '⚠️ prosychá (zalij!)' : `vlhkost ${Math.round(p.water)}%`;
+            lines.push(`<div>🌱 <b>#${idx + 1} ${s.name}:</b> růst <b>${Math.floor(p.progress)}%</b> (${wTxt})</div>`);
+        });
+    } else {
+        lines.push(`<div>🌱 Ve stanu momentálně neroste žádná rostlina.</div>`);
+    }
+
+    if (rep.readyList.length > 0) {
+        lines.push(`<div style="color:var(--emerald-hi); font-weight:700;">✂️ Dozrálo ke sklizni: ${rep.readyList.join(', ')}!</div>`);
+    }
+    if (rep.netsDone > 0) {
+        lines.push(`<div style="color:var(--amber-hi);">🕸️ Na sušicí síti doschlo ${rep.netsDone} dávek květů.</div>`);
+    }
+    if (rep.jarsUp > 0) {
+        lines.push(`<div style="color:var(--cyan-hi);">🏺 Květy ve sklenicích vyzrály na vyšší kvalitu!</div>`);
+    }
+    lines.push(`<div style="color:var(--text-muted); padding-top:4px; border-top:1px solid rgba(255,255,255,0.08);">⚡ Elektřina za dobu nepřítomnosti: <b>-${formatMoney(rep.powerSpent)}</b></div>`);
+
+    body.innerHTML = lines.join('');
+    document.getElementById('modal-offline').classList.add('open');
+}
+
+function updateHeaderHUD() {
+    const now = new Date();
+    const dayName = CZ_DAYS[now.getDay()];
+    const dStr = `${now.getDate()}.${now.getMonth() + 1}.`;
+    const hh = String(now.getHours()).padStart(2, '0');
+    const mm = String(now.getMinutes()).padStart(2, '0');
+    const ss = String(now.getSeconds()).padStart(2, '0');
+    const dailyPower = calcWattsAndDailyCost();
+
+    document.getElementById('hud-real-clock').textContent = `${dayName} ${dStr} • ${hh}:${mm}:${ss} • -${dailyPower} Kč/24h`;
+    document.getElementById('hud-cash').textContent = formatMoney(state.cash);
+    document.getElementById('hud-rep').textContent = `${Math.round(state.reputation)}/100 ★`;
+    document.getElementById('hud-watts').textContent = `${state.watts} W`;
+    document.getElementById('hud-temp').textContent = `${state.temp.toFixed(1)} °C`;
+    document.getElementById('hud-hum').textContent = `${Math.round(state.humidity)} %`;
+
+    const odorEl = document.getElementById('hud-odor');
+    odorEl.textContent = `${Math.round(state.odor)} %`;
+    odorEl.style.color = state.odor > 65 ? 'var(--rose-hi)' : state.odor > 35 ? 'var(--amber-hi)' : 'var(--emerald-hi)';
+
+    const netReady = state.dryingNets.some(n => n.progress >= 100);
+    document.getElementById('dot-dry').style.display = netReady ? 'block' : 'none';
+    document.getElementById('dot-biz').style.display = state.orders.length > 0 ? 'block' : 'none';
+}
+
+// 15. START HRY A HLAVNÍ SMYČKA
+let saveTick = 0;
+
+window.addEventListener('DOMContentLoaded', () => {
+    loadGame();
+
+    const nowMs = Date.now();
+    const offlineSec = Math.max(0, (nowMs - (state.lastTickMs || nowMs)) / 1000);
+    state.lastTickMs = nowMs;
+
+    if (offlineSec >= 1) {
+        const rep = advanceSimulationSeconds(offlineSec, true);
+        if (offlineSec >= 300 && rep) {
+            showOfflineReport(rep);
+        }
+    }
+
+    if (state.orders.length === 0) spawnOrder();
+    renderAll();
+    saveGame();
+
+    setInterval(() => {
+        const curMs = Date.now();
+        const dtSec = Math.max(0, (curMs - state.lastTickMs) / 1000);
+        state.lastTickMs = curMs;
+
+        if (dtSec > 0) {
+            advanceSimulationSeconds(dtSec, false);
+            renderAll();
+        }
+
+        saveTick++;
+        if (saveTick >= 5) {
+            saveTick = 0;
+            saveGame();
+        }
+    }, 1000);
+});
+</script>
+</body>
+</html>
