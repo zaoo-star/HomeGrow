@@ -122,7 +122,7 @@ const objectViewer = (() => {
                 const THREE = await import('./vendor/three.module.min.js');
                 if (current !== revision) return;
                 const model = await build(THREE);
-                if (current !== revision || !viewport.closest('dialog')?.open) return;
+                if (current !== revision || !viewport.isConnected || viewport.closest('dialog:not([open])')) return;
                 stop = mount(THREE, viewport, model, accent, pose);
             } catch {
                 if (current !== revision) return;

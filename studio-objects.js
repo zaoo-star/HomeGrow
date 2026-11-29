@@ -279,9 +279,46 @@ function parcelPreview(p, config) {
     root.rotation.y = .05;
 }
 
+function cabinetPreview(p, config) {
+    const { root, box, roll, label, edge, dark, lamp, finish } = p;
+    const wood = finish(0x533c2d, .08, .68);
+    const glass = new THREE.MeshPhysicalMaterial({ color:0xc7efd9, transparent:true, opacity:.12, depthWrite:false, roughness:.12 });
+    box(dark, 0, 1.1, -.39, 2.35, 2.2, .08);
+    for (const x of [-1.17, 1.17]) {
+        box(glass, x, 1.1, 0, .035, 2.2, .82);
+        for (const z of [-.40,.40]) box(edge, x, 1.1, z, .045, 2.2, .045);
+    }
+    for (const y of [.08,.79,1.49,2.20]) {
+        box(wood, 0, y, 0, 2.45, .095, .88);
+        box(lamp, 0, y-.034, .445, 2.32, .018, .012);
+    }
+    for (const [i, strainId] of config.wraps.entries()) {
+        const texture = new THREE.CanvasTexture(seedPackets.front(getStrain(strainId)));
+        texture.colorSpace = THREE.SRGBColorSpace;
+        const face = new THREE.MeshStandardMaterial({ map:texture, roughness:.4 });
+        box(face, -.89+i*.44, .405, -.08, .38, .52, .03).rotation.x = -.15;
+    }
+    config.jars.forEach((jar,i) => {
+        const parts = sceneParts(['#96be78','#e3ab54','#bf87c9'][jar.style], 0);
+        jarPreview(parts, {label:jar.name, amount: Math.min(.95, jar.grams/35)});
+        parts.root.scale.setScalar(.43);
+        parts.root.position.set(-.86+i*.57,.84,.03);
+        root.add(parts.root);
+    });
+    if (config.record) {
+        const gold = finish(0xeab454,.66,.26);
+        roll(dark, 0,1.59,0,.23,.26,.11);
+        roll(gold, 0,1.73,0,.07,.11,.22);
+        roll(gold, 0,1.91,0,.23,.074,.24);
+        label(0,1.60,.27,.65,.16,config.record.weight+' g',config.record.name);
+    }
+    box(glass, 0,1.12,.415,2.28,2.08,.012).renderOrder = 4;
+}
+
 export function buildObjectModel(config) {
     const parts = sceneParts(config.accent, config.level);
     if (Object.hasOwn(gearModels, config.kind)) gearModels[config.kind](parts, config);
+    else if (config.kind === 'cabinet') cabinetPreview(parts, config);
     else if (config.kind === 'jar') jarPreview(parts, config);
     else if (config.kind === 'plant') {
         potPreview(parts, { level: config.level });

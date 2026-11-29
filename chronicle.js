@@ -198,15 +198,33 @@ function bestHarvest() {
     return Object.values(collection().origins).filter(s => s.weight).sort((a,b) => b.weight-a.weight)[0];
 }
 
+const cabinetViewer = objectViewer.create();
+
 function renderCollection() {
     const c = collection();
     const box = document.getElementById('club-collection');
     const origins = Object.values(c.origins).filter(s => s.harvest != null || s.weight);
-    const signature = JSON.stringify([c.cabinet, c.wraps, origins.map(s => [s.id,s.name,s.style,s.weight]), state.cash >= 450]);
+    const jars = state.curedJars.filter(j => j.grams > 0).slice(-4).map(j => {
+        const s = originOf(j);
+        return {name:s.name, style:s.style, grams:j.grams};
+    });
+    const signature = JSON.stringify([c.cabinet, jars, c.wraps, origins.map(s => [s.id,s.name,s.style,s.weight]), state.cash >= 450]);
     if (box.dataset.version === signature) return;
     box.dataset.version = signature;
+    cabinetViewer.close();
     box.replaceChildren(node('h3', c.cabinet ? 'Moje vitrína' : 'Klubová police'));
-    if (!c.cabinet) {
+    if (c.cabinet) {
+        const view = node('div', null, 'seed-detail-viewport showcase-view');
+        const canvas = node('canvas');
+        canvas.tabIndex = 0;
+        canvas.setAttribute('aria-label', 'Moje 3D vitrína. Otáčej tažením nebo šipkami.');
+        const reset = storyAction('Výchozí pohled', () => {});
+        reset.dataset.previewReset = '';
+        view.append(canvas, node('span', '', 'object-preview-fallback'), reset);
+        box.append(view);
+        const config = {kind:'cabinet', accent:'#a5dc7b', wraps:Object.keys(c.wraps).slice(-5), jars, record:bestHarvest()};
+        cabinetViewer.open(view, async () => (await import('./studio-objects.js')).buildObjectModel(config),config.accent,[.06,-.25,0]);
+    } else {
         const buy = storyAction('Pořídit osvětlenou vitrínu · 450 Kč', () => {
             if (c.cabinet || state.cash < 450) return;
             state.cash -= 450; c.cabinet = true; saveGame(); renderAll();

@@ -32,6 +32,42 @@ function trainingAvailable(pot, key) {
         && !pot.training?.[key] && (pot.recoverUntil || 0) <= growSystems().hours;
 }
 
+function explainTraining(key) {
+    const index = state.selectedPot;
+    const pot = state.pots[index];
+    if (!pot?.strainId) return;
+    const method = TRAINING[key];
+    const descriptions = {
+        lst: ['LST · ohnutí větví', 'Ve stanu se rostlina nakloní a koruna se rozšíří.'],
+        topping: ['Topping · zaštípnutí vrcholu', 'Rostlina přijde o hlavní vrchol a bude mít nižší korunu.'],
+        foliage: ['Defoliace · odstranění listů', 'Část listů zmizí a koruna rostliny prořídne.']
+    };
+    const [title, description] = descriptions[key];
+    storyPage(title);
+    const reason = node('p');
+    const confirm = storyAction('Potvrdit trénink', () => {
+        if (state.selectedPot !== index || state.pots[index] !== pot || !trainingAvailable(pot, key)) {
+            refresh();
+            return;
+        }
+        storyDialog.close();
+        trainPlant(key);
+    });
+    function refresh() {
+        confirm.disabled = state.selectedPot !== index || state.pots[index] !== pot || !trainingAvailable(pot, key);
+        reason.textContent = pot.training?.[key] ? 'Tuto metodu už má rostlina za sebou.'
+            : pot.progress < method.min || pot.progress >= method.max ? 'Metoda je dostupná při růstu od ' + method.min + ' % do méně než ' + method.max + ' %.'
+            : pot.recoverUntil > growSystems().hours ? 'Rostlina ještě regeneruje.'
+            : 'Tuto metodu můžeš na rostlinu použít jednou.';
+    }
+    refresh();
+    storyBody.append(node('p', getStrain(pot.strainId).name + ' · květináč č. ' + (index + 1)),
+        node('p', description), node('p', 'Bonus k výnosu +' + Math.round(method.bonus * 100) + ' % · zdraví −' + method.impact + ' bodů · regenerace ' + formatHours(method.hours)),
+        reason, confirm, storyAction('Zpět', () => storyDialog.close()));
+    const timer = setInterval(refresh, 1000);
+    storyDialog.addEventListener('close', () => clearInterval(timer), { once: true });
+}
+
 function trainPlant(key) {
     const pot = state.pots[state.selectedPot];
     if (!trainingAvailable(pot, key)) return;
@@ -219,7 +255,8 @@ function refreshGrowSystems() {
         document.getElementById('training-panel').hidden = !pot?.strainId;
         for (const button of document.querySelectorAll('[data-training]')) {
             const key = button.dataset.training;
-            button.disabled = !trainingAvailable(pot, key);
+            button.dataset.available = String(trainingAvailable(pot, key));
+            button.setAttribute('aria-haspopup', 'dialog');
             button.textContent = TRAINING[key].label + (pot?.training?.[key] ? ' ✓' : '');
         }
         const recover = (pot?.recoverUntil || 0) - sim.hours;

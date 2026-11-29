@@ -394,7 +394,7 @@
                         <div class="sub-panel"><dt>Elektřina</dt><dd id="costs-electricity" class="mono">0 Kč</dd></div>
                         <div class="sub-panel"><dt>Servis a události</dt><dd id="costs-service" class="mono">0 Kč</dd></div>
                     </dl>
-                    <p class="mt-2 text-xs text-slate-400">Útrata od přidání přehledu. Semínka a nákup vybavení se počítají zvlášť.</p>
+                    <p class="mt-2 text-xs text-slate-400">Substrát zahrnuje nové výsadby a náplň ze zakoupených sad Light-Mix a Coco / Perlit. První rostlinu dostáváš zasazenou zdarma.</p>
                 </details>
 
                 <div id="grow-service" class="card-glass" hidden>
@@ -407,9 +407,9 @@
                     <summary>Trénink rostliny</summary>
                     <p id="training-state" class="my-2 text-xs text-slate-400"></p>
                     <div class="grid grid-cols-3 gap-1.5">
-                        <button type="button" data-training="lst" class="object-inspect" onclick="trainPlant('lst')">LST</button>
-                        <button type="button" data-training="topping" class="object-inspect" onclick="trainPlant('topping')">Topping</button>
-                        <button type="button" data-training="foliage" class="object-inspect" onclick="trainPlant('foliage')">Defoliace</button>
+                        <button type="button" data-training="lst" class="object-inspect" onclick="explainTraining('lst')">LST</button>
+                        <button type="button" data-training="topping" class="object-inspect" onclick="explainTraining('topping')">Topping</button>
+                        <button type="button" data-training="foliage" class="object-inspect" onclick="explainTraining('foliage')">Defoliace</button>
                     </div>
                     <p class="mt-2 text-xs text-slate-400">Každá metoda přidá bonus koruny, ale krátkodobě zpomalí růst.</p>
                 </details>
@@ -1063,8 +1063,8 @@ const GROWSHOP_CATEGORIES = [
         key: 'pot', title: '4. Květináče & Substrát', icon: '🪴',
         tiers: [
             { name: 'Plastový květináč 11L + Zemina', cost: 0, yieldMult: 1.0, autoWater: false, desc: 'Základní květináč, hlídej zálivku.' },
-            { name: 'Textilní Smart Pot 15L + Light-Mix', cost: 650, yieldMult: 1.16, autoWater: false, desc: 'Prodyšný materiál pro zdravější kořeny.' },
-            { name: 'Air-Pot 20L + Coco / Perlit', cost: 1900, yieldMult: 1.34, autoWater: false, desc: 'Výborné provzdušnění kořenového balu.' },
+            { name: 'Textilní Smart Pot 15L + Light-Mix', cost: 650, substrateCost: 16, yieldMult: 1.16, autoWater: false, desc: 'V ceně sady je náplň Light-Mix za 16 Kč.' },
+            { name: 'Air-Pot 20L + Coco / Perlit', cost: 1900, substrateCost: 20, yieldMult: 1.34, autoWater: false, desc: 'V ceně sady je náplň Coco / Perlit za 20 Kč.' },
             { name: 'AutoPot Hydro Tray systém', cost: 5200, yieldMult: 1.52, autoWater: true, desc: 'Automatické zavlažování bez vysychání.' }
         ]
     },
@@ -1343,9 +1343,13 @@ function payForSupply(supply, label) {
 
 function renderOperatingCosts() {
     const costs = state.operatingCosts || {};
+    // Úrovně se kupují postupně. Náplně jsou součástí ceny sady i u starších pozic.
+    const potTiers = GROWSHOP_CATEGORIES.find(c => c.key === 'pot').tiers;
+    const bundled = potTiers.slice(1, 1 + (state.gear.pot || 0))
+        .reduce((sum, tier) => sum + (tier.substrateCost || 0), 0);
     let total = 0;
     for (const key of ['substrate', 'nutrients', 'water', 'electricity', 'service']) {
-        const amount = costs[key] || 0;
+        const amount = (costs[key] || 0) + (key === 'substrate' ? bundled : 0);
         document.getElementById('costs-' + key).textContent = formatMoney(amount);
         total += amount;
     }
@@ -1949,7 +1953,7 @@ function plantSeed(strainId) {
     selectPot(plantingSlot);
     AudioFX.play('water');
     closeModal('modal-plant');
-    showToast(`🌱 Zasazeno: ${s.name} (~${s.cycleHours} h)`);
+    showToast(`🌱 Zasazeno: ${s.name} · substrát −${formatMoney(supplyPrice('substrate'))}`);
     renderAll();
     saveGame();
 }

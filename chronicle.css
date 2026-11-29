@@ -22,3 +22,8 @@ button.loose-seed{width:44px;height:44px;display:grid;place-items:center;animati
 .wrapper-shelf figure{width:4.8rem}.wrapper-shelf img{width:3.6rem}.wrapper-shelf figcaption{font-size:.65rem}
 .story-button[data-label]{border-left:5px solid #96be78}.story-button[data-label="1"]{border-left-color:#e3ab54}.story-button[data-label="2"]{border-left-color:#bf87c9}
 .story-quote{font-style:italic;color:#d0deaf;margin-bottom:.6rem}
+[data-training][data-available="false"]{color:#a2b29d;border-color:#3f5744}
+.showcase-view.seed-detail-viewport{--seed-color:#79ae6b;height:clamp(210px,34vh,340px);min-height:0;border:1px solid #45634c;border-radius:14px;background:radial-gradient(ellipse at 50% 40%,#36523d,#101e17 74%);}
+.showcase-view .object-preview-fallback{color:#adc1ad;font-size:.84rem}
+.showcase-view.has-packet-3d .object-preview-fallback{visibility:hidden}
+.showcase-view [data-preview-reset]{position:absolute;right:.65rem;bottom:.65rem;z-index:2;background:#132119dd;padding:.45rem .75rem;border-radius:.6rem;color:#e3edce}
