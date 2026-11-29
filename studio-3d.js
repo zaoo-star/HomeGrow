@@ -348,6 +348,21 @@ function planter(parent, x, z, radius = .47, fabric = false) {
     return base;
 }
 
+// Slightly buckled reflective cloth between the poles, with tension towards the seams.
+function lining(width, height, seed) {
+    const geo = new THREE.PlaneGeometry(width, height, 38, 38);
+    const vertices = geo.attributes.position;
+    for (let i = 0; i < vertices.count; i++) {
+        const x = vertices.getX(i) / width, y = vertices.getY(i) / height;
+        const envelope = Math.cos(x * Math.PI) * Math.cos(y * Math.PI);
+        const folds = Math.sin(24*x + 8*y + 3*Math.sin(5*y+seed))
+            + .48*Math.sin(49*x - 17*y + 4*Math.sin(3*x+seed));
+        vertices.setZ(i, envelope * folds * .048);
+    }
+    geo.computeVertexNormals();
+    return geo;
+}
+
 function growRoom() {
     const view = stage(0x20372e, 0x558c6c, [0, 1.24, .10], 4.60);
     const { root, scene } = view;
@@ -362,21 +377,26 @@ function growRoom() {
         box(root, material(0x8b9e74, .22), side * 1.5, 1.62, 1.158, .019, 2.92, .014);
         const flap = box(root, charcoal, side * 1.67, 1.55, .91, .45, 2.95, .09);
         flap.rotation.y = side * -.8;
-        for (let i = 0; i < 10; i++) {
-            box(root, textured(i % 2 ? 0x697968 : 0x586a5d, 'foil', .25, .58), side * 1.443,
-                1.64, -1.27 + i * .233, .008, 2.94, .211);
-        }
+        const inner = mesh(root, lining(2.45, 3.03, side), textured(0x928e89,'foil',.36,.52), side*1.44,1.62,-.17);
+        inner.rotation.y = -side * Math.PI / 2;
+        tube(root, steel,[side*1.39,.13,-1.22],[side*1.39,3.06,-1.22],.025);
+        tube(root, steel,[side*1.39,3.06,-1.22],[side*1.39,3.06,.98],.025);
     }
-    for (let i = 0; i < 12; i++) {
-        box(root, textured(i % 2 ? 0x667668 : 0x5c6e61, 'foil', .25, .58), -1.35 + i * .245, 1.61,
-            -1.325, .226, 2.97, .009);
-    }
-    box(root, charcoal, 0, 2.68, -.18, 2.3, .11, 1.27);
+    mesh(root, lining(2.86, 3.03, 4), textured(0x999790,'foil',.38,.50),0,1.62,-1.29);
+    // Raised waterproof tray catches the light at the foot of the pots.
+    const tray = textured(0x292e2a,'stone',.16,.4);
+    box(root,tray,0,.114,-.09,2.82,.05,2.16);
+    for (const x of [-1.39,1.39]) box(root,charcoal,x,.162,-.09,.035,.10,2.18);
+    for (const z of [-1.16,.98]) box(root,charcoal,0,.162,z,2.81,.10,.035);
     const panels = [];
-    for (let i = 0; i < 5; i++) {
-        const x = -.86 + i * .43;
-        tube(root, steel, [x, 3.11, -.68], [x, 2.72, -.68], .014);
-        panels.push(box(root, glow(0xb9eeff), x, 2.614, -.18, .23, .033, 1.08));
+    for (const z of [-.71,.38]) {
+        box(root,steel,0,2.76,z,2.18,.07,.06);
+        for (const side of [-1,1]) tube(root,black,[side*.8,2.8,z],[side*.62,3.13,z],.012);
+    }
+    for (let i = 0; i < 6; i++) {
+        const x = -.96+i*.384;
+        box(root,charcoal,x,2.71,-.17,.13,.08,1.38);
+        panels.push(box(root,glow(0xffeed2),x,2.663,-.17,.091,.014,1.32));
     }
     const lamp = new THREE.PointLight(0xf0ffe2, 8, 5);
     lamp.position.set(0, 2.5, -.15);
@@ -423,6 +443,7 @@ function growRoom() {
         while (planters.length < slots.length) {
             const i = planters.length;
             const pot = planter(root, 0, .37, .475, true);
+            pot.position.y = .137;
             const specimen = createSpecimen(294 + i);
             specimen.model.position.y = .61;
             pot.add(specimen.model);
@@ -446,10 +467,11 @@ function growRoom() {
         view.ambient.intensity = lit ? 1.51 : .72;
         view.key.intensity = lit ? 2.34 : .25;
         view.rim.intensity = lit ? 24 : 9;
+        view.growTent = true;
         const growth = progress / 100;
         const selected = focus == null ? null : planters[focus]?.pot;
-        view.target.set(selected?.position.x || 0, selected ? .81 + .38 * growth : 1.18, selected?.position.z || 0);
-        view.distance = selected ? 2.75 + 1.1 * growth : 4.8;
+        view.target.set(selected?.position.x || 0, selected ? .89 + .68 * growth : 1.51, selected?.position.z || 0);
+        view.distance = selected ? 1.67 + 1.96 * growth : 5.36;
         lamp.color.setHex(bloom ? 0xffc5a0 : 0xf0ffe2);
         for (const panel of panels) panel.material.color.setHex(!lit ? 0x222832 : bloom ? 0xffd3ae : 0xeaffdf);
         status.material = ready ? amber : mint;
@@ -760,7 +782,7 @@ function draw() {
         renderer.setSize(width, height, false);
     }
     camera.aspect = width / height;
-    const distance = view.distance * Math.max(1, 1.47 / camera.aspect);
+    const distance = view.distance * Math.max(1, (view.growTent ? 1.04 : 1.47) / camera.aspect);
     const radius = distance * Math.cos(view.pitch);
     camera.position.set(
         view.target.x + radius * Math.sin(view.yaw),
@@ -875,6 +897,7 @@ canvas.addEventListener('keydown', event => {
 });
 document.addEventListener('click', event => {
     if (!event.target.closest('.studio-camera-reset') || !visible) return;
+    if (visible.view.growTent) wholeTent();
     visible.view.yaw = .19;
     visible.view.pitch = .17;
     scheduleFrame();

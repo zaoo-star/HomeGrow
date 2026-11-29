@@ -2,7 +2,7 @@ import * as THREE from './vendor/three.module.min.js';
 
 const axisY = new THREE.Vector3(0, 1, 0);
 const stemGeometry = new THREE.CylinderGeometry(.71, 1, 1, 7);
-const floretGeometry = new THREE.IcosahedronGeometry(1, 2);
+const floretGeometry = new THREE.IcosahedronGeometry(1, 1);
 const floretPositions = floretGeometry.attributes.position;
 for (let i = 0; i < floretPositions.count; i++) {
     const x = floretPositions.getX(i);
@@ -84,17 +84,17 @@ function addFan(leaflets, origin, heading, length, leafCount, random) {
     const outer = (leafCount - 1) / 2;
     for (let i = -outer; i <= outer; i++) {
         const offset = Math.abs(i);
-        const size = length * (1 - offset * .21) * (.91 + random() * .17);
+        const size = length * (1 - offset * .165) * (.91 + random() * .17);
         const leaf = new THREE.Object3D();
         leaf.position.copy(origin);
         leaf.rotation.order = 'YXZ';
-        leaf.rotation.set(-.12 + offset * .12 + random() * .22, heading + i * .48, i * -.08);
+        leaf.rotation.set(-.12 + offset * .12 + random() * .22, heading + i * .41, i * -.08);
         leaf.scale.set(size * (.93 + random() * .13), size, size);
         leaf.updateMatrix();
         leaflets.push({
             matrix: leaf.matrix,
             hue: new THREE.Color().setHSL(.236 + random() * .060, .60 + random() * .13,
-                .36 + random() * .10, THREE.SRGBColorSpace)
+                .29 + random() * .12, THREE.SRGBColorSpace)
         });
     }
 }
@@ -110,20 +110,34 @@ function addLeaves(parent, leaves) {
     parent.add(canopy);
 }
 
+const pistilMaterial = new THREE.LineBasicMaterial({vertexColors:true});
+
 function makeFlowers(tips, random) {
-    const count = 26;
+    const count = 56;
+    const cluster = new THREE.Group();
+    const threads = [];
+    const threadColors = [];
     const flowers = new THREE.InstancedMesh(floretGeometry, floretMaterial, tips.length * count);
     const piece = new THREE.Object3D();
-    const colors = ['#405c28', '#587137', '#718447', '#95a163', '#8e683d'];
+    const colors = ['#67833f', '#8e9b63', '#739250', '#b2b891', '#697a45', '#859b66'];
     let index = 0;
     for (const { origin, size } of tips) {
         for (let i = 0; i < count; i++) {
             const angle = i * 2.39996;
-            const radius = (i ? .012 + random() * .043 * Math.sin((i + 2) * .112) : 0) * size;
-            piece.position.copy(origin).add(point(angle, radius, (i * .006 - .04) * size));
-            piece.rotation.set(random() * 1.6, angle, random() * .9);
-            const scale = (.013 + random() * .018) * size;
-            piece.scale.set(scale, scale * 1.48, scale);
+            const t = (i + .5) / count;
+            const belly = Math.pow(Math.sin(Math.PI * t), .62) * (1.25 - .6 * t);
+            const radius = (.012 + .062 * belly) * size;
+            piece.position.copy(origin).add(point(angle, radius, (t * .32 - .065) * size));
+            piece.rotation.set(.24 * Math.cos(angle), angle, .3 * Math.sin(angle));
+            const scale = (.021 + random() * .013) * size;
+            piece.scale.set(scale, scale * (1.3 + random() * .65), scale);
+            // A short curved pistil sits on the outward face of each bract.
+            const start = piece.position.clone().add(point(angle, scale * .74, scale * .6));
+            const bend = start.clone().add(point(angle + .14, scale * .91, scale * .58));
+            const tip = bend.clone().add(point(angle + .85, scale * .54, scale * .72));
+            for (const v of [start, bend, bend, tip]) threads.push(v.x, v.y, v.z);
+            const hair = new THREE.Color(i % 3 === 0 ? 0xe5d1a0 : 0xbc804e);
+            for (let k = 0; k < 4; k++) threadColors.push(hair.r,hair.g,hair.b);
             piece.updateMatrix();
             flowers.setMatrixAt(index, piece.matrix);
             flowers.setColorAt(index++, new THREE.Color(colors[i % colors.length]));
@@ -131,9 +145,16 @@ function makeFlowers(tips, random) {
     }
     flowers.castShadow = true;
     flowers.receiveShadow = true;
-    return flowers;
+    cluster.add(flowers);
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position', new THREE.Float32BufferAttribute(threads, 3));
+    geometry.setAttribute('color', new THREE.Float32BufferAttribute(threadColors, 3));
+    cluster.add(new THREE.LineSegments(geometry, pistilMaterial));
+    return cluster;
 }
 
+const cotyledon = new THREE.SphereGeometry(1, 10, 6);
+const seedMaterial = new THREE.MeshStandardMaterial({color:0x93b454, roughness:.68});
 export function createSpecimen(seed) {
     const random = randomSequence(seed);
     const model = new THREE.Group();
@@ -165,8 +186,8 @@ export function createSpecimen(seed) {
             const tip = point(angle + .12, spread, .22 + random() * .075);
             stemBetween(tier, new THREE.Vector3(), elbow, .010);
             stemBetween(tier, elbow, tip, .007);
-            addFan(leaves, elbow, angle + (branchIndex ? -.75 : .75), .20 + width * .25, i < 2 ? 3 : 5, random);
-            addFan(leaves, tip, angle - .15, .24 + width * .30, i < 2 ? 3 : 5, random);
+            addFan(leaves, elbow, angle + (branchIndex ? -.75 : .75), .20 + width * .25, i < 2 ? 3 : i < 7 ? 7 : 5, random);
+            addFan(leaves, tip, angle - .15, .24 + width * .30, i < 2 ? 3 : i < 7 ? 7 : 5, random);
             if (i >= 3) flowers.push({ tier, origin: tip, size: .81 + i * .044 });
         }
         if (i >= 2 && i % 2 === 0) {
@@ -183,6 +204,16 @@ export function createSpecimen(seed) {
     for (let i = 0; i < 3; i++) addFan(newLeaves, new THREE.Vector3(), i * 2.09, .25, 3, random);
     addLeaves(crown, newLeaves);
 
+    const seedLeaves = new THREE.Group();
+    model.add(seedLeaves);
+    for (const side of [-1, 1]) {
+        const leaf = new THREE.Mesh(cotyledon, seedMaterial);
+        leaf.scale.set(.049, .014, .105);
+        leaf.position.z = side * .079;
+        leaf.rotation.x = side * -.24;
+        seedLeaves.add(leaf);
+    }
+
     const heads = flowers.map(({ tier, origin, size: clusterSize }) => {
         const head = new THREE.Group();
         head.position.copy(origin);
@@ -195,14 +226,16 @@ export function createSpecimen(seed) {
 
     function update(progress, flowering, training = {}) {
         const growth = THREE.MathUtils.clamp(progress / 100, 0, 1);
-        const height = .15 + .86 * Math.pow(growth, .81);
-        const spread = .37 + .63 * Math.sqrt(growth);
+        const height = .038 + .972 * Math.pow(growth, .81);
+        const spread = .32 + .68 * Math.sqrt(growth);
         model.scale.set(spread * (training.lst ? 1.18 : 1), training.topping ? .83 : 1, spread);
         model.rotation.z = training.lst ? .27 : 0;
         crown.visible = !training.topping;
+        seedLeaves.visible = growth < .19;
+        seedLeaves.position.y = tipHeight * height * .68;
         stem.scale.y = height;
         crown.position.set(0, tipHeight * height, 0);
-        crown.scale.setScalar(.52 + .48 * growth);
+        crown.scale.setScalar(.23 + .77 * Math.sqrt(growth));
         for (const [i, { tier, y }] of tiers.entries()) {
             const opened = THREE.MathUtils.smoothstep(growth, i * .068 - .09, i * .068 + .11);
             tier.position.y = y * height;
@@ -212,10 +245,10 @@ export function createSpecimen(seed) {
         const flowerSize = .35 + .65 * THREE.MathUtils.smoothstep(growth, .35, .92);
         for (const head of heads) {
             head.visible = flowering;
-            head.scale.setScalar(flowerSize);
+            head.scale.set(flowerSize, flowerSize * (.48 + .7 * growth), flowerSize);
         }
         topFlower.visible = flowering;
-        topFlower.scale.setScalar(flowerSize);
+        topFlower.scale.setScalar(flowerSize * 1.12);
     }
 
     update(100, false);
