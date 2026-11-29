@@ -1,0 +1,86 @@
+.room-preview-toggle,
+.dry-step-picker,
+.dry-grow-link { display: none; }
+
+@media (max-width: 767px) {
+    .glass-header {
+        padding: max(7px, env(safe-area-inset-top)) 10px 8px;
+    }
+    .header-bar { margin-bottom: 7px; gap: 7px; }
+    .brand-mark { width: 31px; height: 31px; flex-basis: 31px; border-radius: 8px; }
+    .brand-mark svg { width: 22px; height: 22px; }
+    .brand-text strong { font-size: 16px; }
+    .brand-text small { margin-top: 3px; font-size: 8px; }
+    button.settings-button { width: 35px; min-height: 35px; padding: 0; }
+    .settings-button span { display: none; }
+    .telemetry { gap: 4px; }
+    .tele-tile { min-height: 26px; padding: 3px 5px; border-radius: 6px; }
+    .tele-tile > :last-child { font-size: clamp(9px, 2.9vw, 12px); }
+    .tele-tile .grow-meter-label { font-size: 8px; }
+    #main-scroll { padding: 10px 10px 20px; }
+    .tab-section { gap: 10px; }
+
+    .room-banner {
+        gap: 8px;
+        margin: 0;
+        padding: 8px;
+        border-left-width: 1px;
+        border-radius: 8px;
+        box-shadow: none;
+    }
+    .room-banner-mark { width: 34px; border-radius: 6px; }
+    .room-banner .room-title { font-size: clamp(22px, 6.6vw, 29px); }
+    .room-banner p { display: none; }
+    .room-banner button.room-preview-toggle {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        margin-left: auto;
+        padding: 0 7px;
+        min-height: 35px;
+        color: var(--section-accent);
+        font-size: 11px;
+        white-space: nowrap;
+    }
+    .room-preview-toggle svg { width: 15px; height: 15px; }
+
+    .tab-section:not(.room-preview-open) .studio-viewport { display: none; }
+    .tab-section:not(#sec-grow, .room-preview-open) > .studio-frame { display: none; }
+    #sec-grow:not(.room-preview-open) .studio-heading { min-height: 49px; padding: 7px 9px; }
+    .room-preview-open .studio-viewport { max-height: min(42dvh, 300px); }
+
+    #sec-dry .room-content { gap: 9px; }
+    .dry-step-picker {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 5px;
+        padding: 5px;
+        border: 1px solid #405f53;
+        border-radius: 9px;
+        background: #14251e;
+    }
+    .dry-step-picker button {
+        display: grid;
+        gap: 1px;
+        align-content: center;
+        min-height: 50px;
+        line-height: 1.1;
+    }
+    .dry-step-picker strong { color: #cddabf; font: 740 12px/1 ui-monospace, monospace; }
+    .dry-step-picker [aria-pressed="true"] {
+        --btn-bg: #34485c;
+        --btn-border: #a6b7f0;
+        --btn-hover: #3f5670;
+    }
+    .dry-step-picker [aria-pressed="true"] strong { color: #e1e8fe; }
+    #sec-dry[data-dry-step="wet"] :is(#dry-net, #dry-jar),
+    #sec-dry[data-dry-step="net"] :is(#dry-wet, #dry-jar),
+    #sec-dry[data-dry-step="jar"] :is(#dry-wet, #dry-net) { display: none; }
+    .dry-step-panel { padding: 12px 10px; border-top: 2px solid #657c9c; }
+    button.dry-grow-link { display: inline-block; justify-self: start; }
+}
+
+@media (max-width: 355px) {
+    .tele-tile { display: grid; min-height: 32px; }
+    .tele-tile .grow-meter-label { line-height: 1; }
+}
