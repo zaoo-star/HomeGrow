@@ -375,7 +375,6 @@
                 </div>
             </div>
 
-            <div id="tent-actions" class="story-tools"><button onclick="wholeTent()">Celý stan</button><button id="replay-pot" onclick="openPotReplay()">Přehrát růst</button></div>
             <div class="grow-controls" aria-labelledby="plant-controls-heading">
                 <h2 id="plant-controls-heading" class="grow-control-title">Ovládání rostlin</h2>
                 <!-- Výběr slotů 1-4 -->
@@ -1647,7 +1646,6 @@ function renderGrowTab() {
         growPhoto.hidden = false;
         growPhoto.src = assetPath;
     }
-    document.getElementById('replay-pot').disabled = !hasPlant;
     showStudio('grow', {
         group: state.pots.slice(0, tent.pots).map(p => ({ planted: !!p.strainId, progress: Math.floor(p.progress), flowering: p.isFlowering || p.progress >= 100, training: p.training || {} })),
         focus: tentFocus,
@@ -1723,7 +1721,7 @@ function renderGrowTab() {
 
         let stageText = '2. Vegetace (Růst)';
         if (ready) stageText = '4. Zralá ke sklizni!';
-        else if (pot.isFlowering) stageText = pot.progress >= 72 ? '3. Pozdní květ (Flush)' : '3. Fáze květu (12/12)';
+        else if (pot.isFlowering) stageText = pot.progress >= 72 ? '3. Pozdní květ (Flush)' : (s.cat === 'auto' ? '3. Fáze květu' : '3. Fáze květu (12/12)');
         else if (pot.progress < 18) stageText = '1. Klíček / Sazenice';
 
         let remLabel = 'Hotovo!';
