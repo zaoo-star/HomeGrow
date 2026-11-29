@@ -187,7 +187,7 @@ function harvestPreview(p, { level, racks }) {
     const { box, roll, body, edge, dark, color, label } = p;
     if (level >= 2) {
         jarPreview(p, { amount: .58, label: 'ZRÁNÍ' });
-        if (level === 3) {
+        if (level >= 3) {
             box(dark, -.95, .09, 0, .69, .16, .74);
             box(edge, -1.2, .56, 0, .09, .93, .10);
             box(edge, -.7, .56, 0, .09, .93, .10);

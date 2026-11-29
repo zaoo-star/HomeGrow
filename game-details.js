@@ -101,7 +101,7 @@ function gearDetail(key, level) {
     const item = category.tiers[level];
     const [categoryName, accent] = gearTheme[key];
     const status = level === installed ? 'Vybaveno' : level < installed ? 'Nižší úroveň' : 'Vylepšení';
-    const canBuy = level === installed + 1;
+    const canBuy = level > installed; // lze přeskočit nižší úrovně
     return {
         title: item.name, tag: `${categoryName} · ${status}`, desc: item.desc, accent,
         model: gearModel(key, level, item, accent),
@@ -109,7 +109,7 @@ function gearDetail(key, level) {
         tiers: category.tiers.map((entry, index) => ({
             label: String(index + 1), title: entry.name, current: index === installed, active: index === level
         })),
-        note: level > installed + 1 ? 'Nejprve pořiď předchozí úroveň.' : `Aktuální výbava: ${category.tiers[installed].name}`,
+        note: level > installed + 1 ? `Koupíš rovnou tuhle úroveň – nižší přeskočíš. Teď máš: ${category.tiers[installed].name}` : `Aktuální výbava: ${category.tiers[installed].name}`,
         actions: canBuy ? [{
             label: state.cash < item.cost ? `Chybí ${formatMoney(Math.ceil(item.cost - state.cash))}` : `Koupit za ${formatMoney(item.cost)}`,
             disabled: state.cash < item.cost,
