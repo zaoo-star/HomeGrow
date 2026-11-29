@@ -233,6 +233,7 @@
     </style>
     <link rel="stylesheet" href="./homegrow-ui.css">
     <link rel="stylesheet" href="./seed-catalog.css">
+    <link rel="stylesheet" href="./game-details.css">
 </head>
 <body>
 
@@ -738,6 +739,33 @@
     </div>
 </dialog>
 
+<dialog id="object-detail" aria-labelledby="object-title">
+    <div class="seed-detail-layout">
+        <button type="button" class="seed-detail-close" onclick="document.getElementById('object-detail').close()" aria-label="Zavřít detail" autofocus>×</button>
+        <div class="seed-detail-viewport">
+            <p class="object-preview-fallback">3D náhled</p>
+            <canvas tabindex="0" aria-label="3D náhled. Otáčej tažením nebo šipkami."></canvas>
+            <div class="seed-preview-controls">
+                <span>Otáčej tažením</span>
+                <button type="button" data-preview-reset>Výchozí pohled</button>
+            </div>
+        </div>
+        <div class="seed-detail-info">
+            <div id="object-tag" class="seed-type"></div>
+            <h2 id="object-title"></h2>
+            <p id="object-desc"></p>
+            <div class="object-tiers" role="group" aria-label="Úrovně vybavení"></div>
+            <dl id="object-stats"></dl>
+            <div class="seed-detail-order object-order">
+                <span id="object-note"></span>
+                <div class="object-actions"></div>
+            </div>
+            <p id="object-feedback" role="status"></p>
+        </div>
+    </div>
+</dialog>
+
+<script src="./object-viewer.js"></script>
 <script src="./seed-packets.js"></script>
 <script>
 function showStudio(name, data = {}) {
@@ -1233,6 +1261,7 @@ function renderAll() {
     if (activeTab === 'gear') renderGearTab();
     if (activeTab === 'dry') renderDryTab();
     if (activeTab === 'biz') renderBizTab();
+    if (itemDialog.open) refreshItemDetail();
 }
 
 // Karta „Co teď udělat" – jedna jasná rada pro hráče
@@ -1387,6 +1416,13 @@ function renderGrowTab() {
                     <div class="mono text-[13px] font-extrabold text-emerald-400">~${estDry} g</div>
                 </div>
             </div>
+
+            <div class="plant-quick-summary">
+                <div><small>Výška</small><strong>${value(pot.heightCm)} cm</strong></div>
+                <div><small>Růst</small><strong>${percentage(Math.floor(pot.progress))}</strong></div>
+                <button type="button" class="object-inspect" onclick="openItemDetail('plant', ${idx})">Detail rostliny</button>
+            </div>
+            <progress class="plant-growth-progress" value="${pot.progress}" max="100" aria-label="Růst rostliny"></progress>
 
             <div class="plant-meters grid grid-cols-3 gap-1.5 mb-2.5">
                 <div>
@@ -1840,56 +1876,19 @@ function buySeed(id) {
 // 3. OBCHOD
 function renderGearTab() {
     showStudio('gear');
-
-    const list = document.getElementById('gear-categories-list');
-    list.innerHTML = '';
-
-    GROWSHOP_CATEGORIES.forEach(cat => {
-        const curIdx = state.gear[cat.key] || 0;
-        const curTier = cat.tiers[curIdx];
-        const nextTier = cat.tiers[curIdx + 1];
-
-        const card = document.createElement('div');
-        card.className = 'card-glass';
-        card.innerHTML = `
-            <div class="flex items-center justify-between mb-1">
-                <span class="text-[13px] font-extrabold text-emerald-50">${cat.icon} ${cat.title}</span>
-                <span class="mono text-[9.5px] font-bold px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">
-                    Úroveň ${curIdx + 1}/${cat.tiers.length}
-                </span>
-            </div>
-            <div class="text-xs font-bold text-cyan-300">${curTier.name}</div>
-            <p class="text-[11px] text-slate-400 mt-0.5">${curTier.desc}</p>
-
-            ${nextTier ? `
-                <div class="sub-panel mt-2 flex items-center justify-between gap-2">
-                    <div>
-                        <div class="text-[11px] font-bold text-emerald-50">Další: ${nextTier.name}</div>
-                        <div class="text-[10px] text-slate-400">${nextTier.desc}</div>
-                    </div>
-                    <button type="button" onclick="buyGear('${cat.key}')"
-                            class="px-3 py-2 rounded-xl text-xs font-extrabold flex-shrink-0 active:scale-95 transition ${state.cash >= nextTier.cost ? 'bg-emerald-500 text-emerald-950' : 'bg-white/10 text-slate-400'}">
-                        ${formatMoney(nextTier.cost)}
-                    </button>
-                </div>
-            ` : `
-                <div class="mt-2 text-[11px] font-bold text-emerald-400">✓ Maximální úroveň v této kategorii</div>
-            `}
-        `;
-        list.appendChild(card);
-    });
+    renderEquipmentCatalog();
 }
 
-function buyGear(key) {
+function buyGear(key, expectedLevel) {
     const cat = GROWSHOP_CATEGORIES.find(c => c.key === key);
     const nextIdx = (state.gear[key] || 0) + 1;
-    const nextTier = cat.tiers[nextIdx];
-    if (!nextTier) return;
+    const nextTier = cat?.tiers[nextIdx];
+    if (!nextTier || (expectedLevel != null && expectedLevel !== nextIdx)) return false;
 
     if (state.cash < nextTier.cost) {
         AudioFX.play('warn');
         showToast('❌ Nemáš dostatek hotovosti!');
-        return;
+        return false;
     }
 
     state.cash -= nextTier.cost;
@@ -1898,6 +1897,7 @@ function buyGear(key) {
     showToast(`🛒 Pořízeno: ${nextTier.name}!`);
     renderAll();
     saveGame();
+    return true;
 }
 
 // 4. SUŠÁRNA
@@ -1923,11 +1923,15 @@ function renderDryTab() {
                     <div class="text-xs font-extrabold" style="color:${s.accent};">${s.name} • ${item.wetGrams} g čerstvých</div>
                     <div class="mono text-[10px] text-slate-400">Po usušení: ~${Math.max(1, Math.round(item.wetGrams * 0.25))} g • Kvalita ${item.quality}%</div>
                 </div>
-                <button type="button" onclick="hangWetOnNet(${idx})" ${canHang ? '' : 'disabled'}
-                        class="px-3 py-2 rounded-xl text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-400/40 disabled:opacity-35 active:scale-95 transition">
-                    🕸️ Na síť
-                </button>
+                <div class="object-row-actions">
+                    <button type="button" class="object-inspect">Detail šarže</button>
+                    <button type="button" onclick="hangWetOnNet(${idx})" ${canHang ? '' : 'disabled'}
+                            class="px-3 py-2 rounded-xl text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-400/40 disabled:opacity-35 active:scale-95 transition">
+                        Na síť
+                    </button>
+                </div>
             `;
+            row.querySelector('.object-inspect').onclick = () => openItemDetail('wet', item.id);
             wetBox.appendChild(row);
         });
     }
@@ -1956,12 +1960,16 @@ function renderDryTab() {
                         <div class="h-full rounded-full ${done ? 'bg-emerald-500' : 'bg-amber-400'}" style="width:${net.progress}%;"></div>
                     </div>
                 </div>
-                ${done ? `
-                    <button type="button" onclick="jarFromNet(${idx})" class="px-3 py-2 rounded-xl text-xs font-extrabold bg-emerald-500 text-emerald-950 active:scale-95 transition">
-                        Do sklenice ✓
-                    </button>
-                ` : `<span class="mono text-[10px] text-cyan-300 whitespace-nowrap">Zbývá ${formatHours(remH)}</span>`}
+                <div class="object-row-actions">
+                    <button type="button" class="object-inspect">Detail sítě</button>
+                    ${done ? `
+                        <button type="button" onclick="jarFromNet(${idx})" class="px-3 py-2 rounded-xl text-xs font-extrabold bg-emerald-500 text-emerald-950 active:scale-95 transition">
+                            Do sklenice
+                        </button>
+                    ` : `<span class="mono text-[10px] text-cyan-300 whitespace-nowrap">Zbývá ${formatHours(remH)}</span>`}
+                </div>
             `;
+            row.querySelector('.object-inspect').onclick = () => openItemDetail('net', net.id);
             netsBox.appendChild(row);
         });
     }
@@ -1997,14 +2005,18 @@ function renderDryTab() {
                     <span class="text-[10px] text-slate-400">
                         ${canCure ? `Další stupeň za <b class="mono text-cyan-300">${formatHours(remCureH)}</b>` : !hasBoveda ? 'Kup Bovedu v Obchodě' : 'Plně vyzrálé Top Shelf'}
                     </span>
+                    <div class="object-row-actions">
+                        <button type="button" class="object-inspect">Detail sklenice</button>
                     ${canCure ? `
                         <button type="button" onclick="burpJar(${idx})" ${jar.burpedToday ? 'disabled' : ''}
                                 class="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 disabled:opacity-35 active:scale-95 transition">
                             ${jar.burpedToday ? 'Odvětráno ✓' : '💨 Odvětrat (Burp)'}
                         </button>
                     ` : ''}
+                    </div>
                 </div>
             `;
+            row.querySelector('.object-inspect').onclick = () => openItemDetail('jar', jar.id);
             jarsBox.appendChild(row);
         });
     }
@@ -2032,9 +2044,11 @@ function renderDryTab() {
             });
             state.rosinStash.forEach(r => {
                 const s = getStrain(r.strainId);
-                const badge = document.createElement('div');
-                badge.className = 'mono text-[10px] font-bold px-2 py-1 rounded-md bg-amber-500/15 text-amber-300 border border-amber-400/30 inline-block';
-                badge.textContent = `🍯 Skladem: ${r.grams} g Live Rosin (${s.name})`;
+                const badge = document.createElement('button');
+                badge.type = 'button';
+                badge.className = 'object-inspect';
+                badge.textContent = `${r.grams} g Live Rosin · ${s.name}`;
+                badge.onclick = () => openItemDetail('rosin', r.strainId);
                 rList.appendChild(badge);
             });
         }
@@ -2170,14 +2184,29 @@ function requestNewOrder() {
 }
 
 function renderBizTab() {
-    try {
-        const jars = (state.curedJars || []).filter(j => j.grams > 0);
-        const stock = document.getElementById('biz-stock');
-        const lvl = ['', 'Sušené', 'Vyzrálé', 'Top Shelf'];
-        stock.innerHTML = jars.length ? jars.map(j => `<span class="px-2 py-1 rounded-lg bg-emerald-950/70 border border-emerald-400/25 text-emerald-100"><b>${getStrain(j.strainId).name}</b> • ${(+j.grams).toFixed(1)} g • ${lvl[j.cureLevel] || ''}</span>`).join('')
-            : '<span class="text-slate-400">Sklenice jsou prázdné – vypěstuj, usuš a dej zrát úrodu.</span>';
-        document.getElementById('biz-earned').textContent = `Vyděláno celkem: ${Math.round(state.earned || 0).toLocaleString('cs-CZ')} Kč`;
-    } catch (e) { console.warn(e); }
+    const stock = document.getElementById('biz-stock');
+    const jars = state.curedJars.filter(jar => jar.grams > 0);
+    const extracts = state.rosinStash.filter(item => item.grams > 0);
+    stock.replaceChildren();
+    if (!jars.length && !extracts.length) {
+        stock.textContent = 'Sklad je prázdný. Úrodu sem dostaneš usušením a uložením do sklenice.';
+    }
+    for (const item of [...jars, ...extracts]) {
+        const strain = getStrain(item.strainId);
+        const isJar = item.cureLevel != null;
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'stock-detail-card';
+        button.style.setProperty('--item-accent', strain.accent);
+        const name = document.createElement('strong');
+        name.textContent = strain.name;
+        const details = document.createElement('span');
+        details.textContent = `${grams(item.grams)} · ${isJar ? CURE_LABELS[item.cureLevel] : 'Live Rosin'}`;
+        button.append(name, details);
+        button.onclick = () => openItemDetail(isJar ? 'jar' : 'rosin', isJar ? item.id : item.strainId);
+        stock.appendChild(button);
+    }
+    document.getElementById('biz-earned').textContent = `Vyděláno celkem: ${formatMoney(state.earned || 0)}`;
     showStudio('biz');
 
     const rep = Math.round(state.reputation);
@@ -2222,6 +2251,7 @@ function renderBizTab() {
                 <div class="text-[10px] font-bold mb-2 ${jar ? 'text-emerald-400' : 'text-rose-300'}">
                     ${jar ? `✓ Skladem ve sklenici (${jar.grams} g)` : '✗ Nedostatek této odrůdy ve sklenici'}
                 </div>
+                <button type="button" class="object-inspect order-inspect">Detail poptávky</button>
                 <div class="grid grid-cols-3 gap-1.5">
                     <button type="button" onclick="declineOrder(${ord.id})" class="py-1.5 rounded-lg text-[10px] font-bold bg-white/10 text-slate-300 active:scale-95 transition">
                         Odmítnout
@@ -2236,6 +2266,7 @@ function renderBizTab() {
                     </button>
                 </div>
             `;
+            div.querySelector('.order-inspect').onclick = () => openItemDetail('order', ord.id);
             oBox.appendChild(div);
         });
     }
@@ -2631,6 +2662,7 @@ window.addEventListener('DOMContentLoaded', () => {
     }, 1000);
 });
 </script>
+<script src="./game-details.js"></script>
 <script type="module" src="./studio-3d.js"></script>
 </body>
 </html>

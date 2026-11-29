@@ -156,7 +156,7 @@ button.seed-buy-button {
     white-space: nowrap;
 }
 
-#seed-detail {
+:is(#seed-detail, #object-detail) {
     position: fixed;
     inset: 0;
     width: min(calc(100% - 24px), 820px);
@@ -171,7 +171,7 @@ button.seed-buy-button {
     box-shadow: 0 25px 85px #070e09d9;
 }
 
-#seed-detail::backdrop { background: #070d0ad9; backdrop-filter: blur(7px); }
+:is(#seed-detail, #object-detail)::backdrop { background: #070d0ad9; backdrop-filter: blur(7px); }
 .seed-detail-layout { position: relative; display: grid; grid-template-columns: minmax(0, .91fr) minmax(0, 1fr); }
 
 button.seed-detail-close {
@@ -247,28 +247,28 @@ button.seed-detail-close {
 .seed-preview-controls button { padding-inline: 8px; }
 .seed-detail-info { min-width: 0; padding: 22px; }
 .seed-detail-info .seed-type { margin-right: 37px; font-size: 11px; }
-#seed-detail-name {
+:is(#seed-detail-name, #object-title) {
     margin: 7px 32px 0 0;
     color: #f8f4e3;
     font: 700 clamp(27px, 4vw, 41px)/1 var(--display-font);
     letter-spacing: -.035em;
 }
-#seed-detail-desc { margin: 12px 0 17px; color: #c9d2c4; font-size: 13px; line-height: 1.55; }
+:is(#seed-detail-desc, #object-desc) { margin: 12px 0 17px; color: #c9d2c4; font-size: 13px; line-height: 1.55; }
 .seed-parameter-heading { margin-bottom: 8px; font-size: 13px; font-weight: 770; }
-#seed-detail-stats {
+:is(#seed-detail-stats, #object-stats) {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 6px;
 }
-#seed-detail-stats > div {
+:is(#seed-detail-stats, #object-stats) > div {
     min-width: 0;
     padding: 8px;
     border: 1px solid #435541;
     border-radius: 7px;
     background: #152117;
 }
-#seed-detail-stats dt { color: #bec9ba; font-size: 10px; }
-#seed-detail-stats dd { margin: 2px 0 0; color: #edf2dc; font: 750 13px/1.2 ui-monospace, monospace; }
+:is(#seed-detail-stats, #object-stats) dt { color: #bec9ba; font-size: 10px; }
+:is(#seed-detail-stats, #object-stats) dd { margin: 2px 0 0; color: #edf2dc; font: 750 13px/1.2 ui-monospace, monospace; }
 .seed-detail-order {
     display: flex;
     justify-content: space-between;
@@ -282,15 +282,15 @@ button.seed-detail-close {
 }
 
 #seed-detail-buy { min-height: 43px; padding-inline: 13px; }
-#seed-detail-status { min-height: 17px; margin-top: 5px; color: var(--lime); font-size: 11px; }
+:is(#seed-detail-status, #object-feedback) { min-height: 17px; margin-top: 5px; color: var(--lime); font-size: 11px; }
 
 @media (max-width: 639px) {
     .seed-detail-layout { grid-template-columns: minmax(0, 1fr); }
     .seed-detail-viewport { min-height: 220px; height: min(33dvh, 280px); }
     .seed-detail-viewport img { width: 100px; }
     .seed-detail-info { padding: 14px; }
-    .seed-detail-info .seed-type, #seed-detail-name { margin-right: 0; }
-    #seed-detail-desc { margin: 8px 0 11px; }
+    .seed-detail-info .seed-type, :is(#seed-detail-name, #object-title) { margin-right: 0; }
+    :is(#seed-detail-desc, #object-desc) { margin: 8px 0 11px; }
 }
 
 @media (max-width: 355px) {

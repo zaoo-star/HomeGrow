@@ -1,7 +1,6 @@
 const seedPackets = (() => {
     const artwork = new Map();
-    let preview;
-    let request = 0;
+    const viewer = objectViewer.create();
 
     function seededRandom(id) {
         let seed = 2166136261;
@@ -165,111 +164,16 @@ const seedPackets = (() => {
         return packet;
     }
 
-    function mount(THREE, viewport, strain) {
-        const canvas = viewport.querySelector('canvas');
-        const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
-        renderer.toneMapping = THREE.ACESFilmicToneMapping;
-        renderer.toneMappingExposure = 1.25;
-        const scene = new THREE.Scene();
-        const camera = new THREE.PerspectiveCamera(30, 1, .1, 20);
-        const front = art(strain).front;
-        const packet = packetMesh(THREE, front, cover(strain, true));
-        scene.add(packet);
-        scene.add(new THREE.HemisphereLight(0xf0fff2, 0x887868, 2.05));
-        const key = new THREE.DirectionalLight(0xfff2e3, 2.2);
-        key.position.set(-3, 4, 4);
-        scene.add(key);
-        const edge = new THREE.DirectionalLight(strain.accent, 2);
-        edge.position.set(3, 1, -3);
-        scene.add(edge);
-
-        let dragging;
-        let frame = 0;
-        const defaultPose = { x: -.11, y: -.52, z: -.10 };
-        packet.rotation.set(defaultPose.x, defaultPose.y, defaultPose.z);
-        function draw() {
-            if (frame) return;
-            frame = requestAnimationFrame(() => {
-                frame = 0;
-                const w = viewport.clientWidth;
-                const h = viewport.clientHeight;
-                if (!w || !h) return;
-                renderer.setSize(w, h, false);
-                camera.aspect = w / h;
-                camera.position.set(0, 0, Math.max(6.4, 5.1 / camera.aspect));
-                camera.updateProjectionMatrix();
-                renderer.render(scene, camera);
-                viewport.classList.add('has-packet-3d');
-            });
-        }
-
-        const events = new AbortController();
-        const options = { signal: events.signal };
-        const rotate = (dx, dy) => {
-            packet.rotation.y += dx;
-            packet.rotation.x = THREE.MathUtils.clamp(packet.rotation.x + dy, -.83, .83);
-            draw();
-        };
-        canvas.addEventListener('pointerdown', event => {
-            if (!event.isPrimary || event.button !== 0) return;
-            canvas.setPointerCapture(event.pointerId);
-            dragging = { id: event.pointerId, x: event.clientX, y: event.clientY };
-        }, options);
-        canvas.addEventListener('pointermove', event => {
-            if (dragging?.id !== event.pointerId) return;
-            rotate((event.clientX - dragging.x) * .018, (event.clientY - dragging.y) * .009);
-            dragging.x = event.clientX;
-            dragging.y = event.clientY;
-        }, options);
-        canvas.addEventListener('lostpointercapture', () => { dragging = undefined; }, options);
-        canvas.addEventListener('keydown', event => {
-            const keys = { ArrowLeft: [-.18, 0], ArrowRight: [.18, 0], ArrowUp: [0, -.12], ArrowDown: [0, .12] };
-            if (!Object.hasOwn(keys, event.key)) return;
-            event.preventDefault();
-            rotate(...keys[event.key]);
-        }, options);
-        viewport.querySelector('[data-packet-flip]').addEventListener('click', () => rotate(Math.PI, 0), options);
-        canvas.addEventListener('webglcontextlost', () => close(), options);
-
-        const resize = new ResizeObserver(draw);
-        resize.observe(viewport);
-        draw();
-        return () => {
-            events.abort();
-            resize.disconnect();
-            cancelAnimationFrame(frame);
-            viewport.classList.remove('has-packet-3d');
-            packet.traverse(part => {
-                part.geometry?.dispose();
-                part.material?.map?.dispose();
-                part.material?.dispose();
-            });
-            renderer.dispose();
-            renderer.forceContextLoss();
-            // A lost WebGL canvas cannot be reused reliably when another packet is opened.
-            canvas.replaceWith(canvas.cloneNode());
-        };
-    }
-
-    function close() {
-        request++;
-        preview?.();
-        preview = undefined;
-    }
-
-    async function open(viewport, strain) {
-        close();
-        const current = request;
+    function open(viewport, strain) {
         viewport.querySelector('img').src = art(strain).thumbnail;
-        try {
-            const THREE = await import('./vendor/three.module.min.js');
-            if (current !== request || !viewport.closest('dialog')?.open) return;
-            preview = mount(THREE, viewport, strain);
-        } catch {
-            viewport.classList.remove('has-packet-3d');
-        }
+        viewer.open(viewport, THREE => packetMesh(THREE, art(strain).front, cover(strain, true)),
+            strain.accent, [-.11, -.52, -.10]);
     }
 
-    return { front: strain => art(strain).front, thumbnail: strain => art(strain).thumbnail, open, close };
+    return {
+        front: strain => art(strain).front,
+        thumbnail: strain => art(strain).thumbnail,
+        open,
+        close: viewer.close
+    };
 })();
