@@ -416,26 +416,40 @@ function growRoom() {
     const sidePlant = planter(root, 2.18, -.54, .34);
     decorPlant(sidePlant, 0x346048, .62, .58, 31);
 
-    const mainPot = planter(root, 0, .37, .475, true);
-    box(root, darkMat, 0, .116, .32, 1.62, .028, 1.65);
-    const specimen = createSpecimen(294);
-    specimen.model.position.y = .61;
-    mainPot.add(specimen.model);
+    const planters = [];
+    view.potTargets = [];
     const status = box(root, mint, 0, .055, 1.10, .73, .026, .027);
-    view.update = ({ planted, progress, flowering, bloom, ready, lit = true, canopy = 0 }) => {
-        specimen.model.visible = planted;
-        specimen.update(progress, flowering || ready);
-        specimen.model.scale.x *= 1 + canopy * 1.5;
-        specimen.model.scale.z *= 1 + canopy * 1.5;
-        specimen.model.scale.y *= 1 - canopy * .62;
+    view.update = ({ group: slots, focus, progress, bloom, ready, lit = true }) => {
+        while (planters.length < slots.length) {
+            const i = planters.length;
+            const pot = planter(root, 0, .37, .475, true);
+            const specimen = createSpecimen(294 + i);
+            specimen.model.position.y = .61;
+            pot.add(specimen.model);
+            pot.userData.slot = i;
+            view.potTargets.push(pot);
+            planters.push({ pot, specimen });
+        }
+        planters.forEach(({pot, specimen}, i) => {
+            const slot = slots[i];
+            pot.visible = !!slot;
+            if (!slot) return;
+            const columns = Math.min(2, slots.length);
+            pot.position.x = (i % columns - (columns - 1) / 2) * .87;
+            pot.position.z = slots.length < 3 ? .32 : i < 2 ? -.38 : .57;
+            pot.scale.setScalar(slots.length === 1 ? 1 : .76);
+            specimen.model.visible = slot.planted;
+            specimen.update(slot.progress, slot.flowering, slot.training);
+        });
         lamp.intensity = lit ? 8 : 0;
         specimenFill.intensity = lit ? 7 : .6;
         view.ambient.intensity = lit ? 1.51 : .72;
         view.key.intensity = lit ? 2.34 : .25;
         view.rim.intensity = lit ? 24 : 9;
         const growth = progress / 100;
-        view.target.y = .93 + .48 * growth;
-        view.distance = 3.66 + 1.44 * growth;
+        const selected = focus == null ? null : planters[focus]?.pot;
+        view.target.set(selected?.position.x || 0, selected ? .81 + .38 * growth : 1.18, selected?.position.z || 0);
+        view.distance = selected ? 2.75 + 1.1 * growth : 4.8;
         lamp.color.setHex(bloom ? 0xffc5a0 : 0xf0ffe2);
         for (const panel of panels) panel.material.color.setHex(!lit ? 0x222832 : bloom ? 0xffd3ae : 0xeaffdf);
         status.material = ready ? amber : mint;
@@ -655,19 +669,57 @@ function clubRoom() {
     sign(root, -1.06, 2.14, -2.015, 2.74, .73, 'BOTANICAL CLUB', 'HOME GROW', '#e2b8ff');
     box(root, violet, -1.06, 1.67, -1.985, 2.73, .023, .046);
     const rack = shelf(root, 1.76, -1.12, 1.64, 2.14, .64, [.25, .77, 1.32, 1.87], wood);
-    for (let row = 0; row < 3; row++) {
-        const y = .3 + row * .535;
-        box(rack, violet, 0, y - .094, .343, 1.54, .02, .02);
-        for (let i = 0; i < 5; i++) {
-            bottle(rack, -.58 + i * .284, y, .015, [0x664b83, 0x3e7869, 0x795936][(i + row) % 3], .29 + .055 * (i % 2));
-        }
+    const display = group(rack, 0, 0, 0);
+    const packets = new Map();
+    const jars = [];
+    for (let i = 0; i < 5; i++) {
+        const jar = group(display, -.58 + i * .285, .79, .05);
+        bottle(jar, 0, 0, 0, 0x937349, .36);
+        jars.push(jar);
     }
+    const trophy = group(display, 0, 1.36, .1);
+    cylinder(trophy, amber, 0, .16, 0, .15, .07, .3);
+    cylinder(trophy, steel, 0, .035, 0, .17, .17, .07);
+    const cabinet = group(rack, 0, 0, 0);
+    const glass = new THREE.MeshPhysicalMaterial({color:0xbfffea, transparent:true, opacity:.10, depthWrite:false});
+    for (const x of [-.80, .80]) {
+        box(cabinet, steel, x, 1.14, .34, .032, 2, .032);
+        box(cabinet, glass, x, 1.14, .02, .022, 1.96, .60);
+    }
+    box(cabinet, glass, 0, 1.14, .33, 1.60, 1.96, .016);
+    const labels = new Map();
+    box(cabinet, mint, 0, 2.14, .32, 1.64, .035, .04);
     const plant = planter(root, 2.16, .55, .34);
     decorPlant(plant, 0x40754f, .62, .94, 95);
     cylinder(root, steel, -2.94, .98, -.53, .03, .034, 1.95);
     cylinder(root, textured(0xc18c56, 'cloth'), -2.94, 2.02, -.53, .19, .31, .33, 36);
     cylinder(root, amber, -2.94, 1.85, -.53, .26, .26, .022, 36);
-    view.update = ({ mood }) => {
+    view.update = ({ mood, cabinet: upgraded, wraps, jars: stock, record }) => {
+        cabinet.visible = upgraded;
+        trophy.visible = upgraded && record > 0;
+        jars.forEach((jar, i) => { jar.visible = upgraded && i < stock.length; });
+        for (const label of labels.values()) label.visible = false;
+        const captions = upgraded ? [...stock.slice(0,5), ...(record ? [record + ' g'] : [])] : [];
+        captions.forEach((name, i) => {
+            const trophyLabel = i === Math.min(stock.length,5);
+            const key = i + '/' + name;
+            if (!labels.has(key)) labels.set(key, sign(display, trophyLabel ? 0 : -.58 + i*.285,
+                trophyLabel ? 1.43 : .93, .29, trophyLabel ? .52 : .27, .10, name, '', '#cbe69e'));
+            labels.get(key).visible = true;
+        });
+        for (const packet of packets.values()) packet.visible = false;
+        wraps.slice(-5).forEach((id, i) => {
+            let packet = packets.get(id);
+            if (!packet) {
+                const map = new THREE.CanvasTexture(seedPackets.front(getStrain(id)));
+                map.colorSpace = THREE.SRGBColorSpace;
+                packet = new THREE.Mesh(new THREE.PlaneGeometry(.25,.36), new THREE.MeshStandardMaterial({ map }));
+                display.add(packet);
+                packets.set(id, packet);
+            }
+            packet.position.set(-.57 + .285*i, .46, .24);
+            packet.visible = true;
+        });
         lamp.intensity = mood === 'bright' ? 34 : mood === 'warm' ? 22 : 12;
         view.rim.color.setHex(mood === 'bright' ? 0x9efa69 : 0xcd9aff);
     };
@@ -747,7 +799,7 @@ function show({ detail: { name, data } }) {
         }
     }
     if (!views.has(name)) {
-        views.set(name, { ...build[name](data), yaw: .19, pitch: .17, data: '' });
+        views.set(name, Object.assign(build[name](data), { yaw: .19, pitch: .17, data: '' }));
     }
     const view = views.get(name);
     if (visible?.view !== view) {
@@ -791,7 +843,8 @@ canvas.addEventListener('pointermove', event => {
 });
 const packetRay = new THREE.Raycaster();
 canvas.addEventListener('pointerup', event => {
-    const bags = visible?.view.seedBags;
+    const pots = visible?.view.potTargets;
+    const bags = pots || visible?.view.seedBags;
     if (!bags?.length || drag?.id !== event.pointerId || drag.distance > 6) return;
     const bounds = canvas.getBoundingClientRect();
     const point = new THREE.Vector2(
@@ -799,6 +852,13 @@ canvas.addEventListener('pointerup', event => {
         1 - (event.clientY - bounds.top) / bounds.height * 2
     );
     packetRay.setFromCamera(point, camera);
+    if (pots) {
+        const hit = packetRay.intersectObjects(pots.filter(p => p.visible), true)[0];
+        let target = hit?.object;
+        while (target && target.userData.slot == null) target = target.parent;
+        if (target) selectPot(target.userData.slot);
+        return;
+    }
     const packet = packetRay.intersectObjects(bags, false)[0];
     if (packet) window.dispatchEvent(new CustomEvent('homegrow:seed-detail', { detail: packet.object.userData.seed }));
 });

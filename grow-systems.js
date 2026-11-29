@@ -37,6 +37,7 @@ function trainPlant(key) {
     if (!trainingAvailable(pot, key)) return;
     const method = TRAINING[key];
     (pot.training ??= {})[key] = true;
+    snapshot(pot);
     pot.recoverUntil = growSystems().hours + method.hours;
     pot.health = Math.max(30, pot.health - method.impact);
     showToast(method.label + ' provedeno. Rostlina regeneruje.');
@@ -152,6 +153,7 @@ function strainFitsPreference(strain, preference) {
 function jarForOrder(order) {
     if (!strainFitsPreference(getStrain(order.strainId), order.preference)) return undefined;
     return state.curedJars.find(jar => jar.strainId === order.strainId && jar.grams >= order.grams
+        && (!order.repeatId || jar.originId === order.repeatId)
         && (order.preference !== 'quality' || jar.quality >= 85 && jar.cureLevel >= 2));
 }
 

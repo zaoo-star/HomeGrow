@@ -241,6 +241,7 @@
     <link rel="stylesheet" href="./grow-theme.css">
     <link rel="stylesheet" href="./mobile-play.css">
     <link rel="stylesheet" href="./neon-lab.css">
+<link rel="stylesheet" href="./chronicle.css">
 </head>
 <body>
 <svg class="grow-icon-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0">
@@ -371,6 +372,7 @@
                 </div>
             </div>
 
+            <div id="tent-actions" class="story-tools"><button onclick="wholeTent()">Celý stan</button><button id="replay-pot" onclick="openPotReplay()">Přehrát růst</button></div>
             <div class="grow-controls" aria-labelledby="plant-controls-heading">
                 <h2 id="plant-controls-heading" class="grow-control-title">Ovládání rostlin</h2>
                 <!-- Výběr slotů 1-4 -->
@@ -663,14 +665,14 @@
                         5 / 100 ★
                     </span>
                 </div>
-                <div id="view-biz" class="studio-viewport" data-studio="biz" data-scene-mode="photo">
+                <div id="view-biz" class="studio-viewport" data-studio="biz" data-scene-mode="model">
                     <img id="img-biz"
                          src="klubovna.jpg" loading="lazy"
                          alt="Botanical Club"
                          class="studio-photo"
                          onerror="this.hidden = true" />
                     <div class="studio-vignette"></div>
-                    <button type="button" class="scene-mode" aria-pressed="false" aria-controls="view-biz">
+                    <button type="button" class="scene-mode" aria-pressed="true" aria-controls="view-biz">
                         <svg class="grow-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Zm0 9 8-4.5M12 12v9m0-9L4 7.5"/></svg>
                         <span>3D režim</span>
                     </button>
@@ -709,6 +711,7 @@
                     <div id="orders-list" class="flex flex-col gap-2"></div>
                 </div>
 
+                <section id="club-collection" class="card-glass club-panel story-section"></section>
                 <details class="card-glass club-panel">
                     <summary>Deník pěstitele</summary>
                     <dl class="grid grid-cols-2 gap-2 pt-2">
@@ -857,6 +860,7 @@
     </div>
 </div>
 
+<dialog id="story-dialog"><button class="story-close" onclick="this.closest('dialog').close()" aria-label="Zavřít">×</button><div id="story-content"></div></dialog>
 <dialog id="seed-detail" aria-labelledby="seed-detail-name">
     <div class="seed-detail-layout">
         <button type="button" class="seed-detail-close" onclick="closeSeedDetail()" aria-label="Zavřít detail" autofocus>×</button>
@@ -1530,7 +1534,10 @@ function renderGrowTab() {
         growPhoto.hidden = false;
         growPhoto.src = assetPath;
     }
+    document.getElementById('replay-pot').disabled = !hasPlant;
     showStudio('grow', {
+        group: state.pots.slice(0, tent.pots).map(p => ({ planted: !!p.strainId, progress: Math.floor(p.progress), flowering: p.isFlowering || p.progress >= 100, training: p.training || {} })),
+        focus: tentFocus,
         planted: hasPlant,
         progress: hasPlant ? Math.floor(pot.progress) : 0,
         bloom: isBloom,
@@ -1586,7 +1593,7 @@ function renderGrowTab() {
                 <p class="text-[11px] text-slate-400 mb-2.5">Zasaď semínko ze zásoby nebo si vyber novou odrůdu v Seed Vaultu.</p>
                 <div class="grid grid-cols-2 gap-2">
                     <button type="button" onclick="openPlantModal(${idx})" class="py-2 px-2.5 rounded-xl text-xs font-extrabold bg-emerald-500 text-emerald-950 active:scale-95 transition">
-                        Zasadit · ${formatMoney(supplyPrice('substrate'))}
+                        Otevřít sáček
                     </button>
                     <button type="button" onclick="switchTab('seeds')" class="py-2 px-2.5 rounded-xl text-xs font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 active:scale-95 transition">
                         ❄️ Otevřít Semínka
@@ -1727,6 +1734,7 @@ function selectPot(idx) {
     const tent = getGear('tent');
     if (idx >= tent.pots) return;
     state.selectedPot = idx;
+    tentFocus = idx;
     AudioFX.play('switch');
     renderGrowTab();
 }
@@ -1770,6 +1778,7 @@ function waterPot(idx) {
     const p = state.pots[idx];
     if (!p || !p.strainId) return;
     if (!payForSupply('water', 'zálivku')) return;
+    originOf(p).cost += supplyPrice('water');
     p.water = Math.min(100, p.water + 34);
     triggerDropletFx('water');
     if (p.water > 80) {
@@ -1790,6 +1799,7 @@ function feedPot(idx) {
     const p = state.pots[idx];
     if (!p || !p.strainId) return;
     if (!payForSupply('nutrients', 'hnojivo')) return;
+    originOf(p).cost += supplyPrice('nutrients');
     p.nutrients = Math.min(100, p.nutrients + 38);
     p.water = Math.min(100, p.water + 10);
     triggerDropletFx('feed');
@@ -1812,6 +1822,7 @@ function flushPot(idx) {
     const p = state.pots[idx];
     if (!p || !p.strainId) return;
     if (!p.isFlowering || p.progress < 70 || p.nutrients <= 22 || !payForSupply('flush', 'proplach')) return;
+    originOf(p).cost += supplyPrice('flush');
     p.nutrients = Math.max(5, p.nutrients - 35);
     p.water = Math.min(80, p.water + 22);
     p.overfed = false;
@@ -1844,7 +1855,11 @@ function harvestPot(idx) {
     const flushed = p.nutrients <= 22;
     const quality = Math.min(100, Math.round(p.health + nut.qualBonus + (flushed ? 8 : 0)));
 
+    const origin = originOf(p);
+    snapshot(p);
+    origin.harvest = growSystems().hours;
     state.wetStash.push({
+        originId: origin.id,
         id: Date.now() + Math.random(),
         strainId: s.id,
         wetGrams,
@@ -1889,7 +1904,7 @@ function openPlantModal(slotIdx) {
                     <div class="text-[13px] font-extrabold" style="color:${s.accent};">${s.name} <span class="text-emerald-50">(${cnt} ks)</span></div>
                     <div class="mono text-[10px] text-slate-400">${s.catLabel} • Cyklus ~${s.cycleHours} h • Sušina ~${Math.round(s.baseWetG * 0.25)} g</div>
                 </div>
-                <button type="button" onclick="plantSeed('${s.id}')" class="px-3 py-2 rounded-xl text-xs font-extrabold bg-emerald-500 text-emerald-950 active:scale-95 transition">
+                <button type="button" onclick="inspectOwnedPacket('${s.id}')" class="px-3 py-2 rounded-xl text-xs font-extrabold bg-emerald-500 text-emerald-950 active:scale-95 transition">
                     Zasadit · ${formatMoney(supplyPrice('substrate'))}
                 </button>
             `;
@@ -1923,6 +1938,15 @@ function plantSeed(strainId) {
         overfed: false
     };
 
+    snapshot(state.pots[plantingSlot]);
+    const story = originOf(state.pots[plantingSlot]);
+    const paid = collection().purchased;
+    const seedCost = (paid[strainId] || 0) > 0 ? s.price : 0;
+    if (seedCost) paid[strainId]--;
+    story.cost = supplyPrice('substrate') + seedCost;
+    collection().wraps[strainId] = (collection().wraps[strainId] || 0) + 1;
+    document.getElementById('story-dialog').close();
+    selectPot(plantingSlot);
     AudioFX.play('water');
     closeModal('modal-plant');
     showToast(`🌱 Zasazeno: ${s.name} (~${s.cycleHours} h)`);
@@ -2083,6 +2107,7 @@ function buySeed(id) {
         return false;
     }
     state.cash -= s.price;
+    collection().purchased[id] = (collection().purchased[id] || 0) + 1;
     state.seeds[id] = (state.seeds[id] || 0) + 1;
     AudioFX.play('coin');
     showToast(`🌱 Koupeno: 1× ${s.name} (-${s.price} Kč)`);
@@ -2255,6 +2280,7 @@ function renderDryTab() {
                 </div>
             `;
             row.querySelector('.object-inspect').onclick = () => openItemDetail('jar', jar.id);
+            row.append(batchButton(originOf(jar)));
             jarsBox.appendChild(row);
         });
     }
@@ -2302,6 +2328,7 @@ function hangWetOnNet(wetIdx) {
     if (!item) return;
 
     state.dryingNets.push({
+        originId: originOf(item).id,
         id: Date.now() + Math.random(),
         strainId: item.strainId,
         wetGrams: item.wetGrams,
@@ -2329,11 +2356,14 @@ function jarFromNet(netIdx) {
         flushed: net.flushed, trim, humidity: trim === 'careful' ? 62 : 69,
         cureLevel: 1, cureHours: 0, burpedToday: false
     };
+    jar.originId = originOf(net).id;
+    Object.assign(originOf(jar), { weight: dryG, trim, cure: 1 });
     state.curedJars.push(jar);
     recordHarvest(net, jar);
 
     state.dryingNets.splice(netIdx, 1);
     selectDryStep('jar');
+    openBatch(originOf(jar));
     AudioFX.play('coin');
     showToast(`🏺 Uloženo ${dryG} g do zavařovačky!`);
     renderDryTab();
@@ -2393,7 +2423,9 @@ function spawnOrder(market = 'club') {
     if (matching.length === 0) matching = eligible.filter(s => ownedIds.has(s.id));
     const chance = state.reputation < 15 ? 1 : 0.65; // začátečník dostává jen splnitelné poptávky
     const chosenPool = (matching.length > 0 && Math.random() < chance) ? matching : pool;
-    const s = chosenPool[Math.floor(Math.random() * chosenPool.length)];
+    const previous = collection().customers[buyer.id];
+    const repeat = market === 'club' && previous && Math.random() < .5;
+    const s = repeat ? getStrain(previous.strainId) : chosenPool[Math.floor(Math.random() * chosenPool.length)];
 
     const repBonusG = Math.floor(state.reputation / 20);
     const grams = Math.min(25, 2 + trustLvl * 2 + repBonusG + Math.floor(Math.random() * 2) + (preference === 'bulk' ? 3 : 0));
@@ -2407,7 +2439,8 @@ function spawnOrder(market = 'club') {
         strainId: s.id,
         grams,
         offer,
-        preference,
+        preference: repeat ? undefined : preference,
+        repeatId: repeat ? previous.id : undefined,
         market,
         haggled: false
     });
@@ -2446,9 +2479,11 @@ function renderBizTab() {
         button.append(name, details);
         button.onclick = () => openItemDetail(isJar ? 'jar' : 'rosin', isJar ? item.id : item.strainId);
         stock.appendChild(button);
+        if (isJar) stock.appendChild(batchButton(originOf(item)));
     }
     document.getElementById('biz-earned').textContent = `Vyděláno celkem: ${formatMoney(state.earned || 0)}`;
-    showStudio('biz', { mood: clubMood() });
+    renderCollection();
+    showStudio('biz', { mood: clubMood(), cabinet: collection().cabinet, wraps: Object.keys(collection().wraps), jars: jars.map(j => originOf(j).name), record: bestHarvest()?.weight || 0 });
 
     const rep = Math.round(state.reputation);
     document.getElementById('biz-rep-badge').textContent = `${rep} / 100 ★`;
@@ -2510,6 +2545,12 @@ function renderBizTab() {
                 </div>
             `;
             div.querySelector('.order-inspect').onclick = () => openItemDetail('order', ord.id);
+            if (ord.repeatId) {
+                const note = document.createElement('p');
+                note.className = 'story-quote';
+                note.textContent = '„Máš ještě něco ze šarže ' + (collection().origins[ord.repeatId]?.name || s.name) + ' jako minule?“';
+                div.prepend(note);
+            }
             oBox.appendChild(div);
         });
     }
@@ -2588,6 +2629,7 @@ function fulfillOrder(id) {
     const mult = jarPriceMultiplier(jar);
     const payout = Math.round(ord.offer * mult);
 
+    rememberSale(jar, ord.buyerId, ord.grams, payout);
     jar.grams -= ord.grams;
     if (jar.grams <= 0) state.curedJars.splice(jIdx, 1);
 
@@ -2615,6 +2657,7 @@ function directSellJar(buyerId, jarId) {
     const cureMult = jarPriceMultiplier(jar);
     const payout = Math.round(2 * s.basePriceG * favMult * cureMult * getRepBonusMult());
 
+    rememberSale(jar, buyerId, 2, payout);
     jar.grams -= 2;
     if (jar.grams <= 0) state.curedJars.splice(jIdx, 1);
 
@@ -2681,6 +2724,8 @@ function simulateGrowInterval(dtSec, silent) {
     const powerSpent = Math.min(Math.max(0, state.cash), dailyPower * dtHours / 24);
     state.cash -= powerSpent;
     recordOperatingCost('electricity', powerSpent);
+    const occupied = state.pots.filter(p => p.strainId);
+    for (const pot of occupied) originOf(pot).cost += powerSpent / occupied.length;
 
     const lit = daylight();
     const lightHeat = lit ? light.heatAdd : -.75;
@@ -2769,6 +2814,7 @@ function simulateGrowInterval(dtSec, silent) {
                 }
             }
 
+            snapshot(pot);
             if (!wasReady && pot.progress >= 100) {
                 readyList.push(s.name);
             }
@@ -2800,6 +2846,7 @@ function simulateGrowInterval(dtSec, silent) {
             while (j.cureHours >= 6 && j.cureLevel < harvestEq.maxCure) {
                 j.cureHours -= 6;
                 j.cureLevel++;
+                originOf(j).cure = j.cureLevel;
                 jarsUp++;
                 if (!silent) showToast(`🏺 ${getStrain(j.strainId).name} vyzrála na: ${CURE_LABELS[j.cureLevel]}!`);
             }
@@ -2912,6 +2959,7 @@ window.addEventListener('DOMContentLoaded', () => {
 });
 </script>
 <script src="./grow-systems.js"></script>
+<script src="./chronicle.js"></script>
 <script src="./game-details.js"></script>
 <script type="module" src="./studio-3d.js"></script>
 </body>

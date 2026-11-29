@@ -193,18 +193,20 @@ export function createSpecimen(seed) {
     const topFlower = makeFlowers([{ origin: new THREE.Vector3(0, .08, 0), size: 1.62 }], random);
     crown.add(topFlower);
 
-    function update(progress, flowering) {
+    function update(progress, flowering, training = {}) {
         const growth = THREE.MathUtils.clamp(progress / 100, 0, 1);
         const height = .15 + .86 * Math.pow(growth, .81);
         const spread = .37 + .63 * Math.sqrt(growth);
-        model.scale.set(spread, 1, spread);
+        model.scale.set(spread * (training.lst ? 1.18 : 1), training.topping ? .83 : 1, spread);
+        model.rotation.z = training.lst ? .27 : 0;
+        crown.visible = !training.topping;
         stem.scale.y = height;
         crown.position.set(0, tipHeight * height, 0);
         crown.scale.setScalar(.52 + .48 * growth);
         for (const [i, { tier, y }] of tiers.entries()) {
             const opened = THREE.MathUtils.smoothstep(growth, i * .068 - .09, i * .068 + .11);
             tier.position.y = y * height;
-            tier.visible = opened > .015;
+            tier.visible = opened > .015 && !(training.foliage && i % 4 === 1);
             tier.scale.setScalar(.12 + .94 * opened);
         }
         const flowerSize = .35 + .65 * THREE.MathUtils.smoothstep(growth, .35, .92);

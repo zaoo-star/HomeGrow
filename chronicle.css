@@ -1,0 +1,24 @@
+.story-tools,.seed-tray,.wrapper-shelf{display:flex;align-items:center;flex-wrap:wrap;gap:.55rem}
+.story-tools button,.story-button,#story-dialog select,#story-dialog input:not([type=range]){border:1px solid #58784e;border-radius:.65rem;padding:.55rem .85rem;background:#1e3426;color:#eff5de;font:inherit}
+.story-tools button:disabled,.story-button:disabled{opacity:.5}
+#story-dialog{position:fixed;inset:0;margin:auto;width:min(92vw,30rem);max-height:86dvh;overflow:auto;background:linear-gradient(150deg,#273d2b,#0b1712 60%);color:#f1f2d9;border:1px solid #667b51;border-radius:1rem;padding:1rem;box-shadow:0 20px 70px #0009}
+#story-dialog::backdrop{background:#050e0bd4}
+.story-close{float:right;font-size:1.6rem;width:42px;color:#cfdfbc;position:relative;z-index:1}
+#story-content{display:grid;gap:.8rem;clear:both}
+#story-content h2,.story-section h3{font:700 1.45rem Georgia,serif}
+#story-content .seed-detail-viewport{height:210px;min-height:0}
+#story-content p,.story-section p{font-size:.86rem;color:#d0dabb}
+#story-dialog input[type=range]{width:100%;accent-color:#9ce363}
+.film-stage,.seed-tray{background:radial-gradient(ellipse at center,#314636,#101d16 75%);border-radius:.75rem}
+.film-stage canvas{width:100%;height:auto}
+.seed-tray{padding:1.2rem;min-height:5rem;justify-content:center}
+button.loose-seed{width:44px;height:44px;display:grid;place-items:center;animation:spill .45s ease-out both}
+.loose-seed::after{content:'';display:block;width:16px;height:24px;transform:rotate(28deg);border-radius:68% 52% 60% 50%;background:repeating-radial-gradient(ellipse at 30% 50%,#684c32 0 3px,#ae9467 4px,#4a3624 7px);box-shadow:2px 3px 5px #0009}
+.packet-opened{clip-path:polygon(0 8%,12% 10%,27% 7%,40% 10%,55% 8%,70% 11%,85% 7%,100% 9%,100% 100%,0 100%);opacity:.65}
+@keyframes spill{from{transform:translateY(-32px) rotate(-40deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){button.loose-seed{animation:none}}
+.story-section{display:grid;gap:.6rem;margin:1rem 0}
+.wrapper-shelf{border-bottom:5px solid #65472d;padding:.5rem}
+.wrapper-shelf figure{width:4.8rem}.wrapper-shelf img{width:3.6rem}.wrapper-shelf figcaption{font-size:.65rem}
+.story-button[data-label]{border-left:5px solid #96be78}.story-button[data-label="1"]{border-left-color:#e3ab54}.story-button[data-label="2"]{border-left-color:#bf87c9}
+.story-quote{font-style:italic;color:#d0deaf;margin-bottom:.6rem}

@@ -285,8 +285,8 @@ export function buildObjectModel(config) {
     else if (config.kind === 'jar') jarPreview(parts, config);
     else if (config.kind === 'plant') {
         potPreview(parts, { level: config.level });
-        const specimen = createSpecimen(294);
-        specimen.update(config.progress, config.flowering);
+        const specimen = createSpecimen(294 + (config.slot || 0));
+        specimen.update(config.progress, config.flowering, config.training);
         specimen.model.position.y = .91;
         parts.root.add(specimen.model);
     } else if (config.kind === 'order' || config.kind === 'rosin') parcelPreview(parts, config);

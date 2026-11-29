@@ -127,7 +127,7 @@ function plantDetail(index) {
     const phase = ready ? 'Připravená ke sklizni' : pot.isFlowering ? 'Květ' : pot.progress < 18 ? 'Sazenice' : 'Vegetace';
     return {
         title: strain.name, tag: `Květináč ${index + 1} · ${phase}`, accent: strain.accent, desc: strain.desc,
-        model: { kind: 'plant', level: state.gear.pot, accent: strain.accent, progress: pot.progress, flowering: pot.isFlowering || ready },
+        model: { kind: 'plant', slot: index, training: pot.training, level: state.gear.pot, accent: strain.accent, progress: pot.progress, flowering: pot.isFlowering || ready },
         metrics: [['Růst', percentage(pot.progress)], ['Výška', `${value(pot.heightCm)} cm`],
             ['Voda', percentage(pot.water)], ['Živiny', percentage(pot.nutrients)], ['Zdraví', percentage(pot.health)],
             ['Odhad sušiny', grams(calcExpectedDryG(pot, strain))]],
@@ -180,8 +180,8 @@ function harvestDetail(kind, id) {
     if (item.quality != null) metrics.push(['Kvalita', percentage(item.quality)]);
     if (kind !== 'rosin') metrics.push(['Propláchnutá', item.flushed ? 'Ano' : 'Ne']);
     return {
-        title: strain.name, tag, accent: strain.accent,
-        model: { kind, accent: strain.accent, amount: Math.min(.9, Math.max(.14, item.grams / 35 || .4)), label: tag.toUpperCase() },
+        title: kind === 'jar' ? originOf(item).name : strain.name, tag, accent: strain.accent,
+        model: { kind, accent: kind === 'jar' ? ['#96be78','#e3ab54','#bf87c9'][originOf(item).style] : strain.accent, amount: Math.min(.9, Math.max(.14, item.grams / 35 || .4)), label: kind === 'jar' ? originOf(item).name : tag.toUpperCase() },
         metrics, note, actions
     };
 }
