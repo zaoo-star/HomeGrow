@@ -346,12 +346,6 @@
             </div>
 
             <div class="flex items-center gap-1 flex-shrink-0">
-                <button type="button" onclick="fastForwardHours(1)" class="mono text-[10px] font-bold px-2 py-1.5 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 active:scale-95 transition">
-                    +1h
-                </button>
-                <button type="button" onclick="fastForwardHours(6)" class="mono text-[10px] font-bold px-2 py-1.5 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 active:scale-95 transition">
-                    +6h
-                </button>
                 <button type="button" onclick="openSaveModal()" class="text-[11px] font-bold px-2 py-1.5 rounded-lg bg-emerald-950/90 text-emerald-100 border border-emerald-400/25 active:scale-95 transition" title="Nastavení, nápověda a záloha">
                     ⚙️
                 </button>
@@ -718,7 +712,7 @@
         </div>
 
         <div class="sub-panel text-[11px] text-slate-300 leading-relaxed flex flex-col gap-1">
-            <div><b class="text-emerald-400">Reálný čas (~19–28 h):</b> Růst, zálivka, sušení i zrání běží podle skutečného času a dopočítávají se i po zavření aplikace. Pro rychlé vyzkoušení použij nahoře <b>+1h</b> a <b>+6h</b>.</div>
+            <div><b class="text-emerald-400">Reálný čas (~19–28 h):</b> Růst, zálivka, sušení i zrání běží podle skutečného času a dopočítávají se i po zavření aplikace. Pro rychlé vyzkoušení jsou tady dole tlačítka <b>+1h</b> a <b>+6h</b>.</div>
             <div><b class="text-cyan-300">Světlo 18/6 vs. 12/12:</b> Samonakvétačky kvetou samy (od 35 %). U fotoperiodických odrůd (<i>Fem, Fast, Cali/F1</i>) přepni na <b>12/12</b>.</div>
             <div><b class="text-amber-300">Obrázky na GitHubu:</b> Do kořene repozitáře vedle <code>index.html</code> nahraj <code>stan_rostlina.jpg</code>, <code>stan_prazdny.jpg</code>, <code>seminka_vitrina.jpg</code>, <code>obchod_u_bobo.jpg</code>, <code>susarna_plna.jpg</code> a <code>klubovna.jpg</code>.</div>
         </div>
@@ -739,6 +733,11 @@
             </button>
         </div>
 
+        <div class="flex items-center gap-2">
+            <span class="text-[10px] text-amber-300 font-bold">⏩ Test:</span>
+            <button type="button" onclick="fastForwardHours(1)" class="flex-1 mono text-[11px] font-bold py-2 rounded-xl bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 active:scale-95 transition">+1h</button>
+            <button type="button" onclick="fastForwardHours(6)" class="flex-1 mono text-[11px] font-bold py-2 rounded-xl bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 active:scale-95 transition">+6h</button>
+        </div>
         <textarea id="save-textarea" rows="2" placeholder="Kód uložené pozice..."
                   class="w-full rounded-xl bg-black/80 text-emerald-300 border border-emerald-400/20 p-2 text-[11px] resize-none focus:outline-none focus:border-emerald-400"></textarea>
 
@@ -780,7 +779,8 @@ function handleImageFallback(imgEl, labelText) {
     if (!imgEl || imgEl.dataset.fallbackApplied) return;
     imgEl.dataset.fallbackApplied = 'true';
     const encoded = encodeURIComponent(labelText || 'HOME GROW: Botanical Lab');
-    imgEl.src = `https://placehold.co/640x440/08130f/34d399?text=${encoded}`;
+    const box = imgEl.closest('.studio-viewport');
+    if (box) box.style.display = 'none';
 }
 
 function setSceneImage(imgId, assetPath, fallbackLabel) {
@@ -2077,8 +2077,13 @@ function spawnOrder() {
     }
 
     const stockedIds = state.curedJars.filter(j => j.grams > 0).map(j => j.strainId);
-    const matching = pool.filter(s => stockedIds.includes(s.id));
-    const chosenPool = (matching.length > 0 && Math.random() < 0.65) ? matching : pool;
+    const ownedIds = new Set([...stockedIds,
+        ...Object.entries(state.seeds || {}).filter(([_, c]) => c > 0).map(([id]) => id),
+        ...(state.pots || []).map(p => p.strainId).filter(Boolean)]);
+    let matching = pool.filter(s => ownedIds.has(s.id));
+    if (matching.length === 0) matching = SEEDS_CATALOG.filter(s => ownedIds.has(s.id));
+    const chance = state.reputation < 15 ? 1 : 0.65; // začátečník dostává jen splnitelné poptávky
+    const chosenPool = (matching.length > 0 && Math.random() < chance) ? matching : pool;
     const s = chosenPool[Math.floor(Math.random() * chosenPool.length)];
 
     const repBonusG = Math.floor(state.reputation / 20);
