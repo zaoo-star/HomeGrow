@@ -52,7 +52,7 @@
         /* Mobilní rámeček aplikace s plnou adaptivitou */
         #app-shell {
             width: 100%;
-            max-width: 480px;
+            max-width: 680px;
             height: 100dvh;
             background-color: var(--bg-app);
             background-image:
@@ -124,7 +124,7 @@
             padding: 8px 10px;
         }
 
-        /* Rámeček herní scény s obrázkem z repozitáře */
+        /* Prostorová scéna se záložním obrázkem */
         .studio-frame {
             background-color: #040706;
             border: 1px solid var(--border-hi);
@@ -137,9 +137,57 @@
             position: relative;
             width: 100%;
             aspect-ratio: 16 / 11;
-            max-height: 295px;
+            max-height: 390px;
             background: #040807;
             overflow: hidden;
+        }
+
+        .studio-viewport:not([data-studio="grow"]) {
+            aspect-ratio: 16 / 10;
+            max-height: 340px;
+        }
+
+        .studio-canvas {
+            display: none;
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            cursor: grab;
+            touch-action: pan-y;
+        }
+
+        .has-3d .studio-canvas { display: block; }
+        .has-3d .studio-photo, .studio-photo[hidden] { display: none; }
+        [data-viewing] .studio-canvas { cursor: grabbing; }
+
+        .studio-canvas:focus-visible,
+        .studio-camera-reset:focus-visible {
+            outline: 2px solid #99f6e4;
+            outline-offset: -3px;
+        }
+
+        .studio-camera-reset {
+            display: none;
+            position: absolute;
+            top: 9px;
+            left: 9px;
+            width: 40px;
+            height: 40px;
+            border: 1px solid #5eead470;
+            border-radius: 10px;
+            background: #081616e0;
+            color: #cbfff0;
+            font: 22px/1 system-ui, sans-serif;
+            cursor: pointer;
+        }
+
+        .has-3d .studio-camera-reset { display: grid; place-items: center; }
+        .studio-camera-reset:hover { background: #163d37; }
+
+        .has-3d .studio-vignette {
+            background: linear-gradient(0deg, #030908ad 0%, transparent 24%);
+            box-shadow: inset 0 0 22px #03060555;
         }
 
         .studio-photo {
@@ -148,7 +196,6 @@
             object-fit: cover;
             object-position: center;
             display: block;
-            transition: transform 0.35s ease, filter 0.35s ease;
         }
 
         .studio-vignette {
@@ -400,13 +447,14 @@
                     </div>
                 </div>
 
-                <div class="studio-viewport">
+                <div class="studio-viewport" data-studio="grow">
                     <img id="img-grow"
                          src="stan_rostlina.jpg"
                          alt="Pěstební stan"
                          class="studio-photo"
-                         onerror="handleImageFallback(this, 'PĚSTÍRNA • Nahraj stan_rostlina.jpg / stan_prazdny.jpg')" />
+                         onerror="this.hidden = true" />
                     <div class="studio-vignette"></div>
+                    <button type="button" class="studio-camera-reset" title="Výchozí pohled" aria-label="Vrátit kameru do výchozí polohy">↺</button>
 
                     <div class="hud-sensor mono">
                         <div id="probe-temp" class="text-[10px] font-extrabold text-emerald-400">22.5°C</div>
@@ -463,13 +511,14 @@
                         2.0 °C • 40% RH
                     </span>
                 </div>
-                <div class="studio-viewport" style="max-height:205px;">
+                <div class="studio-viewport" data-studio="seeds">
                     <img id="img-seeds"
-                         src="seminka_vitrina.jpg"
+                         src="seminka_vitrina.jpg" loading="lazy"
                          alt="Seed Vault vitrína"
                          class="studio-photo"
-                         onerror="handleImageFallback(this, 'SEMÍNKA • Nahraj seminka_vitrina.jpg')" />
+                         onerror="this.hidden = true" />
                     <div class="studio-vignette"></div>
+                    <button type="button" class="studio-camera-reset" title="Výchozí pohled" aria-label="Vrátit kameru do výchozí polohy">↺</button>
                 </div>
             </div>
 
@@ -503,13 +552,14 @@
                         Skladem
                     </span>
                 </div>
-                <div class="studio-viewport" style="max-height:205px;">
+                <div class="studio-viewport" data-studio="gear">
                     <img id="img-shop"
-                         src="obchod_u_bobo.jpg"
+                         src="obchod_u_bobo.jpg" loading="lazy"
                          alt="Grow Shop U Bobo"
                          class="studio-photo"
-                         onerror="handleImageFallback(this, 'OBCHOD • Nahraj obchod_u_bobo.jpg')" />
+                         onerror="this.hidden = true" />
                     <div class="studio-vignette"></div>
+                    <button type="button" class="studio-camera-reset" title="Výchozí pohled" aria-label="Vrátit kameru do výchozí polohy">↺</button>
                 </div>
             </div>
 
@@ -528,13 +578,14 @@
                         0 / 1 pater
                     </span>
                 </div>
-                <div class="studio-viewport" style="max-height:205px;">
+                <div class="studio-viewport" data-studio="dry">
                     <img id="img-dry"
-                         src="susarna_plna.jpg"
+                         src="susarna_plna.jpg" loading="lazy"
                          alt="Sušicí komora"
                          class="studio-photo"
-                         onerror="handleImageFallback(this, 'SUŠÁRNA • Nahraj susarna_plna.jpg')" />
+                         onerror="this.hidden = true" />
                     <div class="studio-vignette"></div>
+                    <button type="button" class="studio-camera-reset" title="Výchozí pohled" aria-label="Vrátit kameru do výchozí polohy">↺</button>
                 </div>
             </div>
 
@@ -588,13 +639,14 @@
                         5 / 100 ★
                     </span>
                 </div>
-                <div class="studio-viewport" style="max-height:195px;">
+                <div class="studio-viewport" data-studio="biz">
                     <img id="img-biz"
-                         src="klubovna.jpg"
+                         src="klubovna.jpg" loading="lazy"
                          alt="Botanical Club"
                          class="studio-photo"
-                         onerror="handleImageFallback(this, 'FIRMIČKA • Nahraj klubovna.jpg')" />
+                         onerror="this.hidden = true" />
                     <div class="studio-vignette"></div>
+                    <button type="button" class="studio-camera-reset" title="Výchozí pohled" aria-label="Vrátit kameru do výchozí polohy">↺</button>
                 </div>
                 <div class="px-2.5 py-2 bg-slate-950/95 border-t border-emerald-400/15">
                     <div class="w-full h-2 bg-black/80 rounded-full overflow-hidden border border-white/10">
@@ -723,7 +775,6 @@
         <div class="sub-panel text-[11px] text-slate-300 leading-relaxed flex flex-col gap-1">
             <div><b class="text-emerald-400">Reálný čas (~19–28 h):</b> Růst, zálivka, sušení i zrání běží podle skutečného času a dopočítávají se i po zavření aplikace. Pro rychlé vyzkoušení jsou tady dole tlačítka <b>+1h</b> a <b>+6h</b>.</div>
             <div><b class="text-cyan-300">Světlo 18/6 vs. 12/12:</b> Samonakvétačky kvetou samy (od 35 %). U fotoperiodických odrůd (<i>Fem, Fast, Cali/F1</i>) přepni na <b>12/12</b>.</div>
-            <div><b class="text-amber-300">Obrázky na GitHubu:</b> Do kořene repozitáře vedle <code>index.html</code> nahraj <code>stan_rostlina.jpg</code>, <code>stan_prazdny.jpg</code>, <code>seminka_vitrina.jpg</code>, <code>obchod_u_bobo.jpg</code>, <code>susarna_plna.jpg</code> a <code>klubovna.jpg</code>.</div>
         </div>
 
         <div class="sub-panel flex items-center justify-between">
@@ -769,37 +820,9 @@
 </div>
 
 <script>
-/* ============================================================================
-   HOME GROW: BOTANICAL LAB — REAL-TIME SIMULATION & GITHUB ASSET MAPPING
-   ============================================================================ */
-
-// Mapování názvů souborů nahraných v kořeni GitHub repozitáře
-const REPO_ASSETS = {
-    tentActive: 'stan_rostlina.jpg',
-    tentEmpty: 'stan_prazdny.jpg',
-    seedsVault: 'seminka_vitrina.jpg',
-    shopStore: 'obchod_u_bobo.jpg',
-    dryRoom: 'susarna_plna.jpg',
-    clubLounge: 'klubovna.jpg'
-};
-
-// Bezpečný záložní obrázek pro případ, že soubor ještě není v repozitáři nahraný
-function handleImageFallback(imgEl, labelText) {
-    if (!imgEl || imgEl.dataset.fallbackApplied) return;
-    imgEl.dataset.fallbackApplied = 'true';
-    const encoded = encodeURIComponent(labelText || 'HOME GROW: Botanical Lab');
-    const box = imgEl.closest('.studio-viewport');
-    if (box) box.style.display = 'none';
-}
-
-function setSceneImage(imgId, assetPath, fallbackLabel) {
-    const el = document.getElementById(imgId);
-    if (!el) return;
-    if (el.getAttribute('src') !== assetPath) {
-        delete el.dataset.fallbackApplied;
-        el.src = assetPath;
-        el.onerror = () => handleImageFallback(el, fallbackLabel);
-    }
+function showStudio(name, data = {}) {
+    window.homeGrowScene = { name, data };
+    window.dispatchEvent(new CustomEvent('homegrow:scene', { detail: window.homeGrowScene }));
 }
 
 // Katalog 15 odrůd bez značek externích e-shopů
@@ -1330,23 +1353,18 @@ function renderGrowTab() {
     const pot = state.pots[idx];
 
     const hasPlant = Boolean(pot && pot.strainId);
-    const assetPath = hasPlant ? REPO_ASSETS.tentActive : REPO_ASSETS.tentEmpty;
-    const fallbackMsg = hasPlant ? 'PĚSTÍRNA • Nahraj stan_rostlina.jpg' : 'PĚSTÍRNA • Nahraj stan_prazdny.jpg';
-    setSceneImage('img-grow', assetPath, fallbackMsg);
-
-    const growImg = document.getElementById('img-grow');
-    if (growImg) {
-        if (!hasPlant) {
-            growImg.style.transform = 'scale(1)';
-            growImg.style.filter = isBloom ? 'sepia(0.18) brightness(0.95)' : 'none';
-        } else {
-            const zoom = 0.90 + Math.min(0.16, (pot.progress / 100) * 0.16);
-            growImg.style.transform = `scale(${zoom.toFixed(3)})`;
-            growImg.style.filter = isBloom
-                ? 'contrast(1.05) saturate(1.12) brightness(1.02)'
-                : 'brightness(0.98) saturate(1.05)';
-        }
+    const growPhoto = document.getElementById('img-grow');
+    const assetPath = hasPlant ? 'stan_rostlina.jpg' : 'stan_prazdny.jpg';
+    if (growPhoto.getAttribute('src') !== assetPath) {
+        growPhoto.hidden = false;
+        growPhoto.src = assetPath;
     }
+    showStudio('grow', {
+        planted: hasPlant,
+        progress: hasPlant ? Math.floor(pot.progress) : 0,
+        bloom: isBloom,
+        ready: hasPlant && pot.progress >= 100
+    });
 
     const mWrap = document.getElementById('hud-moisture-wrap');
     const stPill = document.getElementById('hud-stage-pill');
@@ -1743,7 +1761,7 @@ function setSeedFilter(f) {
 }
 
 function renderSeedsTab() {
-    setSceneImage('img-seeds', REPO_ASSETS.seedsVault, 'SEMÍNKA • Nahraj seminka_vitrina.jpg');
+    showStudio('seeds');
 
     const bag = document.getElementById('owned-seeds-wrap');
     bag.innerHTML = '';
@@ -1814,7 +1832,7 @@ function buySeed(id) {
 
 // 3. OBCHOD
 function renderGearTab() {
-    setSceneImage('img-shop', REPO_ASSETS.shopStore, 'OBCHOD • Nahraj obchod_u_bobo.jpg');
+    showStudio('gear');
 
     const list = document.getElementById('gear-categories-list');
     list.innerHTML = '';
@@ -1877,7 +1895,10 @@ function buyGear(key) {
 
 // 4. SUŠÁRNA
 function renderDryTab() {
-    setSceneImage('img-dry', REPO_ASSETS.dryRoom, 'SUŠÁRNA • Nahraj susarna_plna.jpg');
+    showStudio('dry', {
+        drying: state.dryingNets.length,
+        filled: state.curedJars.length
+    });
     const harvestEq = getGear('harvest');
 
     const wetBox = document.getElementById('wet-list');
@@ -2150,7 +2171,7 @@ function renderBizTab() {
             : '<span class="text-slate-400">Sklenice jsou prázdné – vypěstuj, usuš a dej zrát úrodu.</span>';
         document.getElementById('biz-earned').textContent = `Vyděláno celkem: ${Math.round(state.earned || 0).toLocaleString('cs-CZ')} Kč`;
     } catch (e) { console.warn(e); }
-    setSceneImage('img-biz', REPO_ASSETS.clubLounge, 'FIRMIČKA • Nahraj klubovna.jpg');
+    showStudio('biz');
 
     const rep = Math.round(state.reputation);
     document.getElementById('biz-rep-badge').textContent = `${rep} / 100 ★`;
@@ -2602,5 +2623,6 @@ window.addEventListener('DOMContentLoaded', () => {
     }, 1000);
 });
 </script>
+<script type="module" src="./studio-3d.js"></script>
 </body>
 </html>
