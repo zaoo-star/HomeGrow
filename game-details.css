@@ -184,3 +184,7 @@ button.object-inspect {
     :is(#wet-list, #nets-list) > .sub-panel { flex-wrap: wrap; }
     .object-row-actions { flex-shrink: 1; }
 }
+
+.seed-filter { display:flex; align-items:center; justify-content:space-between; gap:1rem; color:#d9e5cf; font-weight:650; }
+.seed-filter select { min-height:44px; padding:0 .75rem; background:#14271a; color:#eff7e9; border:1px solid #668759; border-radius:.65rem; }
+.club-order > .order-inspect { width:100%; min-height:44px; }

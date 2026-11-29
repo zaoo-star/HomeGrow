@@ -12,7 +12,7 @@ const gearTheme = {
 let selectedDetail;
 let previousDetail;
 let renderedGear;
-let observedGearCards = [];
+
 const gearThumbnails = new Map();
 const value = (n, digits = 0) => Number(n || 0).toLocaleString('cs-CZ', { maximumFractionDigits: digits });
 const percentage = n => `${value(n)} %`;
@@ -41,7 +41,7 @@ function renderEquipmentCatalog() {
         const panel = document.getElementById('gear-categories-list');
         panel.replaceChildren();
         const pendingArt = [];
-        observedGearCards = GROWSHOP_CATEGORIES.map(category => {
+        GROWSHOP_CATEGORIES.forEach(category => {
             const [label, accent, symbol] = gearTheme[category.key];
             const level = state.gear[category.key] || 0;
             const current = category.tiers[level];
@@ -60,8 +60,7 @@ function renderEquipmentCatalog() {
                     ${next ? `<strong>${next.name}</strong>` : ''}
                 </div>
                 <div class="gear-display-actions">
-                    <button type="button">Prohlédnout vybavení</button>
-                    ${next ? '<button type="button" class="seed-buy-button gear-quick-buy"></button>' : ''}
+                    <button type="button">${next ? `Vylepšení · ${formatMoney(next.cost)}` : 'Prohlédnout vybavení'}</button>
                 </div>`;
             const art = card.querySelector('.gear-art img');
             const sortLevel = next ? level + 1 : level;
@@ -71,24 +70,15 @@ function renderEquipmentCatalog() {
                 config: gearModel(category.key, sortLevel, next || current, accent),
                 show: src => { gearThumbnails.set(artKey, src); art.src = src; }
             });
-            const [inspect, buy] = card.querySelectorAll('button');
-            inspect.onclick = () => openItemDetail('gear', category.key, next ? level + 1 : level);
-            if (buy) {
-                buy.textContent = formatMoney(next.cost);
-                buy.setAttribute('aria-label', `Koupit ${next.name} za ${formatMoney(next.cost)}`);
-                buy.onclick = () => buyGear(category.key);
-            }
+            card.querySelector('button').onclick = () => openItemDetail('gear', category.key, next ? level + 1 : level);
             panel.appendChild(card);
-            return { buy, cost: next?.cost };
         });
         if (pendingArt.length) {
             import('./studio-objects.js').then(({ buildObjectModel }) => objectViewer.renderThumbnails(pendingArt, buildObjectModel))
                 .catch(() => {});
         }
     }
-    for (const { buy, cost } of observedGearCards) {
-        if (buy) buy.disabled = state.cash < cost;
-    }
+
 }
 
 function gearModel(kind, level, item, accent) {
@@ -201,6 +191,7 @@ function tradeDetail(id) {
             ['Požadavek', ORDER_REQUIREMENTS[order.preference] || (order.market === 'informal' ? 'Riziko ztráty reputace' : 'Klubová poptávka')]],
         note: stock ? `Sklad pokryje objednávku z ${stock.parts.length} šarží.` : 'Chybí množství nebo požadovaná kvalita.',
         actions: [
+            { label: 'Odmítnout', secondary: true, run: () => declineOrder(order.id) },
             { label: order.haggled ? 'Domluveno' : 'Smlouvat', disabled: order.haggled, run: () => haggleOrder(order.id), secondary: true },
             { label: 'Předat poptávku', disabled: !stock, run: () => fulfillOrder(order.id) }
         ]

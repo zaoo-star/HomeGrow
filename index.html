@@ -237,7 +237,7 @@
     </style>
     <link rel="stylesheet" href="./homegrow-ui.css">
     <link rel="stylesheet" href="./seed-catalog.css">
-    <link rel="stylesheet" href="./game-details.css">
+    <link rel="stylesheet" href="./game-details.css?v=prehled2">
     <link rel="stylesheet" href="./grow-theme.css">
     <link rel="stylesheet" href="./mobile-play.css">
     <link rel="stylesheet" href="./neon-lab.css">
@@ -516,13 +516,12 @@
 
             <div class="room-content">
                 <div class="card-glass card-highlight p-2">
-                    <div class="grid grid-cols-5 gap-1">
-                        <button type="button" id="flt-all" onclick="setSeedFilter('all')" class="filter-chip is-active py-1.5 rounded-lg text-[10px] font-bold bg-black/60 text-slate-300 border border-emerald-400/20">Vše (15)</button>
-                        <button type="button" id="flt-auto" onclick="setSeedFilter('auto')" class="filter-chip py-1.5 rounded-lg text-[10px] font-bold bg-black/60 text-slate-300 border border-emerald-400/20">Auto</button>
-                        <button type="button" id="flt-fem" onclick="setSeedFilter('fem')" class="filter-chip py-1.5 rounded-lg text-[10px] font-bold bg-black/60 text-slate-300 border border-emerald-400/20">Fem</button>
-                        <button type="button" id="flt-fast" onclick="setSeedFilter('fast')" class="filter-chip py-1.5 rounded-lg text-[10px] font-bold bg-black/60 text-slate-300 border border-emerald-400/20">Fast ⚡</button>
-                        <button type="button" id="flt-cali" onclick="setSeedFilter('cali')" class="filter-chip py-1.5 rounded-lg text-[10px] font-bold bg-black/60 text-slate-300 border border-emerald-400/20">Cali/F1</button>
-                    </div>
+                    <label class="seed-filter">Typ odrůdy
+                        <select id="seed-filter" onchange="setSeedFilter(this.value)">
+                            <option value="all">Všechny odrůdy</option><option value="auto">Auto</option>
+                            <option value="fem">Fem</option><option value="fast">Fast</option><option value="cali">Cali/F1</option>
+                        </select>
+                    </label>
                 </div>
 
                 <div class="card-glass">
@@ -1759,17 +1758,14 @@ function renderGrowTab() {
     const row = document.getElementById('slots-selector');
     row.innerHTML = '';
     row.style.display = tent.pots > 1 ? '' : 'none';
-    for (let i = 0; i < 4; i++) {
-        const unlocked = i < tent.pots;
+    row.style.gridTemplateColumns = `repeat(${tent.pots}, minmax(0, 1fr))`;
+    for (let i = 0; i < tent.pots; i++) {
         const p = state.pots[i];
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = `slot-card rounded-xl p-1.5 text-center text-[10px] border transition min-h-[42px] ${state.selectedPot === i ? 'is-selected' : 'bg-emerald-950/60 border-emerald-400/15 text-slate-400'} ${!unlocked ? 'opacity-35 cursor-not-allowed' : ''}`;
+        btn.className = `slot-card rounded-xl p-1.5 text-center text-[10px] border transition min-h-[42px] ${state.selectedPot === i ? 'is-selected' : 'bg-emerald-950/60 border-emerald-400/15 text-slate-400'}`;
 
-        if (!unlocked) {
-            btn.disabled = true;
-            btn.innerHTML = `<div>🔒 Slot #${i + 1}</div><div class="text-[9px]">Větší stan</div>`;
-        } else if (!p || !p.strainId) {
+        if (!p || !p.strainId) {
             btn.onclick = () => selectPot(i);
             btn.innerHTML = `<div class="font-bold text-emerald-300">+ Slot #${i + 1}</div><div class="text-[9px]">Prázdný</div>`;
         } else {
@@ -1783,18 +1779,13 @@ function renderGrowTab() {
     // Detail rostliny
     const detailCard = document.getElementById('pot-detail-card');
     if (!hasPlant) {
+        const hasSeeds = Object.values(state.seeds).some(count => count > 0);
         detailCard.innerHTML = `
             <div class="text-center py-1.5">
                 <div class="text-[13px] font-extrabold text-emerald-50 mb-1">Květináč #${idx + 1} je prázdný</div>
-                <p class="text-[11px] text-slate-400 mb-2.5">Zasaď semínko ze zásoby nebo si vyber novou odrůdu v Seed Vaultu.</p>
-                <div class="grid grid-cols-2 gap-2">
-                    <button type="button" onclick="openPlantModal(${idx})" class="py-2 px-2.5 rounded-xl text-xs font-extrabold bg-emerald-500 text-emerald-950 active:scale-95 transition">
-                        Otevřít sáček
-                    </button>
-                    <button type="button" onclick="switchTab('seeds')" class="py-2 px-2.5 rounded-xl text-xs font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 active:scale-95 transition">
-                        ❄️ Otevřít Semínka
-                    </button>
-                </div>
+                <button type="button" onclick="${hasSeeds ? `openPlantModal(${idx})` : "switchTab('seeds')"}" class="object-inspect">
+                    ${hasSeeds ? 'Vybrat semínko k zasazení' : 'Vybrat odrůdu v katalogu'}
+                </button>
             </div>
         `;
     } else {
@@ -1888,17 +1879,17 @@ function renderGrowTab() {
                     Sklidit zralé květy (~${estDry} g sušiny)
                 </button>
             ` : `
-                <div class="plant-actions grid grid-cols-3 gap-1.5">
+                <div class="plant-actions grid gap-1.5" style="grid-template-columns:repeat(${canFlush ? 3 : 2},minmax(0,1fr))">
                     <button type="button" onclick="waterPot(${idx})" class="py-2 rounded-xl text-[11px] font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 active:scale-95 transition">
                         Zalít +${doseWater()} % · ${formatMoney(waterCost(doseWater()))}
                     </button>
                     <button type="button" onclick="feedPot(${idx})" class="py-2 rounded-xl text-[11px] font-bold bg-purple-500/20 text-purple-200 border border-purple-400/40 active:scale-95 transition">
                         Hnojivo ${doseFeed()} % · ${formatMoney(feedCost(doseFeed()))}
                     </button>
-                    <button type="button" onclick="flushPot(${idx})" ${canFlush && !isFlushed ? '' : 'disabled'}
+                    ${canFlush ? `<button type="button" onclick="flushPot(${idx})" ${canFlush && !isFlushed ? '' : 'disabled'}
                             class="py-2 rounded-xl text-[11px] font-bold border active:scale-95 transition disabled:opacity-35 ${isFlushed ? 'bg-emerald-500 text-emerald-950 border-emerald-300' : 'bg-amber-500/20 text-amber-300 border-amber-400/40'}">
                         ${isFlushed ? 'Propláchnuté' : `Proplach · ${formatMoney(supplyPrice('flush'))}`}
-                    </button>
+                    </button>` : ''}
                 </div>
             `}
         `;
@@ -2236,16 +2227,13 @@ function renderSeedCatalog(filter) {
                 <p class="seed-card-meta">${strain.genetics} <span aria-hidden="true">·</span> ${strain.thc} % THC</p>
                 <div class="seed-card-footer">
                     <span class="seed-card-cycle">~${strain.cycleHours.toLocaleString('cs-CZ')} h</span>
-                    <button type="button" class="seed-buy-button" aria-label="Koupit ${strain.name} za ${formatMoney(strain.price)}">
-                        ${formatMoney(strain.price)}
-                    </button>
+                    <strong>${formatMoney(strain.price)}</strong>
                 </div>
             </div>`;
         if (typeof seedPackets !== 'undefined') {
             card.querySelector('img').src = seedPackets.thumbnail(strain);
         }
         card.querySelector('.seed-cover').onclick = () => openSeedDetail(strain);
-        card.querySelector('.seed-buy-button').onclick = () => buySeed(strain.id);
         list.appendChild(card);
     }
 }
@@ -2254,19 +2242,10 @@ function renderSeedsTab() {
     showStudio('seeds', { strains: SEEDS_CATALOG });
     if (catalogFilter !== state.seedFilter) {
         catalogFilter = state.seedFilter;
-        for (const key of ['all', 'auto', 'fem', 'fast', 'cali']) {
-            const button = document.getElementById(`flt-${key}`);
-            const selected = key === catalogFilter;
-            button.classList.toggle('is-active', selected);
-            button.setAttribute('aria-pressed', String(selected));
-        }
+        document.getElementById('seed-filter').value = catalogFilter;
         renderSeedCatalog(catalogFilter);
     }
     renderSeedStock();
-    for (const card of document.querySelectorAll('#catalog-list .seed-card')) {
-        const strain = getStrain(card.dataset.seed);
-        card.querySelector('.seed-buy-button').disabled = state.cash < strain.price;
-    }
     if (seedDialog.open) updateSeedDetailOrder();
 }
 
@@ -2386,11 +2365,7 @@ function renderDryTab() {
                     <div class="mono text-[10px] text-slate-400">Po usušení: ~${Math.max(1, Math.round(item.wetGrams * 0.25))} g • Kvalita ${item.quality}%</div>
                 </div>
                 <div class="object-row-actions">
-                    <button type="button" class="object-inspect">Detail šarže</button>
-                    <button type="button" onclick="hangWetOnNet(${idx})" ${canHang ? '' : 'disabled'}
-                            class="px-3 py-2 rounded-xl text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-400/40 disabled:opacity-35 active:scale-95 transition">
-                        Na síť
-                    </button>
+                    <button type="button" class="object-inspect">${canHang ? 'Připravit k sušení' : 'Detail šarže · síť plná'}</button>
                 </div>
             `;
             row.querySelector('.object-inspect').onclick = () => openItemDetail('wet', item.id);
@@ -2484,13 +2459,7 @@ function renderDryTab() {
                         ${canCure ? `Další stupeň za <b class="mono text-cyan-300">${formatHours(remCureH)}</b>` : !hasBoveda ? 'Kup Bovedu v Obchodě' : 'Plně vyzrálé Top Shelf'}
                     </span>
                     <div class="object-row-actions">
-                        <button type="button" class="object-inspect">Detail sklenice</button>
-                    ${canCure ? `
-                        <button type="button" onclick="burpJar(${idx})" ${jar.burpedToday ? 'disabled' : ''}
-                                class="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 disabled:opacity-35 active:scale-95 transition">
-                            ${jar.burpedToday ? 'Odvětráno ✓' : '💨 Odvětrat (Burp)'}
-                        </button>
-                    ` : ''}
+                        <button type="button" class="object-inspect">${canCure && !jar.burpedToday ? 'Péče o sklenici' : 'Detail sklenice'}</button>
                     </div>
                 </div>
             `;
@@ -2749,20 +2718,7 @@ function renderBizTab() {
                 <div class="club-order-status ${allocation ? 'text-emerald-400' : 'text-rose-300'}">
                     ${allocation ? `✓ Připraveno · ${allocation.parts.length} šarží · výplata ${formatMoney(allocation.payout)}` : '✗ Chybí množství nebo požadovaná kvalita'}
                 </div>
-                <div class="club-order-actions">
-                    <button type="button" class="object-inspect order-inspect">Detail</button>
-                    <button type="button" onclick="declineOrder(${ord.id})" class="py-1.5 rounded-lg text-[10px] font-bold bg-white/10 text-slate-300 active:scale-95 transition">
-                        Odmítnout
-                    </button>
-                    <button type="button" onclick="haggleOrder(${ord.id})" ${ord.haggled ? 'disabled' : ''}
-                            class="py-1.5 rounded-lg text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-400/40 disabled:opacity-35 active:scale-95 transition">
-                        ${ord.haggled ? 'Domluveno' : '💬 Smlouvat'}
-                    </button>
-                    <button type="button" onclick="fulfillOrder(${ord.id})" ${allocation ? '' : 'disabled'}
-                            class="py-1.5 rounded-lg text-[10px] font-extrabold bg-emerald-500 text-emerald-950 disabled:opacity-35 active:scale-95 transition">
-                        Předat
-                    </button>
-                </div>
+                <button type="button" class="object-inspect order-inspect">Otevřít poptávku</button>
             `;
             div.querySelector('.order-inspect').onclick = () => openItemDetail('order', ord.id);
             if (ord.repeatId) {
@@ -3336,7 +3292,7 @@ window.addEventListener('DOMContentLoaded', () => {
 </script>
 <script src="./grow-systems.js"></script>
 <script src="./chronicle.js"></script>
-<script src="./game-details.js"></script>
+<script src="./game-details.js?v=prehled2"></script>
 <script type="module" src="./studio-3d.js"></script>
 </body>
 </html>
