@@ -375,6 +375,20 @@
                 <!-- Detail vybrané rostliny -->
                 <div id="pot-detail-card" class="card-glass card-highlight"></div>
 
+                <details class="card-glass">
+                    <summary>
+                        Provozní náklady ·
+                        <strong id="costs-total" class="mono text-emerald-300">0 Kč</strong>
+                    </summary>
+                    <dl class="grid grid-cols-2 gap-2 pt-2">
+                        <div class="sub-panel"><dt>Substrát</dt><dd id="costs-substrate" class="mono">0 Kč</dd></div>
+                        <div class="sub-panel"><dt>Hnojivo</dt><dd id="costs-nutrients" class="mono">0 Kč</dd></div>
+                        <div class="sub-panel"><dt>Voda</dt><dd id="costs-water" class="mono">0 Kč</dd></div>
+                        <div class="sub-panel"><dt>Elektřina</dt><dd id="costs-electricity" class="mono">0 Kč</dd></div>
+                    </dl>
+                    <p class="mt-2 text-xs text-slate-400">Útrata od přidání přehledu. Semínka a nákup vybavení se počítají zvlášť.</p>
+                </details>
+
                 <!-- Klima & Riziko plísně -->
                 <div class="card-glass climate-card">
                     <div class="flex items-center justify-between gap-2 mb-1.5">
@@ -1041,6 +1055,7 @@ let state = {
     lastTickMs: Date.now(),
     lastCalendarDay: new Date().toDateString(),
     cash: 2500,
+    operatingCosts: {},
     reputation: 5,
     odor: 0,
     temp: 22.5,
@@ -1242,6 +1257,42 @@ function formatMoney(v) {
     return Math.round(v).toLocaleString('cs-CZ') + ' Kč';
 }
 
+function supplyPrice(supply) {
+    if (supply === 'substrate') return 12 + 4 * (state.gear.pot || 0);
+    if (supply === 'nutrients') return 25 + 5 * (state.gear.nutrients || 0);
+    return supply === 'flush' ? 2 : 1;
+}
+
+function recordOperatingCost(key, amount) {
+    if (amount <= 0) return;
+    const costs = state.operatingCosts ??= {};
+    costs[key] = (costs[key] || 0) + amount;
+}
+
+function payForSupply(supply, label) {
+    const price = supplyPrice(supply);
+    if (state.cash < price) {
+        AudioFX.play('warn');
+        showToast(`Na ${label} nestačí hotovost. Cena: ${formatMoney(price)}.`);
+        return false;
+    }
+    state.cash -= price;
+    recordOperatingCost(supply === 'flush' ? 'water' : supply, price);
+    updateHeaderHUD();
+    return true;
+}
+
+function renderOperatingCosts() {
+    const costs = state.operatingCosts || {};
+    let total = 0;
+    for (const key of ['substrate', 'nutrients', 'water', 'electricity']) {
+        const amount = costs[key] || 0;
+        document.getElementById('costs-' + key).textContent = formatMoney(amount);
+        total += amount;
+    }
+    document.getElementById('costs-total').textContent = formatMoney(total);
+}
+
 function formatHours(hFloat) {
     if (!isFinite(hFloat) || hFloat <= 0.01) return 'Hotovo!';
     const mins = Math.max(1, Math.round(hFloat * 60));
@@ -1395,6 +1446,7 @@ function renderNextStep(tent) {
 
 // 1. PĚSTÍRNA
 function renderGrowTab() {
+    renderOperatingCosts();
     const tent = getGear('tent');
     try { renderNextStep(tent); } catch (e) { console.warn(e); }
     const light = getGear('light');
@@ -1475,7 +1527,7 @@ function renderGrowTab() {
                 <p class="text-[11px] text-slate-400 mb-2.5">Zasaď semínko ze zásoby nebo si vyber novou odrůdu v Seed Vaultu.</p>
                 <div class="grid grid-cols-2 gap-2">
                     <button type="button" onclick="openPlantModal(${idx})" class="py-2 px-2.5 rounded-xl text-xs font-extrabold bg-emerald-500 text-emerald-950 active:scale-95 transition">
-                        Zasadit ze zásoby
+                        Zasadit · ${formatMoney(supplyPrice('substrate'))}
                     </button>
                     <button type="button" onclick="switchTab('seeds')" class="py-2 px-2.5 rounded-xl text-xs font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 active:scale-95 transition">
                         ❄️ Otevřít Semínka
@@ -1574,14 +1626,14 @@ function renderGrowTab() {
             ` : `
                 <div class="plant-actions grid grid-cols-3 gap-1.5">
                     <button type="button" onclick="waterPot(${idx})" class="py-2 rounded-xl text-[11px] font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 active:scale-95 transition">
-                        Zalít
+                        Zalít · ${formatMoney(supplyPrice('water'))}
                     </button>
                     <button type="button" onclick="feedPot(${idx})" class="py-2 rounded-xl text-[11px] font-bold bg-purple-500/20 text-purple-200 border border-purple-400/40 active:scale-95 transition">
-                        🧪 Hnojivo
+                        Hnojivo · ${formatMoney(supplyPrice('nutrients'))}
                     </button>
-                    <button type="button" onclick="flushPot(${idx})" ${canFlush ? '' : 'disabled'}
+                    <button type="button" onclick="flushPot(${idx})" ${canFlush && !isFlushed ? '' : 'disabled'}
                             class="py-2 rounded-xl text-[11px] font-bold border active:scale-95 transition disabled:opacity-35 ${isFlushed ? 'bg-emerald-500 text-emerald-950 border-emerald-300' : 'bg-amber-500/20 text-amber-300 border-amber-400/40'}">
-                        ${isFlushed ? '✨ Propláchlé' : '🚿 Proplach'}
+                        ${isFlushed ? 'Propláchnuté' : `Proplach · ${formatMoney(supplyPrice('flush'))}`}
                     </button>
                 </div>
             `}
@@ -1658,6 +1710,7 @@ function setLightCycle(cycle) {
 function waterPot(idx) {
     const p = state.pots[idx];
     if (!p || !p.strainId) return;
+    if (!payForSupply('water', 'zálivku')) return;
     p.water = Math.min(100, p.water + 34);
     triggerDropletFx('water');
     if (p.water > 80) {
@@ -1677,12 +1730,7 @@ function waterPot(idx) {
 function feedPot(idx) {
     const p = state.pots[idx];
     if (!p || !p.strainId) return;
-    if (state.cash < 25) {
-        AudioFX.play('warn');
-        showToast('❌ Dávka hnojiva stojí 25 Kč.');
-        return;
-    }
-    state.cash -= 25;
+    if (!payForSupply('nutrients', 'hnojivo')) return;
     p.nutrients = Math.min(100, p.nutrients + 38);
     p.water = Math.min(100, p.water + 10);
     triggerDropletFx('feed');
@@ -1695,9 +1743,8 @@ function feedPot(idx) {
         p.overfed = false;
         p.health = Math.min(100, p.health + 3);
         AudioFX.play('water');
-        showToast('🧪 Přihnojeno (-25 Kč).');
+        showToast(`🧪 Přihnojeno (−${formatMoney(supplyPrice('nutrients'))}).`);
     }
-    updateHeaderHUD();
     renderGrowTab();
     saveGame();
 }
@@ -1705,6 +1752,7 @@ function feedPot(idx) {
 function flushPot(idx) {
     const p = state.pots[idx];
     if (!p || !p.strainId) return;
+    if (!p.isFlowering || p.progress < 70 || p.nutrients <= 22 || !payForSupply('flush', 'proplach')) return;
     p.nutrients = Math.max(5, p.nutrients - 35);
     p.water = Math.min(80, p.water + 22);
     p.overfed = false;
@@ -1783,7 +1831,7 @@ function openPlantModal(slotIdx) {
                     <div class="mono text-[10px] text-slate-400">${s.catLabel} • Cyklus ~${s.cycleHours} h • Sušina ~${Math.round(s.baseWetG * 0.25)} g</div>
                 </div>
                 <button type="button" onclick="plantSeed('${s.id}')" class="px-3 py-2 rounded-xl text-xs font-extrabold bg-emerald-500 text-emerald-950 active:scale-95 transition">
-                    Zasadit
+                    Zasadit · ${formatMoney(supplyPrice('substrate'))}
                 </button>
             `;
             list.appendChild(row);
@@ -1794,6 +1842,9 @@ function openPlantModal(slotIdx) {
 
 function plantSeed(strainId) {
     if (!state.seeds[strainId] || state.seeds[strainId] <= 0) return;
+    const slot = state.pots[plantingSlot];
+    if (!slot || slot.strainId || plantingSlot >= getGear('tent').pots) return;
+    if (!payForSupply('substrate', 'substrát')) return;
     state.seeds[strainId]--;
     const s = getStrain(strainId);
 
@@ -2532,15 +2583,9 @@ function advanceSimulationSeconds(dtSec, silent = false) {
     const harvestEq = getGear('harvest');
 
     const dailyPower = calcWattsAndDailyCost();
-    const powerUsed = dailyPower * dtHours;
-    let powerSpent = 0;
-    if (state.cash >= powerUsed) {
-        state.cash -= powerUsed;
-        powerSpent = powerUsed;
-    } else {
-        powerSpent = state.cash;
-        state.cash = 0;
-    }
+    const powerSpent = Math.min(Math.max(0, state.cash), dailyPower * dtHours / 24);
+    state.cash -= powerSpent;
+    recordOperatingCost('electricity', powerSpent);
 
     const lightHeat = state.lightCycle === '18/6' ? light.heatAdd : light.heatAdd * 0.72;
     const targetTemp = 21.0 + lightHeat - air.coolPower;
