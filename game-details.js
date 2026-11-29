@@ -146,7 +146,7 @@ function harvestDetail(kind, id) {
     const gear = getGear('harvest');
     const metrics = [];
     const actions = [];
-    const tag = { wet: 'Čerstvá sklizeň', net: 'Sušicí síť', jar: 'Sklenice', rosin: 'Live Rosin' }[kind];
+    const tag = { wet: 'Čerstvá sklizeň', net: 'Sušicí síť', jar: 'Sklenice', rosin: 'Rosin' }[kind];
     let note = '';
     if (kind === 'wet' || kind === 'net') {
         const dry = batchDryWeight(item, kind === 'net' && item.progress >= 100 ? item.trim || 'careful' : undefined);
@@ -191,15 +191,15 @@ function tradeDetail(id) {
     if (!order) return;
     const buyer = BUYERS_DATA.find(entry => entry.id === order.buyerId) || BUYERS_DATA[0];
     const strain = getStrain(order.strainId);
-    const stock = jarForOrder(order);
-    const payout = stock ? Math.round(order.offer * jarPriceMultiplier(stock)) : undefined;
+    const stock = orderAllocation(order);
+    const payout = stock?.payout;
     return {
         title: buyer.name, tag: 'Poptávka', desc: buyer.desc, accent: buyer.color,
         model: { kind: 'order', accent: buyer.color, label: buyer.initials },
         metrics: [['Odrůda', strain.name], ['Poptává', grams(order.grams)], ['Nabídka', formatMoney(order.offer)],
             ['Důvěra', `${state.trust[buyer.id] || 1} / 5`], ['Výplata', payout == null ? '—' : formatMoney(payout)],
             ['Požadavek', ORDER_REQUIREMENTS[order.preference] || (order.market === 'informal' ? 'Riziko ztráty reputace' : 'Klubová poptávka')]],
-        note: stock ? `V odpovídající sklenici máš ${grams(stock.grams)}.` : 'Chybí množství nebo požadovaná kvalita.',
+        note: stock ? `Sklad pokryje objednávku z ${stock.parts.length} šarží.` : 'Chybí množství nebo požadovaná kvalita.',
         actions: [
             { label: order.haggled ? 'Domluveno' : 'Smlouvat', disabled: order.haggled, run: () => haggleOrder(order.id), secondary: true },
             { label: 'Předat poptávku', disabled: !stock, run: () => fulfillOrder(order.id) }

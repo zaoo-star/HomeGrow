@@ -266,7 +266,7 @@ function parcelPreview(p, config) {
         roll(finish(0xc8a26b, .25, .29), 0, .28, 0, .54, .50, .55);
         roll(finish(0x664b32, .32, .44), 0, .612, 0, .54, .54, .16);
         roll(finish(0xe6a247, .12, .37), 0, .36, 0, .45, .45, .19);
-        label(0, .27, .541, .58, .21, 'LIVE ROSIN', 'HOMEGROW');
+        label(0, .27, .541, .58, .21, 'ROSIN', 'HOMEGROW');
         return;
     }
     box(body, 0, .46, 0, 1.53, .89, 1.04);

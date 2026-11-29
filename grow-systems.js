@@ -75,7 +75,7 @@ function trainPlant(key) {
     (pot.training ??= {})[key] = true;
     snapshot(pot);
     pot.recoverUntil = growSystems().hours + method.hours;
-    pot.health = Math.max(30, pot.health - method.impact);
+    pot.health = Math.max(Math.min(30,pot.health), pot.health - method.impact);
     showToast(method.label + ' provedeno. Rostlina regeneruje.');
     renderAll();
     saveGame();
@@ -86,7 +86,7 @@ function canopyBonus(pot) {
 }
 
 function daylight(hour = growSystems().hours) {
-    const timer = growSystems().incident?.kind === 'timer';
+    const timer = state.incident?.kind === 'timer';
     const day = (hour + 6) % 24;
     return timer || day >= 6 && day < (state.lightCycle === '18/6' ? 24 : 18);
 }
@@ -101,10 +101,10 @@ const INCIDENTS = {
 
 function tickGrowSystems(hours, silent) {
     const sim = growSystems();
-    sim.hours += hours;
-    if (sim.incident?.kind === 'led' && sim.hours >= sim.incident.expires) delete sim.incident;
-    if (sim.incident || sim.hours < sim.nextEvent) return;
-    sim.nextEvent = sim.hours + 20 + Math.random() * 20;
+    state.nextIncidentHour ??= sim.nextEvent || 20;
+    if (state.incident?.kind === 'led' && sim.hours >= state.incident.expires) delete state.incident;
+    if (state.incident || sim.hours < state.nextIncidentHour) return;
+    state.nextIncidentHour = sim.hours + 20 + Math.random() * 20;
     const garden = state.pots.slice(0, getGear('tent').pots).filter(p => p.strainId);
     const choices = garden.length ? ['fan', 'timer', 'leak', 'pot'] : [];
     const light = state.gear.light || 0;
@@ -112,17 +112,17 @@ function tickGrowSystems(hours, silent) {
     if (next) choices.push('led');
     if (!choices.length) return;
     const kind = choices[Math.floor(Math.random() * choices.length)];
-    sim.incident = { kind, expires: sim.hours + 10 };
-    if (kind === 'led') Object.assign(sim.incident, { level: light + 1, cost: Math.round(next.cost * .7) });
+    state.incident = { kind, expires: sim.hours + 10 };
+    if (kind === 'led') Object.assign(state.incident, { level: light + 1, cost: Math.round(next.cost * .7) });
     if (!silent) showToast(INCIDENTS[kind][0] + ' · podrobnosti v Pěstírně.');
 }
 
 function resolveGrowIncident() {
     const sim = growSystems();
-    const incident = sim.incident;
+    const incident = state.incident;
     if (!incident) return;
     if (incident.kind === 'led' && (state.gear.light || 0) + 1 !== incident.level) {
-        delete sim.incident;
+        delete state.incident;
         renderAll();
         saveGame();
         return;
@@ -136,7 +136,7 @@ function resolveGrowIncident() {
     recordOperatingCost('service', cost);
     if (incident.kind === 'led') state.gear.light = incident.level;
     showToast(incident.kind === 'led' ? 'Použitý LED panel je zapojený.' : 'Technika je zase v provozu.');
-    delete sim.incident;
+    delete state.incident;
     renderAll();
     saveGame();
 }
@@ -186,11 +186,19 @@ function strainFitsPreference(strain, preference) {
     return true;
 }
 
-function jarForOrder(order) {
-    if (!strainFitsPreference(getStrain(order.strainId), order.preference)) return undefined;
-    return state.curedJars.find(jar => jar.strainId === order.strainId && jar.grams >= order.grams
-        && (!order.repeatId || jar.originId === order.repeatId)
-        && (order.preference !== 'quality' || jar.quality >= 85 && jar.cureLevel >= 2));
+function orderAllocation(order) {
+    if (!strainFitsPreference(getStrain(order.strainId), order.preference)) return null;
+    let remaining = order.grams;
+    const parts = [];
+    for (const jar of state.curedJars) {
+        if (jar.strainId !== order.strainId || jar.grams <= 0 || (order.repeatId && jar.originId !== order.repeatId)) continue;
+        if (order.preference === 'quality' && (jar.quality < 85 || jar.cureLevel < 2)) continue;
+        const grams = Math.min(remaining, jar.grams);
+        parts.push({jar, grams, value: order.offer * grams / order.grams * jarPriceMultiplier(jar)});
+        remaining -= grams;
+        if (!remaining) return {parts, payout: Math.round(parts.reduce((sum, part) => sum + part.value, 0))};
+    }
+    return null;
 }
 
 function jarPriceMultiplier(jar) {
@@ -234,13 +242,13 @@ function updateFanSound(on, failed) {
     fanTone.volume.gain.setTargetAtTime(audible ? on ? .010 : .006 : 0, audio.currentTime, .12);
 }
 
-document.addEventListener('visibilitychange', () => updateFanSound(daylight(), growSystems().incident?.kind === 'fan'));
+document.addEventListener('visibilitychange', () => updateFanSound(daylight(), state.incident?.kind === 'fan'));
 
 function refreshGrowSystems() {
     const sim = growSystems();
     const pot = state.pots[state.selectedPot];
     const on = daylight();
-    updateFanSound(on, sim.incident?.kind === 'fan');
+    updateFanSound(on, state.incident?.kind === 'fan');
     document.getElementById('app-shell').dataset.lamp = on ? 'on' : 'off';
     const light = document.getElementById('grow-daylight');
     const time = (sim.hours + 6) % 24;
@@ -263,7 +271,7 @@ function refreshGrowSystems() {
         document.getElementById('training-state').textContent = recover > 0
             ? 'Regenerace · ' + formatHours(recover)
             : 'Bonus koruny k výnosu: +' + Math.round(canopyBonus(pot || {}) * 100) + ' %';
-        const incident = sim.incident;
+        const incident = state.incident;
         const card = document.getElementById('grow-service');
         card.hidden = !incident;
         if (incident) {

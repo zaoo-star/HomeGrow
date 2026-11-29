@@ -15,7 +15,7 @@ function originOf(item) {
     const id = crypto.randomUUID();
     item.originId = id;
     return data.origins[id] = { id, strainId: item.strainId, name: getStrain(item.strainId).name,
-        slot: state.pots.indexOf(item) + 1, started: growSystems().hours, style: 0,
+        tent: activeTentIdx() + 1, slot: state.pots.indexOf(item) + 1, started: growSystems().hours, style: 0,
         frames: [], sales: [], cost: 0, cure: item.cureLevel || 0, weight: item.grams || 0 };
 }
 
@@ -183,7 +183,7 @@ function openBatch(story) {
     styles.forEach((s, i) => label.add(new Option(s, i)));
     label.value = story.style;
     const revenue = story.sales.reduce((sum, sale) => sum + sale.amount, 0);
-    storyBody.append(node('p', getStrain(story.strainId).name + (story.slot ? ' · květináč č. ' + story.slot : ' · původní zásoba')),
+    storyBody.append(node('p', getStrain(story.strainId).name + (story.slot ? (story.tent ? ' · stan ' + story.tent : '') + ' · květináč č. ' + story.slot : ' · původní zásoba')),
         title, label, storyAction('Uložit etiketu', () => {
             story.name = title.value.trim() || getStrain(story.strainId).name;
             story.style = Number(label.value);
@@ -191,7 +191,7 @@ function openBatch(story) {
         }), node('p', (story.weight || 0) + ' g · ' + (CURE_LABELS[story.cure] || 'Čerstvá sklizeň') + (story.trim ? ' · ' + (story.trim === 'careful' ? 'pečlivý trim' : 'rychlý trim') : '')),
         node('p', 'Evidované náklady ' + formatMoney(story.cost) + ' · tržby ' + formatMoney(revenue) + ' · výsledek ' + formatMoney(revenue - story.cost)));
     if (story.frames.length) storyBody.append(storyAction('Přehrát růst', () => openReplay(story)));
-    for (const sale of story.sales) storyBody.append(node('p', (BUYERS_DATA.find(b => b.id === sale.buyer)?.name || 'Odběratel') + ' · ' + sale.grams + ' g · ' + formatMoney(sale.amount)));
+    for (const sale of story.sales) storyBody.append(node('p', (BUYERS_DATA.find(b => b.id === sale.buyer)?.name || 'Odběratel') + ' · ' + sale.grams + (sale.product === 'rosin' ? ' g rosinu · ' : ' g · ') + formatMoney(sale.amount)));
 }
 
 function bestHarvest() {
