@@ -262,7 +262,8 @@ function stage(wallColor, accent, target, distance, style = 'lab') {
     box(root, charcoal, 0, .1, -2.02, 11, .18, .065);
     box(root, material(accent, .24), 0, .22, -2.003, 10.8, .013, .012);
 
-    scene.add(new THREE.HemisphereLight(0xe9f2dc, 0x725747, 1.51));
+    const ambient = new THREE.HemisphereLight(0xe9f2dc, 0x725747, 1.51);
+    scene.add(ambient);
     const key = new THREE.DirectionalLight(0xffedcf, 2.34);
     key.position.set(-3.5, 6, 4);
     key.castShadow = true;
@@ -277,7 +278,7 @@ function stage(wallColor, accent, target, distance, style = 'lab') {
     const rim = new THREE.PointLight(accent, 24, 10);
     rim.position.set(3, 2.7, .6);
     scene.add(rim);
-    return { scene, root, target: new THREE.Vector3(...target), distance };
+    return { scene, root, target: new THREE.Vector3(...target), distance, ambient, key, rim };
 }
 
 function decorPlant(parent, color, y, size, seed) {
@@ -421,14 +422,22 @@ function growRoom() {
     specimen.model.position.y = .61;
     mainPot.add(specimen.model);
     const status = box(root, mint, 0, .055, 1.10, .73, .026, .027);
-    view.update = ({ planted, progress, flowering, bloom, ready }) => {
+    view.update = ({ planted, progress, flowering, bloom, ready, lit = true, canopy = 0 }) => {
         specimen.model.visible = planted;
         specimen.update(progress, flowering || ready);
+        specimen.model.scale.x *= 1 + canopy * 1.5;
+        specimen.model.scale.z *= 1 + canopy * 1.5;
+        specimen.model.scale.y *= 1 - canopy * .62;
+        lamp.intensity = lit ? 8 : 0;
+        specimenFill.intensity = lit ? 7 : .6;
+        view.ambient.intensity = lit ? 1.51 : .72;
+        view.key.intensity = lit ? 2.34 : .25;
+        view.rim.intensity = lit ? 24 : 9;
         const growth = progress / 100;
         view.target.y = .93 + .48 * growth;
         view.distance = 3.66 + 1.44 * growth;
         lamp.color.setHex(bloom ? 0xffc5a0 : 0xf0ffe2);
-        for (const panel of panels) panel.material.color.setHex(bloom ? 0xffd3ae : 0xeaffdf);
+        for (const panel of panels) panel.material.color.setHex(!lit ? 0x222832 : bloom ? 0xffd3ae : 0xeaffdf);
         status.material = ready ? amber : mint;
     };
     return view;
@@ -606,9 +615,12 @@ function dryingRoom() {
         label.castShadow = false;
         jars.push(contents);
     }
-    view.update = ({ drying, filled }) => {
+    view.update = ({ drying, filled, trim = [] }) => {
         batches.forEach((batch, i) => { batch.visible = i < drying; });
-        jars.forEach((jar, i) => { jar.visible = i < filled; });
+        jars.forEach((jar, i) => {
+            jar.visible = i < filled;
+            jar.material = material(trim[i] === 'quick' ? 0x6f6736 : 0x839153);
+        });
     };
     return view;
 }
@@ -655,6 +667,10 @@ function clubRoom() {
     cylinder(root, steel, -2.94, .98, -.53, .03, .034, 1.95);
     cylinder(root, textured(0xc18c56, 'cloth'), -2.94, 2.02, -.53, .19, .31, .33, 36);
     cylinder(root, amber, -2.94, 1.85, -.53, .26, .26, .022, 36);
+    view.update = ({ mood }) => {
+        lamp.intensity = mood === 'bright' ? 34 : mood === 'warm' ? 22 : 12;
+        view.rim.color.setHex(mood === 'bright' ? 0x9efa69 : 0xcd9aff);
+    };
     return view;
 }
 

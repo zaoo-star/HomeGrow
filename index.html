@@ -230,6 +230,10 @@
             text-align: center;
             transition: opacity 0.25s ease, transform 0.25s ease;
         }
+        #app-shell[data-lamp="off"] #view-grow .studio-photo { filter: brightness(.46) saturate(.75); }
+        #view-biz[data-mood="quiet"] .studio-photo { filter: brightness(.82); }
+        #view-biz[data-mood="bright"] .studio-photo { filter: brightness(1.16) saturate(1.15); }
+        .trim-choice { background: #12251a; color: #e6f1de; min-height: 32px; padding: 4px; border-radius: 6px; }
     </style>
     <link rel="stylesheet" href="./homegrow-ui.css">
     <link rel="stylesheet" href="./seed-catalog.css">
@@ -330,6 +334,7 @@
                         <div id="stage-tent-name" class="text-[12px] font-extrabold text-emerald-50 truncate">Skříň v komoře (60×60×140)</div>
                         <div id="stage-gear-line" class="text-[10px] text-slate-400 truncate">Úsporná zářivka CFL 65W • Plastový květináč 11L</div>
                     </div>
+                    <span id="grow-daylight" class="mono text-[10px] text-emerald-300 text-right">Světlo · 06:00</span>
                     <div class="light-switch" role="group" aria-label="Světelný cyklus">
                         <button type="button" id="btn-cycle-veg" onclick="setLightCycle('18/6')" class="px-2 py-1 rounded-md text-[10px] font-extrabold transition">
                             18/6
@@ -385,8 +390,26 @@
                         <div class="sub-panel"><dt>Hnojivo</dt><dd id="costs-nutrients" class="mono">0 Kč</dd></div>
                         <div class="sub-panel"><dt>Voda</dt><dd id="costs-water" class="mono">0 Kč</dd></div>
                         <div class="sub-panel"><dt>Elektřina</dt><dd id="costs-electricity" class="mono">0 Kč</dd></div>
+                        <div class="sub-panel"><dt>Servis a události</dt><dd id="costs-service" class="mono">0 Kč</dd></div>
                     </dl>
                     <p class="mt-2 text-xs text-slate-400">Útrata od přidání přehledu. Semínka a nákup vybavení se počítají zvlášť.</p>
+                </details>
+
+                <div id="grow-service" class="card-glass" hidden>
+                    <h2 id="grow-service-title" class="font-bold text-amber-300"></h2>
+                    <p id="grow-service-desc" class="mb-2 text-xs text-slate-400"></p>
+                    <button type="button" id="grow-service-action" class="object-inspect" onclick="resolveGrowIncident()"></button>
+                </div>
+
+                <details id="training-panel" class="card-glass">
+                    <summary>Trénink rostliny</summary>
+                    <p id="training-state" class="my-2 text-xs text-slate-400"></p>
+                    <div class="grid grid-cols-3 gap-1.5">
+                        <button type="button" data-training="lst" class="object-inspect" onclick="trainPlant('lst')">LST</button>
+                        <button type="button" data-training="topping" class="object-inspect" onclick="trainPlant('topping')">Topping</button>
+                        <button type="button" data-training="foliage" class="object-inspect" onclick="trainPlant('foliage')">Defoliace</button>
+                    </div>
+                    <p class="mt-2 text-xs text-slate-400">Každá metoda přidá bonus koruny, ale krátkodobě zpomalí růst.</p>
                 </details>
 
                 <!-- Klima & Riziko plísně -->
@@ -404,6 +427,25 @@
                         </div>
                         <span id="mold-risk-val" class="mono whitespace-nowrap text-[10px] font-extrabold text-emerald-400">0 %</span>
                     </div>
+                    <div class="grid grid-cols-2 gap-2 mb-2">
+                        <div class="sub-panel">
+                            <div class="text-xs font-bold">VPD · <span id="vpd-now" class="mono text-cyan-300"></span></div>
+                            <div id="vpd-effect" class="text-[10px] text-slate-400"></div>
+                        </div>
+                        <div class="sub-panel">
+                            <label for="grow-radar-meter" class="text-xs font-bold">Sousedský radar · <span id="grow-radar"></span></label>
+                            <progress id="grow-radar-meter" class="plant-growth-progress" max="100" value="0"></progress>
+                        </div>
+                    </div>
+                    <details class="mb-2 text-xs">
+                        <summary>Herní pásma VPD</summary>
+                        <table class="w-full text-left mt-2">
+                            <thead><tr><th>Fáze</th><th>VPD ve hře</th></tr></thead>
+                            <tbody><tr><td>Sazenice</td><td>0,65–1,15 kPa</td></tr>
+                            <tr><td>Vegetace</td><td>0,86–1,48 kPa</td></tr>
+                            <tr><td>Květ</td><td>1,02–1,62 kPa</td></tr></tbody>
+                        </table>
+                    </details>
                     <p id="climate-note" class="text-[11px] text-slate-400 leading-snug"></p>
                 </div>
             </div>
@@ -658,11 +700,24 @@
                     <div class="club-panel-heading">
                         <h2><svg class="grow-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4V5Zm4 4h8m-8 4h5"/></svg>Živé poptávky</h2>
                         <button type="button" onclick="requestNewOrder()" class="text-[10px] font-bold px-2.5 py-1 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 active:scale-95 transition">
-                            + Nová poptávka
+                            + Klubová poptávka
                         </button>
+                    </div>
+                    <div class="mb-2">
+                        <button type="button" class="object-inspect" onclick="requestNewOrder('informal')">Neoficiální poptávka</button>
                     </div>
                     <div id="orders-list" class="flex flex-col gap-2"></div>
                 </div>
+
+                <details class="card-glass club-panel">
+                    <summary>Deník pěstitele</summary>
+                    <dl class="grid grid-cols-2 gap-2 pt-2">
+                        <div class="sub-panel"><dt>Zpracované šarže</dt><dd id="journal-count" class="mono">0</dd></div>
+                        <div class="sub-panel"><dt>Největší sklizeň</dt><dd id="journal-weight">—</dd></div>
+                        <div class="sub-panel"><dt>Nejlepší kvalita</dt><dd id="journal-quality">—</dd></div>
+                    </dl>
+                    <ol id="journal-recent" class="mt-2 text-xs"></ol>
+                </details>
 
                 <details class="card-glass club-panel club-buyers">
                     <summary class="club-panel-heading">
@@ -1285,7 +1340,7 @@ function payForSupply(supply, label) {
 function renderOperatingCosts() {
     const costs = state.operatingCosts || {};
     let total = 0;
-    for (const key of ['substrate', 'nutrients', 'water', 'electricity']) {
+    for (const key of ['substrate', 'nutrients', 'water', 'electricity', 'service']) {
         const amount = costs[key] || 0;
         document.getElementById('costs-' + key).textContent = formatMoney(amount);
         total += amount;
@@ -1310,7 +1365,7 @@ function getRepBonusMult() {
 function calcWattsAndDailyCost() {
     const light = getGear('light');
     const air = getGear('air');
-    const mult = state.lightCycle === '18/6' ? 0.75 : 0.50;
+    const mult = growSystems().incident?.kind === 'timer' ? 1 : state.lightCycle === '18/6' ? 0.75 : 0.50;
     const avgW = Math.round(light.watts * mult + air.watts);
     state.watts = avgW;
     return Math.max(15, Math.round(avgW * 0.24));
@@ -1352,6 +1407,7 @@ function toggleAudio() {
     state.audioOn = !state.audioOn;
     document.getElementById('btn-audio-toggle').textContent = state.audioOn ? '🔊 Zapnuto' : '🔇 Vypnuto';
     if (state.audioOn) AudioFX.play('switch');
+    updateFanSound(daylight(), growSystems().incident?.kind === 'fan');
 }
 
 function fastForwardHours(hrs) {
@@ -1421,6 +1477,7 @@ function renderAll() {
     if (activeTab === 'gear') renderGearTab();
     if (activeTab === 'dry') renderDryTab();
     if (activeTab === 'biz') renderBizTab();
+    refreshGrowSystems();
     if (itemDialog.open) refreshItemDetail();
 }
 
@@ -1478,7 +1535,9 @@ function renderGrowTab() {
         progress: hasPlant ? Math.floor(pot.progress) : 0,
         bloom: isBloom,
         flowering: hasPlant && Boolean(pot.isFlowering),
-        ready: hasPlant && pot.progress >= 100
+        ready: hasPlant && pot.progress >= 100,
+        lit: daylight(),
+        canopy: hasPlant ? canopyBonus(pot) : 0
     });
 
     const mWrap = document.getElementById('hud-moisture-wrap');
@@ -1770,7 +1829,7 @@ function calcExpectedDryG(pot, s) {
     const hMult = 0.55 + (pot.health / 100) * 0.45;
     const burnPen = pot.lightBurn ? 0.82 : 1.0;
     const moldPen = pot.hasMold ? 0.65 : 1.0;
-    const wet = s.baseWetG * light.yieldMult * potEq.yieldMult * nut.yieldMult * hMult * burnPen * moldPen;
+    const wet = s.baseWetG * light.yieldMult * potEq.yieldMult * nut.yieldMult * hMult * burnPen * moldPen * (1 + canopyBonus(pot));
     return Math.max(4, Math.round(wet * 0.25));
 }
 
@@ -2064,7 +2123,8 @@ function buyGear(key, expectedLevel) {
 function renderDryTab() {
     showStudio('dry', {
         drying: state.dryingNets.length,
-        filled: state.curedJars.length
+        filled: state.curedJars.length,
+        trim: state.curedJars.slice(0, 5).map(jar => jar.trim || '')
     });
     const harvestEq = getGear('harvest');
     document.getElementById('dry-wet-count').textContent = state.wetStash.length;
@@ -2102,40 +2162,54 @@ function renderDryTab() {
 
     document.getElementById('nets-cap-badge').textContent = `${state.dryingNets.length} / ${harvestEq.racks} pater`;
     const netsBox = document.getElementById('nets-list');
-    netsBox.innerHTML = '';
-    if (state.dryingNets.length === 0) {
-        netsBox.innerHTML = `<div class="text-[11px] text-slate-400">Sušicí síť je prázdná.</div>`;
-    } else {
-        const dryRate = (100 / 6) * harvestEq.dryMult;
-        state.dryingNets.forEach((net, idx) => {
-            const s = getStrain(net.strainId);
-            const done = net.progress >= 100;
-            const dryG = Math.max(1, Math.round(net.wetGrams * 0.25));
-            const remH = done ? 0 : (100 - net.progress) / dryRate;
-            const row = document.createElement('div');
-            row.className = 'sub-panel flex items-center justify-between gap-2';
-            row.innerHTML = `
-                <div class="flex-1 min-w-0">
-                    <div class="flex justify-between text-[11px] font-bold mb-1">
-                        <span style="color:${s.accent};">${s.name} (→ ${dryG} g)</span>
-                        <span class="mono text-emerald-50">${Math.floor(net.progress)}%</span>
+    const netListVersion = JSON.stringify([harvestEq.dryMult, state.dryingNets.map(net =>
+        [net.id, Math.floor(net.progress), net.trim, Math.floor(net.progress * 3.6 / harvestEq.dryMult)])]);
+    if (netsBox.dataset.version !== netListVersion) {
+        netsBox.dataset.version = netListVersion;
+        netsBox.innerHTML = '';
+        if (state.dryingNets.length === 0) {
+            netsBox.innerHTML = `<div class="text-[11px] text-slate-400">Sušicí síť je prázdná.</div>`;
+        } else {
+            const dryRate = (100 / 6) * harvestEq.dryMult;
+            state.dryingNets.forEach((net, idx) => {
+                const s = getStrain(net.strainId);
+                const done = net.progress >= 100;
+                const dryG = batchDryWeight(net, done ? net.trim || 'careful' : undefined);
+                const remH = done ? 0 : (100 - net.progress) / dryRate;
+                const row = document.createElement('div');
+                row.className = 'sub-panel flex items-center justify-between gap-2';
+                row.innerHTML = `
+                    <div class="flex-1 min-w-0">
+                        <div class="flex justify-between text-[11px] font-bold mb-1">
+                            <span style="color:${s.accent};">${s.name} (→ ${dryG} g)</span>
+                            <span class="mono text-emerald-50">${Math.floor(net.progress)}%</span>
+                        </div>
+                        <div class="w-full h-1.5 bg-black/80 rounded-full overflow-hidden">
+                            <div class="h-full rounded-full ${done ? 'bg-emerald-500' : 'bg-amber-400'}" style="width:${net.progress}%;"></div>
+                        </div>
                     </div>
-                    <div class="w-full h-1.5 bg-black/80 rounded-full overflow-hidden">
-                        <div class="h-full rounded-full ${done ? 'bg-emerald-500' : 'bg-amber-400'}" style="width:${net.progress}%;"></div>
+                    <div class="object-row-actions">
+                        <button type="button" class="object-inspect">Detail sítě</button>
+                        ${done ? `
+                            <label class="text-[10px] text-slate-400">Trim
+                                <select class="trim-choice max-w-full" aria-label="Trim šarže">
+                                    <option value="quick" ${net.trim === 'quick' ? 'selected' : ''}>Rychlý · více gramů</option>
+                                    <option value="careful" ${net.trim !== 'quick' ? 'selected' : ''}>Pečlivý · vyšší kvalita</option>
+                                </select>
+                            </label>
+                            <button type="button" onclick="jarFromNet(${idx})" class="px-3 py-2 rounded-xl text-xs font-extrabold bg-emerald-500 text-emerald-950 active:scale-95 transition">
+                                Do sklenice
+                            </button>
+                        ` : `<span class="mono text-[10px] text-cyan-300 whitespace-nowrap">Zbývá ${formatHours(remH)}</span>`}
                     </div>
-                </div>
-                <div class="object-row-actions">
-                    <button type="button" class="object-inspect">Detail sítě</button>
-                    ${done ? `
-                        <button type="button" onclick="jarFromNet(${idx})" class="px-3 py-2 rounded-xl text-xs font-extrabold bg-emerald-500 text-emerald-950 active:scale-95 transition">
-                            Do sklenice
-                        </button>
-                    ` : `<span class="mono text-[10px] text-cyan-300 whitespace-nowrap">Zbývá ${formatHours(remH)}</span>`}
-                </div>
-            `;
-            row.querySelector('.object-inspect').onclick = () => openItemDetail('net', net.id);
-            netsBox.appendChild(row);
-        });
+                `;
+                row.querySelector('.object-inspect').onclick = () => openItemDetail('net', net.id);
+                const picker = row.querySelector('.trim-choice');
+                if (picker) picker.onchange = () => chooseTrim(net.id, picker.value);
+                netsBox.appendChild(row);
+            });
+        }
+
     }
 
     const hasBoveda = harvestEq.maxCure >= 3;
@@ -2150,7 +2224,7 @@ function renderDryTab() {
             const cLabel = CURE_LABELS[jar.cureLevel] || 'Sušené';
             const canCure = jar.cureLevel < harvestEq.maxCure;
             const remCureH = canCure ? Math.max(0, 6 - jar.cureHours) : 0;
-            const mult = (CURE_MULTS[jar.cureLevel] * (jar.flushed ? 1.20 : 1.0)).toFixed(2);
+            const mult = jarPriceMultiplier(jar).toFixed(2);
 
             const row = document.createElement('div');
             row.className = 'sub-panel';
@@ -2162,7 +2236,7 @@ function renderDryTab() {
                         ${jar.flushed ? '<span class="text-[10px] text-cyan-300 ml-1">[Flushed]</span>' : ''}
                     </div>
                     <span class="mono text-[9.5px] font-bold px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-400/30 flex-shrink-0">
-                        ${cLabel} (×${mult})
+                        ${cLabel} (×${mult})${jar.trim ? ` · ${Math.round(jar.humidity)} % RH` : ''}
                     </span>
                 </div>
                 <div class="flex justify-between items-center gap-2">
@@ -2247,22 +2321,16 @@ function jarFromNet(netIdx) {
     const net = state.dryingNets[netIdx];
     if (!net || net.progress < 100) return;
 
-    const dryG = Math.max(1, Math.round(net.wetGrams * 0.25));
-    const existing = state.curedJars.find(j => j.strainId === net.strainId && j.cureLevel === 1 && j.flushed === net.flushed);
-    if (existing) {
-        existing.grams += dryG;
-    } else {
-        state.curedJars.push({
-            id: String(Date.now() + Math.random()),
-            strainId: net.strainId,
-            grams: dryG,
-            quality: net.quality,
-            flushed: net.flushed,
-            cureLevel: 1,
-            cureHours: 0,
-            burpedToday: false
-        });
-    }
+    const trim = net.trim || 'careful';
+    const dryG = batchDryWeight(net, trim);
+    const jar = {
+        id: String(Date.now() + Math.random()), strainId: net.strainId, grams: dryG,
+        quality: Math.max(0, Math.min(100, net.quality + (trim === 'careful' ? 4 : -10))),
+        flushed: net.flushed, trim, humidity: trim === 'careful' ? 62 : 69,
+        cureLevel: 1, cureHours: 0, burpedToday: false
+    };
+    state.curedJars.push(jar);
+    recordHarvest(net, jar);
 
     state.dryingNets.splice(netIdx, 1);
     selectDryStep('jar');
@@ -2278,6 +2346,7 @@ function burpJar(jarIdx) {
     if (!jar || jar.burpedToday) return;
     jar.burpedToday = true;
     jar.cureHours += 2.5;
+    if (jar.trim) jar.humidity = Math.max(62, jar.humidity - 5);
     jar.quality = Math.min(100, jar.quality + 3);
     AudioFX.play('switch');
     showToast('💨 Odvětráno (Burp): zrání +2,5 h!');
@@ -2303,14 +2372,16 @@ function pressRosin(jarId) {
 }
 
 // 5. FIRMIČKA & REPUTACE
-function spawnOrder() {
+function spawnOrder(market = 'club') {
     if (state.orders.length >= 3) return;
     const buyer = BUYERS_DATA[Math.floor(Math.random() * BUYERS_DATA.length)];
     const trustLvl = state.trust[buyer.id] || 1;
+    const preference = market === 'club' && state.reputation >= 15 ? orderPreference(buyer) : undefined;
+    const eligible = SEEDS_CATALOG.filter(strain => strainFitsPreference(strain, preference));
 
-    let pool = SEEDS_CATALOG;
+    let pool = eligible;
     if (buyer.favType !== 'any') {
-        const filtered = SEEDS_CATALOG.filter(s => s.genetics === buyer.favType);
+        const filtered = eligible.filter(s => s.genetics === buyer.favType);
         if (filtered.length > 0) pool = filtered;
     }
 
@@ -2319,14 +2390,15 @@ function spawnOrder() {
         ...Object.entries(state.seeds || {}).filter(([_, c]) => c > 0).map(([id]) => id),
         ...(state.pots || []).map(p => p.strainId).filter(Boolean)]);
     let matching = pool.filter(s => ownedIds.has(s.id));
-    if (matching.length === 0) matching = SEEDS_CATALOG.filter(s => ownedIds.has(s.id));
+    if (matching.length === 0) matching = eligible.filter(s => ownedIds.has(s.id));
     const chance = state.reputation < 15 ? 1 : 0.65; // začátečník dostává jen splnitelné poptávky
     const chosenPool = (matching.length > 0 && Math.random() < chance) ? matching : pool;
     const s = chosenPool[Math.floor(Math.random() * chosenPool.length)];
 
     const repBonusG = Math.floor(state.reputation / 20);
-    const grams = Math.min(25, 2 + trustLvl * 2 + repBonusG + Math.floor(Math.random() * 2));
-    const priceMult = getRepBonusMult() * (1 + (trustLvl - 1) * 0.07);
+    const grams = Math.min(25, 2 + trustLvl * 2 + repBonusG + Math.floor(Math.random() * 2) + (preference === 'bulk' ? 3 : 0));
+    const priceMult = getRepBonusMult() * (1 + (trustLvl - 1) * 0.07)
+        * (market === 'informal' ? 1.17 : preference === 'bulk' ? .91 : preference ? 1.12 : 1);
     const offer = Math.round(grams * s.basePriceG * priceMult);
 
     state.orders.push({
@@ -2335,16 +2407,19 @@ function spawnOrder() {
         strainId: s.id,
         grams,
         offer,
+        preference,
+        market,
         haggled: false
     });
 }
 
-function requestNewOrder() {
+function requestNewOrder(market = 'club') {
     if (state.orders.length >= 3) {
         showToast('Máš už 3 aktivní poptávky.');
         return;
     }
-    spawnOrder();
+    spawnOrder(market);
+    saveGame();
     AudioFX.play('switch');
     renderBizTab();
 }
@@ -2373,7 +2448,7 @@ function renderBizTab() {
         stock.appendChild(button);
     }
     document.getElementById('biz-earned').textContent = `Vyděláno celkem: ${formatMoney(state.earned || 0)}`;
-    showStudio('biz');
+    showStudio('biz', { mood: clubMood() });
 
     const rep = Math.round(state.reputation);
     document.getElementById('biz-rep-badge').textContent = `${rep} / 100 ★`;
@@ -2394,7 +2469,7 @@ function renderBizTab() {
         state.orders.forEach(ord => {
             const b = BUYERS_DATA.find(x => x.id === ord.buyerId) || BUYERS_DATA[0];
             const s = getStrain(ord.strainId);
-            const jar = state.curedJars.find(j => j.strainId === ord.strainId && j.grams >= ord.grams);
+            const jar = jarForOrder(ord);
 
             const div = document.createElement('div');
             div.className = 'sub-panel club-order';
@@ -2414,8 +2489,10 @@ function renderBizTab() {
                     </div>
                     <span class="club-offer mono">${formatMoney(ord.offer)}</span>
                 </div>
+                <div class="text-[10px] text-slate-400">${ord.market === 'informal' ? 'Neoficiální · vyšší odměna, riziko reputace'
+                    : ORDER_REQUIREMENTS[ord.preference] || 'Klubová poptávka'}</div>
                 <div class="club-order-status ${jar ? 'text-emerald-400' : 'text-rose-300'}">
-                    ${jar ? `✓ Skladem ve sklenici (${jar.grams} g)` : '✗ Nedostatek této odrůdy ve sklenici'}
+                    ${jar ? `✓ Skladem ve sklenici (${jar.grams} g)` : '✗ Chybí množství nebo požadovaná kvalita'}
                 </div>
                 <div class="club-order-actions">
                     <button type="button" class="object-inspect order-inspect">Detail</button>
@@ -2505,24 +2582,24 @@ function haggleOrder(id) {
 function fulfillOrder(id) {
     const ord = state.orders.find(o => o.id === id);
     if (!ord) return;
-    const jIdx = state.curedJars.findIndex(j => j.strainId === ord.strainId && j.grams >= ord.grams);
-    if (jIdx === -1) return;
-
-    const jar = state.curedJars[jIdx];
-    const mult = CURE_MULTS[jar.cureLevel] * (jar.flushed ? 1.20 : 1.0);
+    const jar = jarForOrder(ord);
+    if (!jar) return;
+    const jIdx = state.curedJars.indexOf(jar);
+    const mult = jarPriceMultiplier(jar);
     const payout = Math.round(ord.offer * mult);
 
     jar.grams -= ord.grams;
     if (jar.grams <= 0) state.curedJars.splice(jIdx, 1);
 
     state.cash += payout; state.earned = (state.earned || 0) + payout;
-    const repGain = Math.max(1, Math.round(ord.grams * 0.6 + jar.cureLevel));
-    state.reputation = Math.min(100, state.reputation + repGain);
+    const repGain = ord.market === 'informal' ? (Math.random() < .3 ? -3 : 0)
+        : Math.max(1, Math.round(ord.grams * 0.6 + jar.cureLevel));
+    state.reputation = Math.max(0, Math.min(100, state.reputation + repGain));
     state.trust[ord.buyerId] = Math.min(5, (state.trust[ord.buyerId] || 1) + 1);
     state.orders = state.orders.filter(o => o.id !== id);
 
     AudioFX.play('coin');
-    showToast(`🤝 Předáno! +${formatMoney(payout)} a +${repGain} ★ reputace.`);
+    showToast(`🤝 Předáno! +${formatMoney(payout)} a ${repGain >= 0 ? '+' : '−'}${Math.abs(repGain)} ★ reputace.`);
     renderAll();
     saveGame();
 }
@@ -2535,7 +2612,7 @@ function directSellJar(buyerId, jarId) {
     const s = getStrain(jar.strainId);
     const b = BUYERS_DATA.find(x => x.id === buyerId);
     const favMult = (b && b.favType === s.genetics) ? 1.15 : 1.0;
-    const cureMult = CURE_MULTS[jar.cureLevel] * (jar.flushed ? 1.20 : 1.0);
+    const cureMult = jarPriceMultiplier(jar);
     const payout = Math.round(2 * s.basePriceG * favMult * cureMult * getRepBonusMult());
 
     jar.grams -= 2;
@@ -2566,8 +2643,26 @@ function directSellRosin() {
 
 // Reálný čas a simulace
 function advanceSimulationSeconds(dtSec, silent = false) {
-    if (dtSec <= 0) return null;
+    if (!Number.isFinite(dtSec) || dtSec <= 0) return null;
+    if (dtSec <= 900) return simulateGrowInterval(dtSec, silent);
+    const count = Math.min(192, Math.ceil(dtSec / 900));
+    const report = { dtHours: dtSec / 3600, powerSpent: 0, readyList: [], netsDone: 0, jarsUp: 0 };
+    for (let i = 0; i < count; i++) {
+        const interval = simulateGrowInterval(dtSec / count, silent);
+        report.powerSpent += interval.powerSpent;
+        report.readyList.push(...interval.readyList);
+        report.netsDone += interval.netsDone;
+        report.jarsUp += interval.jarsUp;
+    }
+    return report;
+}
+
+function simulateGrowInterval(dtSec, silent) {
     const dtHours = dtSec / 3600;
+    const priorHours = growSystems().hours;
+    tickGrowSystems(dtHours, silent);
+    const incident = growSystems().incident?.kind;
+    const ventilation = incident === 'fan' ? .25 : 1;
 
     const todayStr = new Date().toDateString();
     if (state.lastCalendarDay !== todayStr) {
@@ -2587,19 +2682,21 @@ function advanceSimulationSeconds(dtSec, silent = false) {
     state.cash -= powerSpent;
     recordOperatingCost('electricity', powerSpent);
 
-    const lightHeat = state.lightCycle === '18/6' ? light.heatAdd : light.heatAdd * 0.72;
-    const targetTemp = 21.0 + lightHeat - air.coolPower;
+    const lit = daylight();
+    const lightHeat = lit ? light.heatAdd : -.75;
+    const targetTemp = 21.0 + lightHeat - air.coolPower * ventilation;
     const blend = Math.min(1, dtHours * 1.8);
     state.temp += (targetTemp - state.temp) * blend;
 
     const activePots = state.pots.slice(0, tent.pots).filter(p => p.strainId !== null);
     const transpiration = activePots.reduce((sum, p) => sum + 4 + (p.heightCm / 25), 0);
-    const targetHum = 46 + transpiration - air.humDrop - climate.humDrop;
+    const targetHum = 46 + transpiration + (lit ? 0 : 4) - air.humDrop * ventilation - climate.humDrop;
     state.humidity = Math.max(36, Math.min(82, state.humidity + (targetHum - state.humidity) * blend));
 
     const anyFlowering = activePots.some(p => p.isFlowering);
-    if (anyFlowering && state.humidity > 63) {
-        state.moldRisk = Math.min(100, state.moldRisk + (state.humidity - 61) * 1.1 * dtHours);
+    if (anyFlowering && airVpd() < 1.02) {
+        const density = activePots.reduce((sum, pot) => sum + (pot.isFlowering ? pot.progress / 100 : 0), 0);
+        state.moldRisk = Math.min(100, state.moldRisk + (1.02 - airVpd()) * (18 + density * 14) * dtHours);
         if (state.moldRisk >= 100) {
             const target = activePots.find(p => p.isFlowering && !p.hasMold);
             if (target) {
@@ -2630,7 +2727,7 @@ function advanceSimulationSeconds(dtSec, silent = false) {
                 pot.water = 68;
                 pot.overwatered = false;
             } else {
-                pot.water = Math.max(0, pot.water - 5.6 * dtHours);
+                pot.water = Math.max(0, pot.water - (incident === 'pot' ? 8.2 : 5.6) * dtHours);
                 if (pot.water <= 74) pot.overwatered = false;
             }
 
@@ -2643,7 +2740,10 @@ function advanceSimulationSeconds(dtSec, silent = false) {
                 pot.heightCm = Math.round(pot.heightCm * 1.35);
             }
 
-            let speedFactor = 1.0;
+            let speedFactor = climateMultiplier(pot);
+            const recovery = Math.max(0, Math.min(dtHours, (pot.recoverUntil || 0) - priorHours));
+            speedFactor *= 1 - .35 * recovery / dtHours;
+            if (incident === 'timer' || incident === 'leak' && !lit) speedFactor *= .83;
             if (pot.water < 20) { speedFactor *= 0.45; pot.health = Math.max(35, pot.health - 1.4 * dtHours); }
             if (pot.overwatered) speedFactor *= 0.55;
             if (pot.nutrients < 15 && pot.progress < 72) speedFactor *= 0.75;
@@ -2678,22 +2778,8 @@ function advanceSimulationSeconds(dtSec, silent = false) {
         rawOdor += s.odorFactor * bloomOdorMult * 13 * tent.odorMult;
     }
 
-    state.odor = Math.min(100, Math.round(rawOdor * (1 - air.odorRed)));
-
-    if (state.odor >= 90) {
-        state.odor = 35;
-        const fine = Math.min(state.cash, 450);
-        state.cash = Math.max(0, state.cash - fine);
-        state.reputation = Math.max(0, state.reputation - 4);
-        if (!silent) {
-            AudioFX.play('warn');
-            showEventModal(
-                '👃',
-                'Stížnost souseda na zápach!',
-                `Z bytu se linul silný odér z kvetoucích rostlin. Musel jsi rychle pořídit neutralizéry (-${formatMoney(fine)}) a reputace klesla o -4 ★. Pořiď uhlíkový filtr v Obchodě.`
-            );
-        }
-    }
+    state.odor = Math.min(100, Math.round(rawOdor * (1 - air.odorRed * ventilation)));
+    tickRadar(dtHours, silent);
 
     let netsDone = 0;
     const dryPerHour = (100 / 6) * harvestEq.dryMult;
@@ -2707,7 +2793,10 @@ function advanceSimulationSeconds(dtSec, silent = false) {
     let jarsUp = 0;
     state.curedJars.forEach(j => {
         if (j.cureLevel < harvestEq.maxCure) {
-            j.cureHours += dtHours;
+            if (j.trim) {
+                j.humidity = Math.max(62, j.humidity - dtHours * .3);
+                j.cureHours += dtHours * (j.humidity > 66 ? .55 : 1);
+            } else j.cureHours += dtHours;
             while (j.cureHours >= 6 && j.cureLevel < harvestEq.maxCure) {
                 j.cureHours -= 6;
                 j.cureLevel++;
@@ -2822,6 +2911,7 @@ window.addEventListener('DOMContentLoaded', () => {
     }, 1000);
 });
 </script>
+<script src="./grow-systems.js"></script>
 <script src="./game-details.js"></script>
 <script type="module" src="./studio-3d.js"></script>
 </body>

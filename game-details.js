@@ -149,7 +149,7 @@ function harvestDetail(kind, id) {
     const tag = { wet: 'Čerstvá sklizeň', net: 'Sušicí síť', jar: 'Sklenice', rosin: 'Live Rosin' }[kind];
     let note = '';
     if (kind === 'wet' || kind === 'net') {
-        const dry = Math.max(1, Math.round(item.wetGrams * .25));
+        const dry = batchDryWeight(item, kind === 'net' && item.progress >= 100 ? item.trim || 'careful' : undefined);
         metrics.push(['Čerstvá hmotnost', grams(item.wetGrams)], ['Odhad sušiny', grams(dry)]);
         if (kind === 'wet') {
             const hasRoom = state.dryingNets.length < gear.racks;
@@ -158,7 +158,7 @@ function harvestDetail(kind, id) {
         } else {
             const remaining = Math.max(0, 100 - item.progress) / ((100 / 6) * gear.dryMult);
             metrics.push(['Sušení', percentage(item.progress)]);
-            note = remaining ? `Zbývá ${formatHours(remaining)}.` : 'Šarže je připravená do sklenice.';
+            note = remaining ? `Zbývá ${formatHours(remaining)}.` : 'Šarže je připravená. Styl trimu můžeš změnit na sušicí síti.';
             actions.push({ label: 'Uložit do sklenice', disabled: remaining > 0, run: () => jarFromNet(index) });
         }
     } else {
@@ -166,7 +166,7 @@ function harvestDetail(kind, id) {
         if (kind === 'jar') {
             const cure = CURE_LABELS[item.cureLevel] || 'Sušené';
             const canCure = item.cureLevel < gear.maxCure;
-            metrics.push(['Zrání', cure], ['Násobek ceny', multiplier((CURE_MULTS[item.cureLevel] || 1) * (item.flushed ? 1.2 : 1))]);
+            metrics.push(['Zrání', cure], ['Násobek ceny', multiplier(jarPriceMultiplier(item))]);
             note = canCure ? `Další stupeň za ${formatHours(Math.max(0, 6 - item.cureHours))}.`
                 : `Aktuální výbava dovoluje nejvýše stupeň ${CURE_LABELS[gear.maxCure]}.`;
             if (canCure && activeTab === 'dry') {
@@ -175,6 +175,8 @@ function harvestDetail(kind, id) {
             }
         }
     }
+    if (item.trim) metrics.push(['Trim', item.trim === 'careful' ? 'Pečlivý' : 'Rychlý']);
+    if (item.humidity != null) metrics.push(['Vlhkost ve sklenici', percentage(item.humidity)]);
     if (item.quality != null) metrics.push(['Kvalita', percentage(item.quality)]);
     if (kind !== 'rosin') metrics.push(['Propláchnutá', item.flushed ? 'Ano' : 'Ne']);
     return {
@@ -189,14 +191,15 @@ function tradeDetail(id) {
     if (!order) return;
     const buyer = BUYERS_DATA.find(entry => entry.id === order.buyerId) || BUYERS_DATA[0];
     const strain = getStrain(order.strainId);
-    const stock = state.curedJars.find(item => item.strainId === order.strainId && item.grams >= order.grams);
-    const payout = stock ? Math.round(order.offer * CURE_MULTS[stock.cureLevel] * (stock.flushed ? 1.2 : 1)) : undefined;
+    const stock = jarForOrder(order);
+    const payout = stock ? Math.round(order.offer * jarPriceMultiplier(stock)) : undefined;
     return {
         title: buyer.name, tag: 'Poptávka', desc: buyer.desc, accent: buyer.color,
         model: { kind: 'order', accent: buyer.color, label: buyer.initials },
         metrics: [['Odrůda', strain.name], ['Poptává', grams(order.grams)], ['Nabídka', formatMoney(order.offer)],
-            ['Důvěra', `${state.trust[buyer.id] || 1} / 5`], ['Výplata', payout == null ? '—' : formatMoney(payout)]],
-        note: stock ? `V odpovídající sklenici máš ${grams(stock.grams)}.` : 'Chybí dostatečné množství této odrůdy.',
+            ['Důvěra', `${state.trust[buyer.id] || 1} / 5`], ['Výplata', payout == null ? '—' : formatMoney(payout)],
+            ['Požadavek', ORDER_REQUIREMENTS[order.preference] || (order.market === 'informal' ? 'Riziko ztráty reputace' : 'Klubová poptávka')]],
+        note: stock ? `V odpovídající sklenici máš ${grams(stock.grams)}.` : 'Chybí množství nebo požadovaná kvalita.',
         actions: [
             { label: order.haggled ? 'Domluveno' : 'Smlouvat', disabled: order.haggled, run: () => haggleOrder(order.id), secondary: true },
             { label: 'Předat poptávku', disabled: !stock, run: () => fulfillOrder(order.id) }
