@@ -21,3 +21,19 @@
 /* Obchod: menší ilustrace vybavení */
 .gear-art { height: 68px !important; }
 .gear-art img { height: 60px !important; width: 110px; }
+
+/* Menší nadpis záložky – název je vidět i ve spodní liště */
+.room-banner { padding: 6px 10px !important; min-height: 0 !important; }
+.room-banner .room-title { font-size: 18px !important; line-height: 1.2 !important; }
+.room-banner p { display: none !important; }
+.room-banner-mark { width: 28px !important; height: 28px !important; }
+
+/* Pokročilé (náklady, trénink, klima) sbalené pod jedním */
+.grow-advanced > summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer; font-weight: 700; }
+.adv-climate { font-size: 10px; color: #6ee7b7; white-space: nowrap; }
+
+/* Rada ke světlu */
+.light-hint { padding: 6px 12px; font-size: 11px; line-height: 1.35; color: #cbd5c0; border-bottom: 1px solid #70816e33; }
+.light-hint.is-warn { color: #fcd34d; font-weight: 700; background: #f59e0b14; }
+.needs-switch { animation: needSwitch 1.1s ease-in-out infinite; box-shadow: 0 0 0 2px #fbbf24; }
+@keyframes needSwitch { 50% { box-shadow: 0 0 0 5px #fbbf2455; } }

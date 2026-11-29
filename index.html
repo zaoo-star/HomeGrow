@@ -348,6 +348,7 @@
                     </div>
                 </div>
 
+                <div id="light-hint" class="light-hint"></div>
                 <div id="view-grow" class="studio-viewport" data-studio="grow">
                     <img id="img-grow"
                          src="stan_rostlina.jpg"
@@ -383,6 +384,15 @@
                 <!-- Detail vybrané rostliny -->
                 <div id="pot-detail-card" class="card-glass card-highlight"></div>
 
+                <div id="grow-service" class="card-glass" hidden>
+                    <h2 id="grow-service-title" class="font-bold text-amber-300"></h2>
+                    <p id="grow-service-desc" class="mb-2 text-xs text-slate-400"></p>
+                    <button type="button" id="grow-service-action" class="object-inspect" onclick="resolveGrowIncident()"></button>
+                </div>
+
+                <details id="grow-advanced" class="card-glass grow-advanced">
+                    <summary><span>Pokročilé · náklady, trénink, klima</span> <span id="adv-climate" class="adv-climate"></span></summary>
+                    <div class="flex flex-col gap-2 pt-2">
                 <details class="card-glass">
                     <summary>
                         Provozní náklady ·
@@ -397,12 +407,6 @@
                     </dl>
                     <p class="mt-2 text-xs text-slate-400">Substrát zahrnuje nové výsadby a náplň ze zakoupených sad Light-Mix a Coco / Perlit. První rostlinu dostáváš zasazenou zdarma.</p>
                 </details>
-
-                <div id="grow-service" class="card-glass" hidden>
-                    <h2 id="grow-service-title" class="font-bold text-amber-300"></h2>
-                    <p id="grow-service-desc" class="mb-2 text-xs text-slate-400"></p>
-                    <button type="button" id="grow-service-action" class="object-inspect" onclick="resolveGrowIncident()"></button>
-                </div>
 
                 <details id="training-panel" class="card-glass">
                     <summary>Trénink rostliny</summary>
@@ -451,6 +455,8 @@
                     </details>
                     <p id="climate-note" class="text-[11px] text-slate-400 leading-snug"></p>
                 </div>
+                    </div>
+                </details>
             </div>
         </section>
 
@@ -1490,6 +1496,38 @@ function renderAll() {
     if (itemDialog.open) refreshItemDetail();
 }
 
+// Rada ke světelnému režimu (18/6 = růst, 12/12 = kvetení)
+function renderLightHint(tent) {
+    const el = document.getElementById('light-hint');
+    const bloomBtn = document.getElementById('btn-cycle-bloom');
+    if (!el) return;
+    const active = state.pots.slice(0, tent.pots || 1).filter(p => p.strainId);
+    const photo = active.filter(p => getStrain(p.strainId).cat !== 'auto');
+    const is18 = state.lightCycle === '18/6';
+    let msg, warn = false;
+    if (!active.length) {
+        msg = '💡 18/6 = růst, 12/12 = kvetení.';
+    } else if (photo.some(p => !p.isFlowering && p.progress >= 41.9) && is18) {
+        msg = '⚠️ Dorostla! Přepni na 12/12 – jinak se růst zastaví.'; warn = true;
+    } else if (photo.some(p => !p.isFlowering)) {
+        const max = Math.max(...photo.filter(p => !p.isFlowering).map(p => Math.floor(p.progress)));
+        msg = is18 ? `💡 Roste na 18/6. Na 12/12 přepni, až doroste (${max} % z 42 %) – dřív by kvetla předčasně.`
+                   : '💡 12/12 je zapnuté – fotoperiodické rostliny teď kvetou.';
+    } else if (photo.length) {
+        msg = is18 ? '💡 Rostlina už kvete – světlo nech na 12/12 až do sklizně.' : '🌺 Kvete na 12/12 – nech to tak až do sklizně.';
+    } else {
+        const a = active.find(p => !p.isFlowering);
+        msg = a ? `💡 Autoflower kvete sám od 35 % (teď ${Math.floor(a.progress)} %), světlo přepínat nemusíš.`
+                : '🌺 Autoflower už kvete sám – světlo přepínat nemusíš.';
+    }
+    el.textContent = msg;
+    el.classList.toggle('is-warn', warn);
+    if (bloomBtn) bloomBtn.classList.toggle('needs-switch', warn);
+    const badge = document.getElementById('climate-badge');
+    const adv = document.getElementById('adv-climate');
+    if (badge && adv) adv.textContent = badge.textContent.trim();
+}
+
 // Karta „Co teď udělat" – jedna jasná rada pro hráče
 function renderNextStep(tent) {
     const el = document.getElementById('next-step');
@@ -1501,6 +1539,7 @@ function renderNextStep(tent) {
     let tip;
     if (active.some(p => p.progress >= 100)) tip = '✂️ Rostlina je hotová – sklízej!';
     else if (active.some(p => p.hasMold)) tip = '🍄 Plíseň! Zkontroluj klima stanu.';
+    else if (state.lightCycle === '18/6' && active.some(p => getStrain(p.strainId).cat !== 'auto' && !p.isFlowering && p.progress >= 41.9)) tip = '💡 Rostlina dorostla – přepni světlo na 12/12, ať začne kvést. Bez toho se růst zastaví.';
     else if (active.some(p => p.water < 30)) tip = '💧 Rostlině dochází voda – zalij.';
     else if (active.some(p => p.nutrients < 30)) tip = '🧪 Dochází živiny – přihnoj.';
     else if (jarG >= 2) tip = '💼 Máš úrodu ve sklenici – prodej ji ve Firmičce.';
@@ -1515,6 +1554,7 @@ function renderGrowTab() {
     renderOperatingCosts();
     const tent = getGear('tent');
     try { renderNextStep(tent); } catch (e) { console.warn(e); }
+    try { renderLightHint(tent); } catch (e) { console.warn(e); }
     const light = getGear('light');
     const potEq = getGear('pot');
 
