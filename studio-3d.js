@@ -1,6 +1,9 @@
 import * as THREE from './vendor/three.module.min.js';
+import { createSpecimen } from './studio-plant.js';
 
 const materials = new Map();
+const textures = new Map();
+const labels = new Map();
 const geometries = {
     box: new THREE.BoxGeometry(1, 1, 1),
     sphere: new THREE.IcosahedronGeometry(1, 2),
@@ -67,24 +70,131 @@ function randomFrom(seed) {
     };
 }
 
-function sign(parent, x, y, z, width, height, title, subtitle, ink, align = 'center') {
+function surfaceTexture(kind) {
+    if (textures.has(kind)) return textures.get(kind);
+    const tile = document.createElement('canvas');
+    tile.width = tile.height = 256;
+    const paint = tile.getContext('2d');
+    const pixels = paint.createImageData(tile.width, tile.height);
+    const rand = randomFrom(141);
+    const grain = Math.PI * 2 / tile.width;
+    for (let y = 0; y < tile.height; y++) {
+        for (let x = 0; x < tile.width; x++) {
+            const waves = Math.sin(x * grain * 2) * Math.cos(y * grain * 3);
+            const fleck = rand() - .5;
+            let detail = waves * 9 + fleck * 38;
+            if (kind === 'wood') {
+                detail = Math.sin(y * grain * 19 + waves * 2 + Math.sin(x * grain * 3)) * 22
+                    + Math.sin(y * grain * 7 + waves) * 12 + fleck * 14;
+            }
+            if (kind === 'cloth') {
+                detail = ((x & 3) < 2 ? 9 : -9) + ((y & 3) < 2 ? 9 : -9) + fleck * 25;
+            }
+            if (kind === 'foil') {
+                detail = Math.sin((x + y) * grain * 18) * 10 + Math.sin((x - y) * grain * 14) * 9
+                    + waves * 16 + fleck * 11;
+            }
+            const offset = (y * tile.width + x) * 4;
+            pixels.data.fill(204 + detail, offset, offset + 3);
+            pixels.data[offset + 3] = 255;
+        }
+    }
+    paint.putImageData(pixels, 0, 0);
+    const texture = new THREE.CanvasTexture(tile);
+    texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+    texture.anisotropy = 4;
+    textures.set(kind, texture);
+    return texture;
+}
+
+function textured(color, kind, metalness = 0, roughness = .82) {
+    const id = [kind, color, metalness, roughness].join('/');
+    if (!materials.has(id)) {
+        const pattern = surfaceTexture(kind);
+        materials.set(id, new THREE.MeshStandardMaterial({
+            color, metalness, roughness, map: pattern, bumpMap: pattern, bumpScale: kind === 'wood' ? .025 : .009
+        }));
+    }
+    return materials.get(id);
+}
+
+function textiles(color) {
+    return textured(color, 'cloth', 0, .96);
+}
+
+function softenBox() {
+    const geometry = new THREE.BoxGeometry(1, 1, 1, 6, 6, 6);
+    const p = geometry.attributes.position;
+    const v = new THREE.Vector3();
+    const core = new THREE.Vector3();
+    for (let i = 0; i < p.count; i++) {
+        v.fromBufferAttribute(p, i);
+        core.copy(v).clampScalar(-.365, .365);
+        v.sub(core).normalize().multiplyScalar(.135).add(core);
+        p.setXYZ(i, v.x, v.y, v.z);
+    }
+    geometry.computeVertexNormals();
+    return geometry;
+}
+
+function softBox(parent, surface, x, y, z, w, h, d) {
+    geometries.soft ??= softenBox();
+    const object = mesh(parent, geometries.soft, surface, x, y, z);
+    object.scale.set(w, h, d);
+    return object;
+}
+
+function packaging(parent, x, y, z, width, height, name, tint) {
+    const key = [name, tint].join('/');
+    if (!labels.has(key)) {
+        const canvas = document.createElement('canvas');
+        canvas.width = 192;
+        canvas.height = 192;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#efe6d2';
+        ctx.fillRect(0, 0, 192, 192);
+        ctx.fillStyle = tint;
+        ctx.fillRect(0, 0, 192, 108);
+        ctx.strokeStyle = '#fff1cb';
+        ctx.lineWidth = 3;
+        for (let i = 0; i < 3; i++) {
+            ctx.beginPath();
+            ctx.ellipse(96 + i * 7 - 7, 61, 13, 30, (i - 1) * .45, 0, Math.PI * 2);
+            ctx.stroke();
+        }
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#191d17';
+        ctx.font = 'bold 27px sans-serif';
+        ctx.fillText(name, 96, 144, 173);
+        ctx.font = '12px monospace';
+        ctx.fillText('HOMEGROW', 96, 166);
+        const texture = new THREE.CanvasTexture(canvas);
+        texture.colorSpace = THREE.SRGBColorSpace;
+        labels.set(key, new THREE.MeshStandardMaterial({ map: texture, roughness: .83 }));
+    }
+    const decal = new THREE.Mesh(new THREE.PlaneGeometry(width, height), labels.get(key));
+    decal.position.set(x, y, z);
+    parent.add(decal);
+    return decal;
+}
+
+function sign(parent, x, y, z, width, height, title, subtitle, ink) {
     const canvas = document.createElement('canvas');
     canvas.width = 768;
     canvas.height = 192;
     const ctx = canvas.getContext('2d');
-    ctx.fillStyle = '#111a19';
+    ctx.fillStyle = '#151a14';
     ctx.fillRect(0, 0, 768, 192);
     ctx.strokeStyle = ink;
-    ctx.lineWidth = 4;
-    ctx.strokeRect(12, 12, 744, 168);
-    ctx.textAlign = align;
-    const textX = align === 'left' ? 54 : 384;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(13, 13, 742, 166);
+    ctx.textAlign = 'center';
     ctx.fillStyle = ink;
-    ctx.font = 'bold 56px monospace';
-    ctx.fillText(title, textX, 92, 660);
+    ctx.font = 'bold 57px Georgia, serif';
+    ctx.fillText(title, 384, 92, 660);
     ctx.fillStyle = '#c8ddd5';
-    ctx.font = '26px monospace';
-    ctx.fillText(subtitle, textX, 137, 660);
+    ctx.font = '23px monospace';
+    ctx.fillText(subtitle, 384, 137, 660);
     const texture = new THREE.CanvasTexture(canvas);
     texture.colorSpace = THREE.SRGBColorSpace;
     const face = new THREE.Mesh(
@@ -99,28 +209,61 @@ function sign(parent, x, y, z, width, height, title, subtitle, ink, align = 'cen
 const steel = material(0x405453, .65, .36);
 const charcoal = material(0x1a2323, .23);
 const black = material(0x101715, .1);
-const wood = material(0x805036, .06, .76);
-const oak = material(0xa46a46, .03, .65);
+const wood = textured(0xa16a43, 'wood', .06, .76);
+const oak = textured(0xb98859, 'wood', .03, .64);
+const darkMat = textiles(0x242f29);
 const mint = glow(0x87ffe1);
 const cyan = glow(0xb7f9ff);
 const amber = glow(0xffca84);
 const violet = glow(0xe0adff);
 
-function stage(wallColor, accent, target, distance) {
+function stage(wallColor, accent, target, distance, style = 'lab') {
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x101a1b);
     const root = group(scene, 0, 0, 0);
-    box(root, material(0x323d3c, .15), 0, -.14, 0, 11, .26, 8);
-    const seam = material(0x24302f);
-    for (let x = -5; x <= 5; x++) box(root, seam, x, -.005, 0, .014, .012, 8);
-    for (let z = -3; z <= 4; z++) box(root, seam, 0, -.004, z, 11, .012, .014);
-    box(root, material(wallColor, .1), 0, 2.4, -2.15, 11, 4.8, .18);
-    for (let x = -5; x <= 5; x++) box(root, charcoal, x, 2.4, -2.045, .034, 4.8, .025);
+    const woodFloor = style === 'shop' || style === 'club';
+    box(root, woodFloor ? textured(0x6c5137, 'wood') : textured(0x485048, 'stone', .12), 0, -.14, 0, 11, .26, 8);
+    const joints = [];
+    const rows = woodFloor ? 17 : 8;
+    const width = woodFloor ? 2.3 : 1.1;
+    for (let i = 0; i < rows; i++) {
+        const z = -4 + i * 8 / rows;
+        joints.push([0, z, 11, .012]);
+        for (let x = -4.9 + (i % 2) * width * .5; x <= 5.1; x += width) {
+            joints.push([x, z + 4 / rows, .012, 8 / rows]);
+        }
+    }
+    const seams = new THREE.InstancedMesh(geometries.box, material(0x232a24), joints.length);
+    const joint = new THREE.Object3D();
+    for (const [i, [x, z, w, d]] of joints.entries()) {
+        joint.position.set(x, -.004, z);
+        joint.scale.set(w, .012, d);
+        joint.updateMatrix();
+        seams.setMatrixAt(i, joint.matrix);
+    }
+    seams.receiveShadow = true;
+    root.add(seams);
+    box(root, textured(wallColor, 'stone', .08), 0, 2.4, -2.15, 11, 4.8, .18);
+    if (style === 'shop') {
+        for (let i = 0; i < 17; i++) {
+            box(root, i % 2 ? charcoal : wood, -5.02 + i * .62, 2.14, -2.00, .06, 4.26, .11);
+        }
+        box(root, material(0x5e4233), 0, 2.89, -1.98, 10.8, .072, .095);
+    } else if (style === 'club') {
+        box(root, textiles(0x404337), 0, .61, -2.03, 10.5, 1.02, .07);
+        box(root, wood, 0, 1.15, -1.98, 10.5, .074, .105);
+        for (let i = 0; i < 8; i++) {
+            const x = -4.65 + i * 1.33;
+            box(root, charcoal, x, 2.72, -2.035, .04, 3.05, .045);
+        }
+    } else {
+        for (let x = -5; x <= 5; x++) box(root, charcoal, x, 2.4, -2.045, .025, 4.8, .025);
+    }
     box(root, charcoal, 0, .1, -2.02, 11, .18, .065);
-    box(root, glow(accent), 0, .22, -2.003, 10.8, .018, .012);
+    box(root, material(accent, .24), 0, .22, -2.003, 10.8, .013, .012);
 
-    scene.add(new THREE.HemisphereLight(0xd0e8ff, 0x54645a, 1.35));
-    const key = new THREE.DirectionalLight(0xffedd7, 2.2);
+    scene.add(new THREE.HemisphereLight(0xe9f2dc, 0x725747, 1.51));
+    const key = new THREE.DirectionalLight(0xffedcf, 2.34);
     key.position.set(-3.5, 6, 4);
     key.castShadow = true;
     key.shadow.mapSize.set(1024, 1024);
@@ -128,77 +271,86 @@ function stage(wallColor, accent, target, distance) {
     key.shadow.camera.right = 6;
     key.shadow.camera.top = 6;
     key.shadow.camera.bottom = -6;
-    key.shadow.normalBias = .025;
+    key.shadow.normalBias = .018;
+    key.shadow.bias = -.00025;
     scene.add(key);
-    const rim = new THREE.PointLight(accent, 27, 10);
+    const rim = new THREE.PointLight(accent, 24, 10);
     rim.position.set(3, 2.7, .6);
     scene.add(rim);
     return { scene, root, target: new THREE.Vector3(...target), distance };
 }
 
-function foliage(parent, shade, x, y, z, size, seed, flower = false) {
-    const plant = group(parent, x, y, z);
-    plant.scale.setScalar(size);
+function decorPlant(parent, color, y, size, seed) {
     const rng = randomFrom(seed);
-    const stem = material(0x466339);
-    const greens = [shade, material(0x42974c), material(0x76a851), material(0x246143)];
-    const flowerMaterial = material(0xadad65, 0, .85);
-    const leafShape = new THREE.Shape();
-    leafShape.moveTo(0, 0);
-    leafShape.quadraticCurveTo(-.075, .11, -.072, .17);
-    leafShape.quadraticCurveTo(-.065, .26, 0, .36);
-    leafShape.quadraticCurveTo(.065, .26, .072, .17);
-    leafShape.quadraticCurveTo(.075, .11, 0, 0);
-    const leafGeometry = new THREE.ShapeGeometry(leafShape, 5);
-    for (const surface of greens) surface.side = THREE.DoubleSide;
-    tube(plant, stem, [0, 0, 0], [0, 1.24, 0], .018);
-    for (let i = 0; i < 12; i++) {
-        const angle = i * 2.39996;
-        const level = .18 + i * .081;
-        const span = .49 - i * .023;
-        const tip = [Math.cos(angle) * span, level + .13, Math.sin(angle) * span];
-        tube(plant, stem, [0, level, 0], tip, .009);
-        for (let j = -1; j <= 1; j++) {
-            const leaf = mesh(plant, leafGeometry, greens[(i + j + 1) % greens.length], ...tip);
-            leaf.rotation.order = 'YXZ';
-            leaf.rotation.set(.8 + rng() * .4, -angle + Math.PI / 2 + j * .55, j * .25);
-            leaf.scale.setScalar(.75 + rng() * .48);
-        }
-        if (flower && i >= 3) {
-            const branch = [tip[0] * .67, tip[1] + .045, tip[2] * .67];
-            for (let j = -1; j <= 1; j++) {
-                const leaf = mesh(plant, leafGeometry, greens[(i + j + 1) % greens.length], ...branch);
-                leaf.rotation.order = 'YXZ';
-                leaf.rotation.set(.92, -angle + Math.PI / 2 + j * .76, j * .22);
-                leaf.scale.setScalar(.64 + rng() * .38);
-            }
-            oval(plant, flowerMaterial, branch[0], branch[1] + .025, branch[2], .067, .105, .063);
-        }
+    const plant = group(parent, 0, y, 0);
+    plant.scale.setScalar(size);
+    const leaf = new THREE.Shape();
+    leaf.moveTo(0, 0);
+    leaf.bezierCurveTo(-.19, .18, -.19, .46, 0, .65);
+    leaf.bezierCurveTo(.19, .46, .19, .18, 0, 0);
+    const blade = new THREE.ShapeGeometry(leaf, 12);
+    const positions = blade.attributes.position;
+    for (let i = 0; i < positions.count; i++) {
+        const y = positions.getY(i);
+        positions.setZ(i, Math.sin(y / .65 * Math.PI) * .09 - Math.abs(positions.getX(i)) * .38);
     }
-    if (flower) oval(plant, flowerMaterial, 0, 1.24, 0, .085, .16, .075);
-    return plant;
+    blade.computeVertexNormals();
+    const leafMaterials = [color, 0x4a7141, 0x7f8745].map(tone =>
+        new THREE.MeshPhysicalMaterial({ color: tone, roughness: .58, side: THREE.DoubleSide, sheen: .45 })
+    );
+    for (let i = 0; i < 13; i++) {
+        const angle = i * 2.39996;
+        const radius = .27 + rng() * .22;
+        const tip = [Math.sin(angle) * radius, .29 + rng() * .60, Math.cos(angle) * radius];
+        tube(plant, material(0x49643e), [0, 0, 0], tip, .012);
+        const surface = mesh(plant, blade, leafMaterials[i % 3], ...tip);
+        surface.rotation.order = 'YXZ';
+        surface.rotation.set(.63 + rng() * .42, angle, (rng() - .5) * .4);
+        surface.scale.setScalar(.53 + rng() * .50);
+    }
 }
 
-function planter(parent, x, z, radius = .47) {
+function planter(parent, x, z, radius = .47, fabric = false) {
     const base = group(parent, x, 0, z);
-    cylinder(base, steel, 0, .065, 0, radius * 1.11, radius * 1.11, .13);
-    cylinder(base, charcoal, 0, .32, 0, radius, radius * .78, .48);
-    cylinder(base, steel, 0, .565, 0, radius * 1.035, radius, .06);
-    cylinder(base, material(0x35261e), 0, .602, 0, radius * .92, radius * .92, .025);
+    const saucer = material(fabric ? 0x323b34 : 0x503e2c, .15, .71);
+    const rim = material(fabric ? 0x3c453c : 0x826443, .1, .78);
+    const pot = fabric ? textiles(0x3e4940) : textured(0x9e694b, 'stone');
+    cylinder(base, saucer, 0, .057, 0, radius * 1.09, radius * 1.06, .105, 40);
+    cylinder(base, pot, 0, .33, 0, radius, radius * .76, .49, 40);
+    cylinder(base, rim, 0, .57, 0, radius * 1.035, radius * 1.009, .065, 40);
+    cylinder(base, textured(0x39281d, 'stone'), 0, .597, 0, radius * .91, radius * .91, .025, 40);
     const rng = randomFrom(73);
-    for (let i = 0; i < 22; i++) {
-        const angle = rng() * 6.283;
-        const offset = Math.sqrt(rng()) * radius * .87;
-        oval(base, material(i % 4 ? 0x50372b : 0xac9673), Math.cos(angle) * offset, .618,
-            Math.sin(angle) * offset, .016, .012, .018);
+    const gravel = new THREE.InstancedMesh(geometries.sphere, material(0xffffff, 0, .95), 110);
+    const pebble = new THREE.Object3D();
+    const colors = [0x37271c, 0x453221, 0x5d422c, 0x705c45, 0x958572];
+    for (let i = 0; i < gravel.count; i++) {
+        const angle = rng() * Math.PI * 2;
+        const offset = Math.sqrt(rng()) * radius * .89;
+        const scale = .006 + rng() * .019;
+        pebble.position.set(Math.cos(angle) * offset, .609 + rng() * .006, Math.sin(angle) * offset);
+        pebble.scale.set(scale, scale * .45, scale * 1.26);
+        pebble.rotation.y = angle;
+        pebble.updateMatrix();
+        gravel.setMatrixAt(i, pebble.matrix);
+        gravel.setColorAt(i, new THREE.Color(colors[i % colors.length]));
+    }
+    gravel.receiveShadow = true;
+    base.add(gravel);
+    if (fabric) {
+        for (const side of [-1, 1]) {
+            tube(base, charcoal, [side * radius * .9, .51, -.11], [side * radius * 1.13, .53, -.09], .024);
+            tube(base, charcoal, [side * radius * 1.13, .53, -.09], [side * radius * 1.13, .53, .09], .024);
+            tube(base, charcoal, [side * radius * 1.13, .53, .09], [side * radius * .9, .51, .11], .024);
+        }
+        box(base, material(0x8b886a), 0, .37, radius * .915, .21, .092, .012);
     }
     return base;
 }
 
 function growRoom() {
-    const view = stage(0x28413e, 0x5fd8d2, [0, 1.52, -.12], 5.85);
+    const view = stage(0x20372e, 0x558c6c, [0, 1.24, .10], 4.60);
     const { root, scene } = view;
-    const fabric = material(0x5d6968, .35, .52);
+    const fabric = textured(0x52665b, 'foil', .23, .57);
     // Open front with a recessed interior and folded door flaps.
     box(root, fabric, 0, 1.62, -1.38, 2.98, 3.09, .09);
     box(root, fabric, 0, .06, -.17, 2.98, .12, 2.46);
@@ -206,16 +358,16 @@ function growRoom() {
     for (const side of [-1, 1]) {
         box(root, fabric, side * 1.5, 1.62, -.18, .085, 3.13, 2.48);
         box(root, charcoal, side * 1.5, 1.62, 1.08, .11, 3.15, .15);
-        box(root, mint, side * 1.5, 1.62, 1.158, .018, 2.92, .014);
+        box(root, material(0x8b9e74, .22), side * 1.5, 1.62, 1.158, .019, 2.92, .014);
         const flap = box(root, charcoal, side * 1.67, 1.55, .91, .45, 2.95, .09);
         flap.rotation.y = side * -.8;
         for (let i = 0; i < 10; i++) {
-            box(root, material(i % 2 ? 0x657572 : 0x526361, .3), side * 1.443,
+            box(root, textured(i % 2 ? 0x697968 : 0x586a5d, 'foil', .25, .58), side * 1.443,
                 1.64, -1.27 + i * .233, .008, 2.94, .211);
         }
     }
     for (let i = 0; i < 12; i++) {
-        box(root, material(i % 2 ? 0x63716d : 0x596563, .3), -1.35 + i * .245, 1.61,
+        box(root, textured(i % 2 ? 0x667668 : 0x5c6e61, 'foil', .25, .58), -1.35 + i * .245, 1.61,
             -1.325, .226, 2.97, .009);
     }
     box(root, charcoal, 0, 2.68, -.18, 2.3, .11, 1.27);
@@ -225,9 +377,12 @@ function growRoom() {
         tube(root, steel, [x, 3.11, -.68], [x, 2.72, -.68], .014);
         panels.push(box(root, glow(0xb9eeff), x, 2.614, -.18, .23, .033, 1.08));
     }
-    const lamp = new THREE.PointLight(0xb5fbff, 20, 5);
+    const lamp = new THREE.PointLight(0xf0ffe2, 8, 5);
     lamp.position.set(0, 2.5, -.15);
     scene.add(lamp);
+    const specimenFill = new THREE.PointLight(0xfff4dc, 7, 4.8);
+    specimenFill.position.set(-.77, 1.76, 1.7);
+    scene.add(specimenFill);
     const duct = cylinder(root, charcoal, 1.02, 2.93, -.61, .19, .19, .85);
     duct.rotation.x = Math.PI / 2;
     for (let i = 0; i < 10; i++) {
@@ -235,25 +390,45 @@ function growRoom() {
         rib.scale.setScalar(.192);
     }
 
+    const fan = group(root, .96, 1.73, -1.24);
+    fan.rotation.y = -.24;
+    const frame = cylinder(fan, charcoal, 0, 0, 0, .30, .31, .12, 40);
+    frame.rotation.x = Math.PI / 2;
+    const inset = cylinder(fan, black, 0, 0, .066, .258, .258, .012, 40);
+    inset.rotation.x = Math.PI / 2;
+    for (let i = 0; i < 5; i++) {
+        const rotor = group(fan, 0, 0, .083);
+        rotor.rotation.z = i * Math.PI * 2 / 5;
+        oval(rotor, material(0x829083, .32, .53), .060, .139, 0, .059, .103, .011).rotation.z = -.35;
+    }
+    for (const radius of [.075, .135, .195, .251, .282]) {
+        const grill = mesh(fan, geometries.ring, steel, 0, 0, .101);
+        grill.scale.setScalar(radius);
+    }
+    tube(root, black, [.96, 1.44, -1.23], [.96, .88, -1.25], .011);
+    tube(root, black, [.96, .88, -1.25], [1.36, .71, -1.26], .011);
+
     box(root, charcoal, -2.24, .84, -.84, .93, 1.65, .66);
     box(root, steel, -2.24, 1.68, -.84, .97, .045, .72);
     sign(root, -2.24, 1.29, -.5, .72, .24, 'HOME GROW', 'BOTANICAL LAB', '#85ffdf');
     for (let i = 0; i < 5; i++) box(root, steel, -2.24, .37 + i * .09, -.5, .61, .021, .015);
     const sidePlant = planter(root, 2.18, -.54, .34);
-    foliage(sidePlant, material(0x41826a), 0, .62, 0, .51, 31);
+    decorPlant(sidePlant, 0x346048, .62, .58, 31);
 
-    const mainPot = planter(root, 0, .36);
-    const stages = [false, true].map(flower => foliage(
-        mainPot, material(0x368554), 0, .63, 0, 1, 294, flower
-    ));
-    const status = box(root, mint, 0, .046, 1.095, 1.53, .036, .036);
-    view.update = ({ planted, progress, bloom, ready }) => {
-        for (const [i, plant] of stages.entries()) {
-            plant.visible = planted && i === Number(progress >= 62);
-            plant.scale.setScalar(.22 + .99 * Math.min(1, Math.max(0, progress / 100)));
-        }
-        lamp.color.setHex(bloom ? 0xffb68e : 0xb5fbff);
-        for (const panel of panels) panel.material.color.setHex(bloom ? 0xffc4a8 : 0xb9eeff);
+    const mainPot = planter(root, 0, .37, .475, true);
+    box(root, darkMat, 0, .116, .32, 1.62, .028, 1.65);
+    const specimen = createSpecimen(294);
+    specimen.model.position.y = .61;
+    mainPot.add(specimen.model);
+    const status = box(root, mint, 0, .055, 1.10, .73, .026, .027);
+    view.update = ({ planted, progress, flowering, bloom, ready }) => {
+        specimen.model.visible = planted;
+        specimen.update(progress, flowering || ready);
+        const growth = progress / 100;
+        view.target.y = .93 + .48 * growth;
+        view.distance = 3.66 + 1.44 * growth;
+        lamp.color.setHex(bloom ? 0xffc5a0 : 0xf0ffe2);
+        for (const panel of panels) panel.material.color.setHex(bloom ? 0xffd3ae : 0xeaffdf);
         status.material = ready ? amber : mint;
     };
     return view;
@@ -270,14 +445,17 @@ function shelf(parent, x, z, width, height, depth, levels, board = charcoal) {
     return rack;
 }
 
-function vaultRoom() {
+function vaultRoom({ strains = [] } = {}) {
     const view = stage(0x274249, 0x66e8ff, [0, 1.58, -.14], 5.55);
-    const { root } = view;
+    const { root, scene } = view;
+    const cold = new THREE.PointLight(0xb1e3fb, 10, 4.5);
+    cold.position.set(0, 2.42, .2);
+    scene.add(cold);
     const glass = new THREE.MeshPhysicalMaterial({
         color: 0x83dfff, transparent: true, opacity: .09, roughness: .12, metalness: .25, depthWrite: false
     });
-    box(root, steel, 0, .19, -.42, 3.6, .38, 1.27);
-    box(root, steel, 0, 2.88, -.42, 3.6, .34, 1.27);
+    softBox(root, steel, 0, .19, -.42, 3.67, .40, 1.34);
+    softBox(root, steel, 0, 2.88, -.42, 3.66, .36, 1.33);
     box(root, material(0x304e59, .36), 0, 1.52, -1.04, 3.52, 2.55, .09);
     for (const side of [-1, 1]) {
         box(root, steel, side * 1.78, 1.53, -.41, .11, 2.61, 1.24);
@@ -288,7 +466,9 @@ function vaultRoom() {
         box(root, steel, side * .13, 1.49, .29, .065, .52, .07);
     }
     sign(root, 0, 2.879, .23, 1.63, .26, 'SEMENA', '2.0 °C   /   40 % RH', '#a9f8ff');
-    const bagColors = [0x96c5ba, 0x62aba9, 0xc291ce, 0xb7c587, 0x7497c0, 0xd6b379];
+    const fronts = new Map();
+    const coverSize = new THREE.PlaneGeometry(.261, .359);
+    view.seedBags = [];
     for (let row = 0; row < 3; row++) {
         const y = .48 + row * .72;
         box(root, material(0x60818d, .6, .29), 0, y, -.43, 3.43, .059, 1.13);
@@ -297,10 +477,23 @@ function vaultRoom() {
             const x = -1.43 + i * .355;
             const packet = group(root, x, y + .254, -.36 + (i % 2) * .11);
             packet.rotation.y = -.11 + (i % 4) * .06;
-            box(packet, material(bagColors[(row + i) % bagColors.length]), 0, 0, 0, .225, .427, .051);
-            box(packet, charcoal, 0, .026, .029, .17, .143, .009);
-            box(packet, cyan, 0, .027, .035, .075, .012, .004);
-            box(packet, steel, 0, .182, .031, .212, .025, .007);
+            const strain = strains[(row * 9 + i) % strains.length];
+            const face = softBox(packet, material(0x263831, .19, .58), 0, 0, 0, .265, .365, .045);
+            if (!strain) continue;
+            face.userData.seed = strain.id;
+            view.seedBags.push(face);
+            if (typeof seedPackets === 'undefined') continue;
+            if (!fronts.has(strain.id)) {
+                const art = new THREE.CanvasTexture(seedPackets.front(strain));
+                art.colorSpace = THREE.SRGBColorSpace;
+                art.anisotropy = 4;
+                fronts.set(strain.id, new THREE.MeshStandardMaterial({
+                    map: art, emissive: 0xffffff, emissiveMap: art, emissiveIntensity: .34, roughness: .74
+                }));
+            }
+            const cover = new THREE.Mesh(coverSize, fronts.get(strain.id));
+            cover.position.z = .026;
+            packet.add(cover);
         }
     }
     for (const side of [-1, 1]) {
@@ -311,13 +504,13 @@ function vaultRoom() {
 }
 
 function bottle(parent, x, y, z, color, height = .36) {
-    cylinder(parent, material(color, .14, .42), x, y + height * .46, z, .092, .096, height * .92);
+    cylinder(parent, material(color, .12, .35), x, y + height * .46, z, .092, .096, height * .92);
     cylinder(parent, material(0xe2d6b9), x, y + height * .45, z, .098, .098, height * .34);
-    cylinder(parent, charcoal, x, y + height * .96, z, .055, .06, height * .13);
+    cylinder(parent, darkMat, x, y + height * .96, z, .055, .06, height * .13);
 }
 
 function shopRoom() {
-    const view = stage(0x40332b, 0xffbc79, [0, 1.56, -.2], 6.28);
+    const view = stage(0x40332b, 0xffbc79, [0, 1.55, -.2], 6.22, 'shop');
     const { root, scene } = view;
     const bulbs = new THREE.PointLight(0xffc075, 24, 8);
     bulbs.position.set(-1.35, 2.9, .9);
@@ -334,8 +527,9 @@ function shopRoom() {
                 } else {
                     const color = [0x9d8053, 0x596653, 0x4c6e72, 0x846447][(i + row) % 4];
                     const height = .32 + ((i + row) % 3) * .085;
-                    box(rack, material(color), x, y + .04 + height / 2, .045, .34, height, .29);
-                    box(rack, material(0xcdb28a), x, y + height * .65, .195, .22, .053, .009);
+                    softBox(rack, material(color), x, y + .04 + height / 2, .045, .34, height, .29);
+                    const supplies = ['LED', 'COCO', 'FILT', 'MIX'];
+                    packaging(rack, x, y + .04 + height / 2, .191, .282, height * .7, supplies[i % 4], '#725540');
                 }
             }
             box(rack, amber, 0, y - .055, .434, 2.76, .018, .018);
@@ -343,14 +537,15 @@ function shopRoom() {
     }
     box(root, wood, .37, .48, .84, 2.95, .96, .97);
     for (let i = 0; i < 13; i++) box(root, i % 2 ? oak : wood, -.96 + i * .221, .51, 1.333, .202, .87, .043);
-    box(root, oak, .37, .99, .84, 3.09, .13, 1.08);
+    softBox(root, oak, .37, .99, .84, 3.09, .13, 1.08);
+    box(root, material(0x27221a), .37, .11, 1.34, 2.9, .13, .07);
     sign(root, .37, .54, 1.36, 1.2, .32, 'U BOBA', 'PĚSTITELSKÉ POTŘEBY', '#ffd193');
     box(root, charcoal, .83, 1.099, .86, .42, .095, .34);
     box(root, steel, .83, 1.255, .86, .079, .24, .082);
     const terminal = box(root, charcoal, .83, 1.4, .86, .42, .245, .058);
     terminal.rotation.x = -.24;
     const demo = planter(root, -1.98, .76, .3);
-    foliage(demo, material(0x2d8065), 0, .62, 0, .64, 140);
+    decorPlant(demo, 0x315c40, .62, .72, 140);
     for (const x of [-1.45, 1.46]) {
         tube(root, charcoal, [x, 4.2, .31], [x, 2.95, .31], .021);
         cylinder(root, charcoal, x, 2.94, .31, .1, .28, .22);
@@ -361,7 +556,10 @@ function shopRoom() {
 
 function dryingRoom() {
     const view = stage(0x2b3544, 0x94a7ff, [0, 1.55, -.12], 5.92);
-    const { root } = view;
+    const { root, scene } = view;
+    const benchLight = new THREE.PointLight(0xffe1af, 12, 4.1);
+    benchLight.position.set(1.69, 2.4, .29);
+    scene.add(benchLight);
     const levels = [.43, 1.01, 1.59, 2.17];
     const rack = shelf(root, -.53, -.27, 2.72, 2.84, 1.48, []);
     const batches = [];
@@ -387,7 +585,13 @@ function dryingRoom() {
     box(root, violet, -.53, 2.793, .38, 2.56, .02, .038);
     sign(root, -.53, 2.87, .498, 1.44, .22, 'SUŠÁRNA', 'SUŠENÍ A ZRÁNÍ', '#c9baff');
     box(root, charcoal, 1.63, .58, -.48, 1.29, 1.15, .79);
-    box(root, steel, 1.63, 1.18, -.48, 1.38, .076, .86);
+    softBox(root, oak, 1.63, 1.18, -.48, 1.38, .095, .86);
+    for (let i = 0; i < 3; i++) {
+        const y = .30 + i * .25;
+        box(root, steel, 1.63, y, -.066, .99, .216, .035);
+        softBox(root, charcoal, 1.63, y, -.035, .27, .042, .075);
+    }
+    sign(root, 1.62, 1.98, -1.98, 1.27, .36, 'ZRÁNÍ', 'SKLAD', '#e1c29b');
     const jars = [];
     const glass = new THREE.MeshPhysicalMaterial({
         color: 0x92a4b2, transparent: true, opacity: .35, roughness: .25, metalness: .16, depthWrite: false
@@ -397,7 +601,9 @@ function dryingRoom() {
         const contents = cylinder(jar, material(0x839153), 0, .121, 0, .103, .105, .205);
         const jarGlass = cylinder(jar, glass, 0, .19, 0, .12, .126, .36);
         jarGlass.castShadow = false;
-        cylinder(jar, steel, 0, .376, 0, .124, .124, .047);
+        cylinder(jar, material(0x958153, .32, .42), 0, .376, 0, .124, .124, .047, 30);
+        const label = packaging(jar, 0, .18, .12, .12, .083, 'LAB', '#4b5263');
+        label.castShadow = false;
         jars.push(contents);
     }
     view.update = ({ drying, filled }) => {
@@ -408,22 +614,28 @@ function dryingRoom() {
 }
 
 function clubRoom() {
-    const view = stage(0x352a44, 0xcd9aff, [0, 1.46, -.2], 6.15);
+    const view = stage(0x352a44, 0xcd9aff, [0, 1.44, -.2], 6.07, 'club');
     const { root, scene } = view;
     const lamp = new THREE.PointLight(0xffc079, 19, 6);
     lamp.position.set(-2.1, 2.6, .57);
     scene.add(lamp);
-    const velvet = material(0x254b4c, .03, .93);
-    const cushion = material(0x356564, .02, .87);
-    box(root, material(0x4e374b), -.45, .015, .65, 3.39, .04, 1.89);
+    const velvet = textiles(0x38604d);
+    const cushion = textiles(0x517663);
+    box(root, textiles(0x7a4d49), -.45, .015, .65, 3.39, .04, 1.89);
+    for (const edge of [-1, 1]) {
+        box(root, textiles(0x9e7855), -.45, .038, .65 + edge * .84, 3.21, .005, .022);
+        box(root, textiles(0x9e7855), -.45 + edge * 1.58, .038, .65, .022, .005, 1.69);
+    }
     box(root, charcoal, -1.06, .18, -.71, 3.17, .26, 1.08);
-    box(root, velvet, -1.06, .82, -1.095, 3.27, .87, .38);
+    softBox(root, velvet, -1.06, .82, -1.095, 3.27, .87, .38);
     for (let i = 0; i < 3; i++) {
         const x = -2.06 + i;
-        box(root, cushion, x, .43, -.53, .96, .2, .71);
-        box(root, velvet, x, .86, -.875, .95, .66, .2);
+        softBox(root, cushion, x, .43, -.53, .96, .2, .71);
+        softBox(root, velvet, x, .86, -.875, .95, .66, .2);
     }
-    for (const x of [-2.62, .5]) box(root, velvet, x, .54, -.6, .33, .6, 1.02);
+    for (const x of [-2.62, .5]) softBox(root, velvet, x, .54, -.6, .33, .6, 1.02);
+    softBox(root, textiles(0xb38951), -1.95, .70, -.63, .42, .39, .145).rotation.z = -.22;
+    softBox(root, textiles(0x784c4e), -.20, .70, -.64, .42, .39, .16).rotation.z = .21;
     cylinder(root, steel, -.69, .32, .68, .09, .23, .63);
     cylinder(root, oak, -.69, .65, .68, .63, .64, .075, 48);
     cylinder(root, material(0xe1bfb0), -.84, .761, .72, .084, .071, .14);
@@ -439,9 +651,10 @@ function clubRoom() {
         }
     }
     const plant = planter(root, 2.16, .55, .34);
-    foliage(plant, material(0x4c946c), 0, .62, 0, .86, 95);
+    decorPlant(plant, 0x40754f, .62, .94, 95);
     cylinder(root, steel, -2.94, .98, -.53, .03, .034, 1.95);
-    cylinder(root, amber, -2.94, 2.02, -.53, .19, .31, .33);
+    cylinder(root, textured(0xc18c56, 'cloth'), -2.94, 2.02, -.53, .19, .31, .33, 36);
+    cylinder(root, amber, -2.94, 1.85, -.53, .26, .26, .022, 36);
     return view;
 }
 
@@ -518,7 +731,7 @@ function show({ detail: { name, data } }) {
         }
     }
     if (!views.has(name)) {
-        views.set(name, { ...build[name](), yaw: .16, pitch: .11, data: '' });
+        views.set(name, { ...build[name](data), yaw: .19, pitch: .17, data: '' });
     }
     const view = views.get(name);
     if (visible?.view !== view) {
@@ -550,14 +763,28 @@ function orbit(x, y) {
 canvas.addEventListener('pointerdown', event => {
     if (!visible || !event.isPrimary || event.button !== 0) return;
     canvas.setPointerCapture(event.pointerId);
-    drag = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    drag = { id: event.pointerId, x: event.clientX, y: event.clientY, distance: 0 };
     visible.viewport.dataset.viewing = '';
 });
 canvas.addEventListener('pointermove', event => {
     if (drag?.id !== event.pointerId) return;
+    drag.distance += Math.hypot(drag.x - event.clientX, drag.y - event.clientY);
     orbit((drag.x - event.clientX) * .0045, (event.clientY - drag.y) * .0045);
     drag.x = event.clientX;
     drag.y = event.clientY;
+});
+const packetRay = new THREE.Raycaster();
+canvas.addEventListener('pointerup', event => {
+    const bags = visible?.view.seedBags;
+    if (!bags?.length || drag?.id !== event.pointerId || drag.distance > 6) return;
+    const bounds = canvas.getBoundingClientRect();
+    const point = new THREE.Vector2(
+        (event.clientX - bounds.left) / bounds.width * 2 - 1,
+        1 - (event.clientY - bounds.top) / bounds.height * 2
+    );
+    packetRay.setFromCamera(point, camera);
+    const packet = packetRay.intersectObjects(bags, false)[0];
+    if (packet) window.dispatchEvent(new CustomEvent('homegrow:seed-detail', { detail: packet.object.userData.seed }));
 });
 canvas.addEventListener('lostpointercapture', event => {
     if (drag?.id !== event.pointerId) return;
@@ -572,8 +799,8 @@ canvas.addEventListener('keydown', event => {
 });
 document.addEventListener('click', event => {
     if (!event.target.closest('.studio-camera-reset') || !visible) return;
-    visible.view.yaw = .16;
-    visible.view.pitch = .11;
+    visible.view.yaw = .19;
+    visible.view.pitch = .17;
     scheduleFrame();
 });
 canvas.addEventListener('webglcontextlost', () => {
