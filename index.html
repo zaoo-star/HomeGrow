@@ -385,6 +385,9 @@
                 <div id="pot-detail-card" class="card-glass card-highlight"></div>
                 <div id="dose-panel" class="card-glass dose-panel" hidden>
                     <div class="dose-title">Dávkování</div>
+                    <label for="feed-mix">Druh hnojiva</label>
+                    <select id="feed-mix" class="object-inspect"></select>
+                    <p id="feed-description" class="dose-preview"></p>
                     <div class="dose-row">
                         <label for="dose-water">💧 Voda</label>
                         <input type="range" id="dose-water" min="5" max="50" step="1" value="34">
@@ -1362,7 +1365,22 @@ function recordOperatingCost(key, amount) {
 function doseWater() { return Math.round(state.dose?.water ?? 34); }
 function doseFeed() { return Math.round(state.dose?.feed ?? 100); }
 function waterCost(amount) { return Math.max(1, Math.round(supplyPrice('water') * amount / 34)); }
-function feedCost(dose) { return Math.max(1, Math.round(supplyPrice('nutrients') * dose / 100)); }
+const feedMixes = {
+    base: {name:'Univerzální směs', info:'Stejný účinek v každé fázi.', gain:38, cost:1},
+    veg: {name:'Růstová směs', info:'Vyšší účinek během vegetace.', phase:'veg', gain:46, cost:1.12},
+    bloom: {name:'Květová směs', info:'Vyšší účinek během kvetení.', phase:'bloom', gain:48, cost:1.2},
+    bio: {name:'Jemná bio výživa', info:'Levnější dávka s menším přírůstkem živin.', gain:20, cost:.68}
+};
+function selectedMix() {
+    return Object.hasOwn(feedMixes, state.dose?.mix) ? feedMixes[state.dose.mix] : feedMixes.base;
+}
+function nutrientsAfterFeed(pot, dose) {
+    const mix = selectedMix();
+    const phase = pot.isFlowering ? 'bloom' : 'veg';
+    const gain = mix.phase && mix.phase !== phase ? 28 : mix.gain;
+    return Math.min(100, pot.nutrients + gain * dose / 100);
+}
+function feedCost(dose) { return Math.max(1, Math.round(supplyPrice('nutrients') * selectedMix().cost * dose / 100)); }
 function payDose(supply, label, price) {
     if (state.cash < price) {
         AudioFX.play('warn');
@@ -1381,27 +1399,32 @@ function renderDosePanel(pot) {
     panel.hidden = !show;
     if (!show) return;
     const w = document.getElementById('dose-water'), f = document.getElementById('dose-feed');
+    const type = document.getElementById('feed-mix');
     if (!panel.dataset.ready) {
         panel.dataset.ready = '1';
+        for (const [key, mix] of Object.entries(feedMixes)) type.add(new Option(mix.name, key));
+        type.onchange = () => { (state.dose ??= {}).mix = type.value; renderGrowTab(); saveGame(); };
         const onInput = () => {
-            state.dose = { water: +w.value, feed: +f.value };
+            state.dose = { ...state.dose, water: +w.value, feed: +f.value };
             renderGrowTab();
         };
         w.addEventListener('input', onInput); f.addEventListener('input', onInput);
         w.addEventListener('change', () => saveGame()); f.addEventListener('change', () => saveGame());
     }
+    type.value = Object.hasOwn(feedMixes, state.dose?.mix) ? state.dose.mix : 'base';
+    document.getElementById('feed-description').textContent = selectedMix().info;
     if (document.activeElement !== w) w.value = doseWater();
     if (document.activeElement !== f) f.value = doseFeed();
     const wa = doseWater(), fd = doseFeed();
     document.getElementById('dose-water-val').textContent = `+${wa} %`;
     document.getElementById('dose-feed-val').textContent = `${fd} %`;
     const wAfter = Math.min(100, Math.round(pot.water + wa));
-    const nAfter = Math.min(100, Math.round(pot.nutrients + 38 * fd / 100));
+    const nAfter = nutrientsAfterFeed(pot, fd);
     const wWarn = wAfter > 80 ? ' ⚠️ přelití!' : '';
     const nWarn = nAfter > 88 ? ' ⚠️ přehnojení!' : '';
     document.getElementById('dose-preview').innerHTML =
         `Po zalití: voda ${Math.round(pot.water)} → <b>${wAfter} %</b>${wWarn}<br>` +
-        `Po hnojení: živiny ${Math.round(pot.nutrients)} → <b>${nAfter} %</b>${nWarn}`;
+        `Po hnojení: živiny ${Math.round(pot.nutrients)} → <b>${Math.round(nAfter)} %</b>${nWarn}`;
 }
 
 function payForSupply(supply, label) {
@@ -1921,7 +1944,7 @@ function feedPot(idx) {
     const price = feedCost(dose);
     if (!payDose('nutrients', 'hnojivo', price)) return;
     originOf(p).cost += price;
-    p.nutrients = Math.min(100, p.nutrients + 38 * dose / 100);
+    p.nutrients = nutrientsAfterFeed(p, dose);
     p.water = Math.min(100, p.water + 10 * dose / 100);
     triggerDropletFx('feed');
     if (p.nutrients > 88) {
