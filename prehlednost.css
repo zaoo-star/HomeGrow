@@ -47,3 +47,14 @@
 .dose-row span { text-align: right; color: #a3e635; }
 .dose-preview { font-size: 10.5px; line-height: 1.45; color: #94a3b8; margin: 0; }
 .dose-preview b { color: #ecfdf5; }
+
+/* Přepínač stanů */
+.tent-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.tent-chip { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 7px 10px; border-radius: 10px;
+  border: 1px solid #70816e55; background: #0f1a15; color: #cbd5c0; font-size: 12px; font-weight: 800; text-align: left; min-height: 44px; }
+.tent-chip small { font-size: 9.5px; font-weight: 600; color: #94a3b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.tent-chip.is-active { border-color: #a3e635; background: #1c2b17; color: #ecfccb; box-shadow: 0 0 0 1px #a3e63555; }
+.tent-chip-buy { border-style: dashed; color: #a3e635; }
+.tent-need { color: #fbbf24; font-weight: 800; }
+.gear-tent-note { margin: 4px 2px 2px; font-size: 10.5px; color: #94a3b8; }
+.gear-tent-note:empty { display: none; }

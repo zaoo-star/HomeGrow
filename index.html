@@ -330,6 +330,7 @@
                     <span>Skrýt scénu</span>
                 </button>
             </header>
+            <div class="tent-switch"></div>
             <div id="next-step" class="next-step"></div>
             <div class="studio-frame">
                 <div class="studio-heading">
@@ -569,6 +570,8 @@
             </div>
 
             <div class="room-content">
+                <div class="tent-switch"></div>
+                <p id="gear-tent-note" class="gear-tent-note"></p>
                 <div id="gear-categories-list" class="flex flex-col gap-2"></div>
             </div>
         </section>
@@ -1553,6 +1556,7 @@ function switchTab(tab) {
 
 function renderAll() {
     updateHeaderHUD();
+    try { renderTentSwitch(); } catch (e) { console.warn(e); }
     if (activeTab === 'grow') renderGrowTab();
     if (activeTab === 'seeds') renderSeedsTab();
     if (activeTab === 'gear') renderGearTab();
@@ -1611,6 +1615,7 @@ function renderNextStep(tent) {
     else if (jarG >= 2) tip = '💼 Máš úrodu ve sklenici – prodej ji ve Firmičce.';
     else if (pots.some(p => !p.strainId) && seeds > 0) tip = '🌱 Máš volný květináč a semínko – zasaď.';
     else if (pots.some(p => !p.strainId)) tip = '🛒 Kup semínko v záložce Semínka.';
+    else if (hasSecondTent() && tentNeeds(state.tentSlots[otherTentIdx()])) tip = `⛺ Stan ${otherTentIdx() + 1} potřebuje pozornost (${tentNeeds(state.tentSlots[otherTentIdx()])}) – přepni se na něj.`;
     else tip = '✅ Vše v pořádku – rostlina roste, vrať se později.';
     el.textContent = tip;
 }
@@ -2817,11 +2822,103 @@ function advanceSimulationSeconds(dtSec, silent = false) {
     return report;
 }
 
-function simulateGrowInterval(dtSec, silent) {
+// ===== DVA STANY =====
+// Aktivní stan žije přímo ve `state` (kvůli zbytku hry), druhý je uložený v state.tentSlots.
+const TENT_GEAR_KEYS = ['tent', 'light', 'air', 'pot', 'climate'];
+const TENT_FIELDS = ['lightCycle', 'pots', 'selectedPot', 'temp', 'humidity', 'moldRisk', 'odor', 'watts'];
+const SECOND_TENT_COST = 2500;
+
+function emptyPot(i) {
+    return { id: i, strainId: null, progress: 0, isFlowering: false, stretchDone: false, heightCm: 0,
+        lightBurn: false, hasMold: false, water: 70, nutrients: 60, health: 100, overwatered: false, overfed: false };
+}
+function newTentData() {
+    return { gear: { tent: 0, light: 0, air: 0, pot: 0, climate: 0 }, lightCycle: '18/6',
+        pots: Array.from({ length: 4 }, (_, i) => emptyPot(i)), selectedPot: 0,
+        temp: 22.5, humidity: 55, moldRisk: 0, odor: 0, watts: 64 };
+}
+function extractTent() {
+    const t = { gear: {} };
+    TENT_GEAR_KEYS.forEach(k => { t.gear[k] = state.gear[k] || 0; });
+    TENT_FIELDS.forEach(k => { t[k] = state[k]; });
+    return t;
+}
+function applyTent(t) {
+    TENT_GEAR_KEYS.forEach(k => { state.gear[k] = t.gear?.[k] || 0; });
+    TENT_FIELDS.forEach(k => { if (t[k] !== undefined) state[k] = t[k]; });
+}
+function activeTentIdx() { return state.activeTent || 0; }
+function otherTentIdx() { return activeTentIdx() === 0 ? 1 : 0; }
+function hasSecondTent() { return !!(state.tentSlots && state.tentSlots[otherTentIdx()]); }
+// Spustí fn nad druhým (neaktivním) stanem a pak vrátí aktivní stan zpátky.
+function withOtherTent(fn) {
+    if (!hasSecondTent()) return null;
+    const other = otherTentIdx();
+    const mine = extractTent();
+    applyTent(state.tentSlots[other]);
+    let res;
+    try { res = fn(); } finally {
+        state.tentSlots[other] = extractTent();
+        applyTent(mine);
+    }
+    return res;
+}
+function switchTent(i) {
+    if (i === activeTentIdx() || !state.tentSlots?.[i]) return;
+    (state.tentSlots ??= [])[activeTentIdx()] = extractTent();
+    applyTent(state.tentSlots[i]);
+    state.tentSlots[i] = null;
+    state.activeTent = i;
+    AudioFX.play('switch');
+    renderAll();
+    saveGame();
+}
+function buySecondTent() {
+    if (hasSecondTent()) return;
+    if (state.cash < SECOND_TENT_COST) {
+        AudioFX.play('warn');
+        showToast(`Na druhý stan potřebuješ ${formatMoney(SECOND_TENT_COST)}.`);
+        return;
+    }
+    state.cash -= SECOND_TENT_COST;
+    state.tentSlots = [null, null];
+    state.activeTent = state.activeTent || 0;
+    state.tentSlots[otherTentIdx()] = newTentData();
+    AudioFX.play('coin');
+    showToast('⛺ Druhý stan je postavený! Přepni se na něj nahoře.');
+    switchTent(otherTentIdx());
+}
+function tentNeeds(t) {
+    const cap = GROWSHOP_CATEGORIES[0].tiers[t.gear?.tent || 0].pots;
+    const pots = (t.pots || []).slice(0, cap).filter(p => p.strainId);
+    if (pots.some(p => p.progress >= 100)) return 'sklizeň';
+    if (pots.some(p => p.water < 30)) return 'voda';
+    if (pots.some(p => p.nutrients < 30)) return 'živiny';
+    if (t.lightCycle === '18/6' && pots.some(p => getStrain(p.strainId).cat !== 'auto' && !p.isFlowering && p.progress >= 41.9)) return 'světlo';
+    return '';
+}
+function renderTentSwitch() {
+    const tiers = GROWSHOP_CATEGORIES[0].tiers;
+    const act = activeTentIdx();
+    const data = [0, 1].map(i => i === act ? extractTent() : state.tentSlots?.[i]);
+    const html = [0, 1].map(i => {
+        const t = data[i];
+        if (!t) return `<button type="button" class="tent-chip tent-chip-buy" onclick="buySecondTent()">+ Druhý stan<small>${formatMoney(SECOND_TENT_COST)}</small></button>`;
+        const need = i !== act ? tentNeeds(t) : '';
+        return `<button type="button" class="tent-chip ${i === act ? 'is-active' : ''}" onclick="switchTent(${i})">
+            ⛺ Stan ${i + 1}${need ? ` <span class="tent-need">• ${need}</span>` : ''}<small>${tiers[t.gear?.tent || 0].name}</small></button>`;
+    }).join('');
+    document.querySelectorAll('.tent-switch').forEach(el => { el.innerHTML = html; });
+    const note = document.getElementById('gear-tent-note');
+    if (note) note.textContent = hasSecondTent()
+        ? `Stan, světlo, vzduch, květináče a klima kupuješ do Stanu ${act + 1}. Hnojiva a sušárna jsou společné.` : '';
+}
+
+function simulateGrowInterval(dtSec, silent, secondary = false, priorOverride = 0) {
     const dtHours = dtSec / 3600;
-    const priorHours = growSystems().hours;
-    tickGrowSystems(dtHours, silent);
-    const incident = growSystems().incident?.kind;
+    const priorHours = secondary ? priorOverride : growSystems().hours;
+    if (!secondary) tickGrowSystems(dtHours, silent);
+    const incident = secondary ? undefined : growSystems().incident?.kind; // poruchy jen v aktivním stanu
     const ventilation = incident === 'fan' ? .25 : 1;
 
     const todayStr = new Date().toDateString();
@@ -2838,7 +2935,7 @@ function simulateGrowInterval(dtSec, silent) {
     const harvestEq = getGear('harvest');
 
     const dailyPower = calcWattsAndDailyCost();
-    const powerSpent = Math.min(Math.max(0, state.cash), dailyPower * dtHours / 24);
+    let powerSpent = Math.min(Math.max(0, state.cash), dailyPower * dtHours / 24);
     state.cash -= powerSpent;
     recordOperatingCost('electricity', powerSpent);
     const occupied = state.pots.filter(p => p.strainId);
@@ -2942,7 +3039,23 @@ function simulateGrowInterval(dtSec, silent) {
     }
 
     state.odor = Math.min(100, Math.round(rawOdor * (1 - air.odorRed * ventilation)));
+    if (secondary) return { dtHours, powerSpent, readyList, netsDone: 0, jarsUp: 0 };
+
+    // Druhý stan roste souběžně
+    let otherOdor = 0;
+    const otherRep = withOtherTent(() => {
+        const rep = simulateGrowInterval(dtSec, silent, true, priorHours);
+        otherOdor = state.odor;
+        return rep;
+    });
+    if (otherRep) {
+        powerSpent += otherRep.powerSpent;
+        readyList.push(...otherRep.readyList.map(n => n + ' (Stan ' + (otherTentIdx() + 1) + ')'));
+    }
+    const ownOdor = state.odor;
+    state.odor = Math.min(100, ownOdor + otherOdor); // soused cítí oba stany
     tickRadar(dtHours, silent);
+    state.odor = ownOdor;
 
     let netsDone = 0;
     const dryPerHour = (100 / 6) * harvestEq.dryMult;
@@ -3018,7 +3131,7 @@ function updateHeaderHUD() {
     const hh = String(now.getHours()).padStart(2, '0');
     const mm = String(now.getMinutes()).padStart(2, '0');
     const ss = String(now.getSeconds()).padStart(2, '0');
-    const dailyPower = calcWattsAndDailyCost();
+    const dailyPower = calcWattsAndDailyCost() + (withOtherTent(() => calcWattsAndDailyCost()) || 0);
 
     document.getElementById('hud-real-clock').textContent = `${dayName} ${dStr} · ${hh}:${mm}:${ss}`;
     document.getElementById('hud-power-cost').textContent = `−${dailyPower} Kč/24 h`;
