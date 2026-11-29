@@ -2,25 +2,11 @@
 <html lang="cs">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>HOME GROW: Botanical Lab</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="./vendor/homegrow-utilities.css">
     <style>
-        /* =====================================================================
-           HOME GROW: BOTANICAL LAB — DARK GLASSMORPHISM & CUSTOM STUDIO CSS
-           ===================================================================== */
-        :root {
-            --bg-void: #020504;
-            --bg-app: #060b09;
-            --panel-card: rgba(12, 22, 18, 0.90);
-            --panel-sub: rgba(7, 14, 11, 0.95);
-            --border-dim: rgba(52, 211, 153, 0.16);
-            --border-hi: rgba(52, 211, 153, 0.42);
-            --text-main: #ecfdf5;
-            --text-mint: #a7f3d0;
-            --text-muted: #94a3b8;
-        }
-
+        /* Základní rozložení a překryvy 3D scény */
         * {
             box-sizing: border-box;
             -webkit-tap-highlight-color: transparent;
@@ -34,7 +20,6 @@
             height: 100%;
             background-color: var(--bg-void);
             color: var(--text-main);
-            font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             overflow: hidden;
         }
 
@@ -49,49 +34,15 @@
             font-variant-numeric: tabular-nums;
         }
 
-        /* Mobilní rámeček aplikace s plnou adaptivitou */
         #app-shell {
             width: 100%;
-            max-width: 680px;
             height: 100dvh;
-            background-color: var(--bg-app);
-            background-image:
-                radial-gradient(circle at 50% 0%, rgba(16, 185, 129, 0.16) 0%, transparent 52%),
-                radial-gradient(circle at 90% 95%, rgba(6, 182, 212, 0.10) 0%, transparent 45%);
-            display: flex;
-            flex-direction: column;
-            position: relative;
             overflow: hidden;
-            border-left: 1px solid var(--border-dim);
-            border-right: 1px solid var(--border-dim);
-            box-shadow: 0 0 80px rgba(0, 0, 0, 0.95);
-        }
-
-        .glass-header {
-            background: linear-gradient(180deg, rgba(18, 31, 25, 0.97) 0%, rgba(8, 15, 12, 0.96) 100%);
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
-            border-bottom: 1px solid var(--border-hi);
-            flex-shrink: 0;
-            z-index: 20;
-        }
-
-        .tele-tile {
-            background: linear-gradient(180deg, rgba(16, 28, 23, 0.92) 0%, rgba(8, 15, 12, 0.96) 100%);
-            border: 1px solid var(--border-dim);
-            border-radius: 9px;
-            padding: 4px 7px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 4px;
         }
 
         #main-scroll {
-            flex: 1;
             overflow-y: auto;
             overflow-x: hidden;
-            padding: 8px 10px 24px;
             -webkit-overflow-scrolling: touch;
         }
 
@@ -100,51 +51,15 @@
         }
 
         #main-scroll::-webkit-scrollbar-thumb {
-            background: rgba(52, 211, 153, 0.25);
+            background: #59664d;
             border-radius: 999px;
-        }
-
-        .card-glass {
-            background: var(--panel-card);
-            border: 1px solid var(--border-dim);
-            border-radius: 14px;
-            padding: 10px;
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.05);
-        }
-
-        .card-highlight {
-            background: linear-gradient(165deg, rgba(21, 38, 31, 0.95) 0%, rgba(10, 19, 15, 0.95) 100%);
-            border-color: var(--border-hi);
-        }
-
-        .sub-panel {
-            background: var(--panel-sub);
-            border: 1px solid rgba(52, 211, 153, 0.14);
-            border-radius: 11px;
-            padding: 8px 10px;
-        }
-
-        /* Prostorová scéna se záložním obrázkem */
-        .studio-frame {
-            background-color: #040706;
-            border: 1px solid var(--border-hi);
-            border-radius: 15px;
-            overflow: hidden;
-            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.78);
         }
 
         .studio-viewport {
             position: relative;
             width: 100%;
-            aspect-ratio: 16 / 11;
-            max-height: 390px;
             background: #040807;
             overflow: hidden;
-        }
-
-        .studio-viewport:not([data-studio="grow"]) {
-            aspect-ratio: 16 / 10;
-            max-height: 340px;
         }
 
         .studio-canvas {
@@ -294,54 +209,10 @@
             100% { opacity: 0; transform: translateY(-28px) scale(1.2); }
         }
 
-        .live-dot {
-            width: 6px;
-            height: 6px;
-            border-radius: 999px;
-            background-color: #34d399;
-            box-shadow: 0 0 8px #34d399;
-            animation: pulseLive 2s infinite;
-        }
-
-        @keyframes pulseLive {
-            0%, 100% { opacity: 1; transform: scale(1); }
-            50% { opacity: 0.35; transform: scale(0.75); }
-        }
-
-        .glass-nav {
-            background: linear-gradient(180deg, rgba(12, 20, 17, 0.97) 0%, rgba(6, 11, 9, 0.99) 100%);
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
-            border-top: 1px solid var(--border-hi);
-            flex-shrink: 0;
-            z-index: 20;
-        }
-
-        .nav-btn.is-active {
-            background: linear-gradient(180deg, rgba(16, 185, 129, 0.22) 0%, rgba(16, 185, 129, 0.10) 100%);
-            border-color: rgba(52, 211, 153, 0.45);
-            color: #34d399;
-        }
-
-        .slot-card.is-selected {
-            border-color: #34d399;
-            background: rgba(16, 185, 129, 0.18);
-            color: #ecfdf5;
-            box-shadow: 0 0 12px rgba(16, 185, 129, 0.22);
-        }
-
-        .filter-chip.is-active {
-            background: linear-gradient(180deg, #10b981, #059669);
-            color: #022015;
-            border-color: #34d399;
-        }
-
         .modal-backdrop {
             display: none;
             position: fixed;
             inset: 0;
-            background: rgba(2, 5, 4, 0.90);
-            backdrop-filter: blur(8px);
             z-index: 100;
             align-items: center;
             justify-content: center;
@@ -353,53 +224,46 @@
         }
 
         .toast-banner {
-            background: rgba(12, 24, 19, 0.97);
-            color: #ecfdf5;
-            border: 1px solid #34d399;
-            border-radius: 11px;
             padding: 8px 12px;
-            font-size: 11px;
             font-weight: 700;
             box-shadow: 0 8px 24px rgba(0, 0, 0, 0.85);
             text-align: center;
             transition: opacity 0.25s ease, transform 0.25s ease;
         }
     </style>
+    <link rel="stylesheet" href="./homegrow-ui.css">
 </head>
 <body>
 
 <div id="app-shell">
     <!-- HORNÍ TELEMETRICKÁ HLAVIČKA -->
     <header class="glass-header px-2.5 pt-2 pb-2">
-        <div class="flex items-center justify-between gap-1.5 mb-1.5">
-            <div class="flex items-center gap-2 min-w-0">
-                <div class="w-8 h-8 rounded-[9px] flex items-center justify-center flex-shrink-0 border border-emerald-300/50 shadow-md"
-                     style="background: radial-gradient(circle at 30% 25%, #34d399 0%, #065f46 72%, #022c22 100%);">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ecfdf5" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M12 22v-9"/>
-                        <path d="M12 13c-4 0-7-2.5-7-6 3.5 0 6 2 7 6z"/>
-                        <path d="M12 13c4 0 7-2.5 7-6-3.5 0-6 2-7 6z"/>
-                        <path d="M12 9c-2-3.5-1.5-6.5 0-8 1.5 1.5 2 4.5 0 8z"/>
+        <div class="header-bar">
+            <div class="game-brand mobile-brand">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M16 26V15m0 8c-6 0-10-4-10-10 6 0 10 4 10 10Zm0-5c6 0 10-4 10-10-6 0-10 4-10 10Z"/>
+                        <path d="M16 15c-3-3-3-7 0-10 3 3 3 7 0 10Z"/>
                     </svg>
-                </div>
-                <div class="min-w-0">
-                    <div class="flex items-center gap-1.5">
-                        <span class="text-[13px] font-extrabold tracking-tight text-emerald-50">HOME GROW</span>
-                        <span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-400/30">Botanical Lab</span>
-                        <span class="live-dot" title="Synchronizováno se skutečným časem"></span>
-                    </div>
-                    <div id="hud-real-clock" class="mono text-[10px] text-emerald-200 truncate mt-0.5">Načítám reálný čas...</div>
-                </div>
+                </span>
+                <span class="brand-text"><strong>HomeGrow</strong><small>Botanical Lab</small></span>
             </div>
-
-            <div class="flex items-center gap-1 flex-shrink-0">
-                <button type="button" onclick="openSaveModal()" class="text-[11px] font-bold px-2 py-1.5 rounded-lg bg-emerald-950/90 text-emerald-100 border border-emerald-400/25 active:scale-95 transition" title="Nastavení, nápověda a záloha">
-                    ⚙️
-                </button>
+            <div class="clock-readout">
+                <span class="live-dot" title="Synchronizováno se skutečným časem"></span>
+                <span class="clock-values mono">
+                    <span id="hud-real-clock">Načítám reálný čas…</span>
+                    <span id="hud-power-cost"></span>
+                </span>
             </div>
+            <button type="button" onclick="openSaveModal()" class="settings-button" aria-label="Nastavení a záloha">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
+                    <path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/>
+                </svg>
+                <span>Nastavení</span>
+            </button>
         </div>
 
-        <div class="grid grid-cols-3 gap-1.5">
+        <div class="telemetry" aria-label="Stav hry">
             <div class="tele-tile">
                 <span class="text-[8.5px] font-bold uppercase text-slate-400">Hotovost</span>
                 <span id="hud-cash" class="mono text-[11px] font-extrabold text-emerald-400">2 500 Kč</span>
@@ -430,19 +294,20 @@
     <!-- HLAVNÍ OBSAH -->
     <main id="main-scroll">
         <!-- 1. ZÁLOŽKA: PĚSTÍRNA -->
-        <section id="sec-grow" class="tab-section flex flex-col gap-2">
+        <section id="sec-grow" class="tab-section flex flex-col gap-2" aria-labelledby="title-grow">
+            <h1 class="room-title" id="title-grow">Pěstírna</h1>
             <div class="studio-frame">
-                <div class="flex items-center justify-between gap-2 px-2.5 py-2 bg-gradient-to-b from-emerald-950/90 to-slate-950/95 border-b border-emerald-400/20">
+                <div class="studio-heading">
                     <div class="min-w-0">
                         <div id="stage-tent-name" class="text-[12px] font-extrabold text-emerald-50 truncate">Skříň v komoře (60×60×140)</div>
                         <div id="stage-gear-line" class="text-[10px] text-slate-400 truncate">Úsporná zářivka CFL 65W • Plastový květináč 11L</div>
                     </div>
-                    <div class="flex items-center gap-0.5 bg-black/70 border border-emerald-400/25 rounded-lg p-0.5 flex-shrink-0">
+                    <div class="light-switch" role="group" aria-label="Světelný cyklus">
                         <button type="button" id="btn-cycle-veg" onclick="setLightCycle('18/6')" class="px-2 py-1 rounded-md text-[10px] font-extrabold transition">
-                            ☀️ 18/6
+                            18/6
                         </button>
                         <button type="button" id="btn-cycle-bloom" onclick="setLightCycle('12/12')" class="px-2 py-1 rounded-md text-[10px] font-extrabold transition">
-                            🌺 12/12
+                            12/12
                         </button>
                     </div>
                 </div>
@@ -473,38 +338,41 @@
                 </div>
             </div>
 
-            <!-- Výběr slotů 1-4 -->
-            <div id="next-step" class="rounded-xl px-3 py-2 text-[11px] font-bold bg-amber-500/10 text-amber-200 border border-amber-400/30"></div>
-            <div id="slots-selector" class="grid grid-cols-4 gap-1.5"></div>
+            <div class="grow-controls">
+                <!-- Výběr slotů 1-4 -->
+                <div id="next-step" class="next-step"></div>
+                <div id="slots-selector" class="grid grid-cols-4 gap-1.5" role="group" aria-label="Květináče"></div>
 
-            <!-- Detail vybrané rostliny -->
-            <div id="pot-detail-card" class="card-glass card-highlight"></div>
+                <!-- Detail vybrané rostliny -->
+                <div id="pot-detail-card" class="card-glass card-highlight"></div>
 
-            <!-- Klima & Riziko plísně -->
-            <div class="card-glass">
-                <div class="flex items-center justify-between gap-2 mb-1.5">
-                    <span class="text-[12px] font-extrabold text-emerald-50">🌡️ Klima stanu &amp; Riziko plísně</span>
-                    <span id="climate-badge" class="text-[9.5px] font-bold px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">
-                        ✓ Ideální podmínky
-                    </span>
-                </div>
-                <div class="flex items-center gap-2 mb-1.5">
-                    <span class="text-[10px] text-slate-400 whitespace-nowrap">Riziko plísně:</span>
-                    <div class="w-full h-2 bg-black/80 rounded-full overflow-hidden border border-white/10">
-                        <div id="mold-risk-bar" class="h-full rounded-full transition-all duration-300 bg-emerald-500" style="width:0%;"></div>
+                <!-- Klima & Riziko plísně -->
+                <div class="card-glass climate-card">
+                    <div class="flex items-center justify-between gap-2 mb-1.5">
+                        <span class="text-[12px] font-extrabold text-emerald-50">Klima stanu</span>
+                        <span id="climate-badge" class="text-[9.5px] font-bold px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">
+                            ✓ Ideální podmínky
+                        </span>
                     </div>
-                    <span id="mold-risk-val" class="mono text-[10px] font-extrabold text-emerald-400">0 %</span>
+                    <div class="flex items-center gap-2 mb-1.5">
+                        <span class="text-[10px] text-slate-400 whitespace-nowrap">Riziko plísně:</span>
+                        <div class="w-full h-2 bg-black/80 rounded-full overflow-hidden border border-white/10">
+                            <div id="mold-risk-bar" class="h-full rounded-full transition-all duration-300 bg-emerald-500" style="width:0%;"></div>
+                        </div>
+                        <span id="mold-risk-val" class="mono whitespace-nowrap text-[10px] font-extrabold text-emerald-400">0 %</span>
+                    </div>
+                    <p id="climate-note" class="text-[11px] text-slate-400 leading-snug"></p>
                 </div>
-                <p id="climate-note" class="text-[11px] text-slate-400 leading-snug"></p>
             </div>
         </section>
 
         <!-- 2. ZÁLOŽKA: SEMÍNKA -->
-        <section id="sec-seeds" class="tab-section hidden flex flex-col gap-2">
+        <section id="sec-seeds" class="tab-section hidden flex flex-col gap-2" aria-labelledby="title-seeds">
+            <h1 class="room-title" id="title-seeds">Semínka</h1>
             <div class="studio-frame">
-                <div class="flex items-center justify-between gap-2 px-2.5 py-2 bg-gradient-to-b from-emerald-950/90 to-slate-950/95 border-b border-emerald-400/20">
+                <div class="studio-heading">
                     <div>
-                        <div class="text-[12px] font-extrabold text-emerald-50">❄️ Seed Vault — Chladicí vitrína</div>
+                        <div class="text-[12px] font-extrabold text-emerald-50">Chladicí vitrína</div>
                         <div class="text-[10px] text-slate-400">15 odrůd • Reálný cyklus ~19 až 28 hodin</div>
                     </div>
                     <span class="mono text-[9.5px] font-bold px-2 py-0.5 rounded-md bg-cyan-500/15 text-cyan-300 border border-cyan-400/30">
@@ -541,11 +409,12 @@
         </section>
 
         <!-- 3. ZÁLOŽKA: OBCHOD (GROW SHOP) -->
-        <section id="sec-gear" class="tab-section hidden flex flex-col gap-2">
+        <section id="sec-gear" class="tab-section hidden flex flex-col gap-2" aria-labelledby="title-gear">
+            <h1 class="room-title" id="title-gear">Obchod</h1>
             <div class="studio-frame">
-                <div class="flex items-center justify-between gap-2 px-2.5 py-2 bg-gradient-to-b from-emerald-950/90 to-slate-950/95 border-b border-emerald-400/20">
+                <div class="studio-heading">
                     <div>
-                        <div class="text-[12px] font-extrabold text-emerald-50">🏪 GROW SHOP U BOBO — Výbava</div>
+                        <div class="text-[12px] font-extrabold text-emerald-50">Pěstitelské potřeby U Boba</div>
                         <div class="text-[10px] text-slate-400">7 kategorií techniky, substrátů a hnojiv</div>
                     </div>
                     <span class="text-[9.5px] font-bold px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">
@@ -567,11 +436,12 @@
         </section>
 
         <!-- 4. ZÁLOŽKA: SUŠÁRNA & ZAVAŘOVAČKY -->
-        <section id="sec-dry" class="tab-section hidden flex flex-col gap-2">
+        <section id="sec-dry" class="tab-section hidden flex flex-col gap-2" aria-labelledby="title-dry">
+            <h1 class="room-title" id="title-dry">Sušárna</h1>
             <div class="studio-frame">
-                <div class="flex items-center justify-between gap-2 px-2.5 py-2 bg-gradient-to-b from-emerald-950/90 to-slate-950/95 border-b border-emerald-400/20">
+                <div class="studio-heading">
                     <div>
-                        <div class="text-[12px] font-extrabold text-emerald-50">🕸️ Sušicí komora &amp; Zrání ve skle</div>
+                        <div class="text-[12px] font-extrabold text-emerald-50">Sušicí komora a zrání</div>
                         <div class="text-[10px] text-slate-400">Sušení na síti (~6 h) + Boveda 62% curing</div>
                     </div>
                     <span id="nets-cap-badge" class="mono text-[9.5px] font-bold px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300 border border-amber-400/30">
@@ -628,11 +498,12 @@
         </section>
 
         <!-- 5. ZÁLOŽKA: FIRMIČKA & REPUTACE -->
-        <section id="sec-biz" class="tab-section hidden flex flex-col gap-2">
+        <section id="sec-biz" class="tab-section hidden flex flex-col gap-2" aria-labelledby="title-biz">
+            <h1 class="room-title" id="title-biz">Firmička</h1>
             <div class="studio-frame">
-                <div class="flex items-center justify-between gap-2 px-2.5 py-2 bg-gradient-to-b from-emerald-950/90 to-slate-950/95 border-b border-emerald-400/20">
+                <div class="studio-heading">
                     <div>
-                        <div class="text-[12px] font-extrabold text-emerald-50">💼 Botanical Club &amp; Malá firmička</div>
+                        <div class="text-[12px] font-extrabold text-emerald-50">Botanical Club</div>
                         <div id="biz-tier-name" class="text-[10px] text-slate-400">Začínající domácí pěstitel</div>
                     </div>
                     <span id="biz-rep-badge" class="mono text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-purple-500/15 text-purple-300 border border-purple-400/35">
@@ -671,7 +542,7 @@
                 <div class="flex items-center justify-between mb-1.5">
                     <span class="text-[13px] font-extrabold text-emerald-50">📱 Živé poptávky od odběratelů</span>
                     <button type="button" onclick="requestNewOrder()" class="text-[10px] font-bold px-2.5 py-1 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 active:scale-95 transition">
-                        🔄 Nová poptávka
+                        Nová poptávka
                     </button>
                 </div>
                 <div id="orders-list" class="flex flex-col gap-2"></div>
@@ -687,75 +558,85 @@
         </section>
     </main>
 
-    <!-- SPODNÍ NAVIGACE -->
-    <nav class="glass-nav grid grid-cols-5 gap-1 px-2 pt-1.5 pb-2">
-        <button type="button" onclick="switchTab('grow')" data-tab="grow" class="nav-btn is-active relative flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl border border-transparent text-slate-400 min-h-[48px]">
-            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M7 20h10"/><path d="M10 20c5.5-2.5.8-6.4 3-10"/>
-                <path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z"/>
-                <path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"/>
-            </svg>
-            <span class="text-[10px] font-bold">Pěstírna</span>
-        </button>
+    <aside class="game-sidebar">
+        <div class="game-brand desktop-brand">
+            <span class="brand-mark" aria-hidden="true">
+                    <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M16 26V15m0 8c-6 0-10-4-10-10 6 0 10 4 10 10Zm0-5c6 0 10-4 10-10-6 0-10 4-10 10Z"/>
+                        <path d="M16 15c-3-3-3-7 0-10 3 3 3 7 0 10Z"/>
+                    </svg>
+                </span>
+                <span class="brand-text"><strong>HomeGrow</strong><small>Botanical Lab</small></span>
+        </div>
+        <nav class="glass-nav" aria-label="Místnosti">
+            <button type="button" onclick="switchTab('grow')" data-tab="grow" aria-current="page" class="nav-btn is-active">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M7 20h10"/><path d="M10 20c5.5-2.5.8-6.4 3-10"/>
+                    <path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z"/>
+                    <path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"/>
+                </svg>
+                <span class="nav-label">Pěstírna</span>
+            </button>
 
-        <button type="button" onclick="switchTab('seeds')" data-tab="seeds" class="nav-btn relative flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl border border-transparent text-slate-400 min-h-[48px]">
-            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 2C7.5 7 5 11.2 5 15a7 7 0 0 0 14 0c0-3.8-2.5-8-7-13z"/>
-                <path d="M12 10v11"/>
-            </svg>
-            <span class="text-[10px] font-bold">Semínka</span>
-        </button>
+            <button type="button" onclick="switchTab('seeds')" data-tab="seeds" class="nav-btn">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 2C7.5 7 5 11.2 5 15a7 7 0 0 0 14 0c0-3.8-2.5-8-7-13z"/>
+                    <path d="M12 10v11"/>
+                </svg>
+                <span class="nav-label">Semínka</span>
+            </button>
 
-        <button type="button" onclick="switchTab('gear')" data-tab="gear" class="nav-btn relative flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl border border-transparent text-slate-400 min-h-[48px]">
-            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/>
-                <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
-            </svg>
-            <span class="text-[10px] font-bold">Obchod</span>
-        </button>
+            <button type="button" onclick="switchTab('gear')" data-tab="gear" class="nav-btn">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/>
+                    <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+                </svg>
+                <span class="nav-label">Obchod</span>
+            </button>
 
-        <button type="button" onclick="switchTab('dry')" data-tab="dry" class="nav-btn relative flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl border border-transparent text-slate-400 min-h-[48px]">
-            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="6" y="6" width="12" height="15" rx="3"/><path d="M8 3h8v3H8z"/><path d="M12 11v6"/><path d="M9 14h6"/>
-            </svg>
-            <span class="text-[10px] font-bold">Sušárna</span>
-            <span id="dot-dry" class="hidden absolute top-1 right-3 w-2 h-2 rounded-full bg-amber-400 shadow"></span>
-        </button>
+            <button type="button" onclick="switchTab('dry')" data-tab="dry" class="nav-btn">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="6" y="6" width="12" height="15" rx="3"/><path d="M8 3h8v3H8z"/><path d="M12 11v6"/><path d="M9 14h6"/>
+                </svg>
+                <span class="nav-label">Sušárna</span>
+                <span id="dot-dry" class="hidden absolute top-1 right-3 w-2 h-2 rounded-full bg-amber-400 shadow"></span>
+            </button>
 
-        <button type="button" onclick="switchTab('biz')" data-tab="biz" class="nav-btn relative flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl border border-transparent text-slate-400 min-h-[48px]">
-            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
-                <polygon points="12 11 13.1 13.2 15.5 13.6 13.8 15.3 14.2 17.7 12 16.5 9.8 17.7 10.2 15.3 8.5 13.6 10.9 13.2 12 11"/>
-            </svg>
-            <span class="text-[10px] font-bold">Firmička</span>
-            <span id="dot-biz" class="hidden absolute top-1 right-3 w-2 h-2 rounded-full bg-amber-400 shadow"></span>
-        </button>
-    </nav>
+            <button type="button" onclick="switchTab('biz')" data-tab="biz" class="nav-btn">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                    <polygon points="12 11 13.1 13.2 15.5 13.6 13.8 15.3 14.2 17.7 12 16.5 9.8 17.7 10.2 15.3 8.5 13.6 10.9 13.2 12 11"/>
+                </svg>
+                <span class="nav-label">Firmička</span>
+                <span id="dot-biz" class="hidden absolute top-1 right-3 w-2 h-2 rounded-full bg-amber-400 shadow"></span>
+            </button>
+        </nav>
+    </aside>
 </div>
 
 <!-- TOAST NOTIFIKACE -->
 <div id="toast-container" class="fixed top-24 left-1/2 -translate-x-1/2 z-[95] flex flex-col items-center gap-1.5 pointer-events-none w-[90%] max-w-[360px]"></div>
 
 <!-- MODÁL: ZASAZENÍ SEMÍNKA -->
-<div id="modal-plant" class="modal-backdrop">
+<div id="modal-plant" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-plant-heading">
     <div class="card-glass w-full max-w-[420px] max-h-[85dvh] overflow-y-auto">
         <div class="flex items-center justify-between mb-2.5">
-            <span class="text-[13px] font-extrabold text-emerald-50">🌱 Zasadit semínko do květináče</span>
-            <button type="button" onclick="closeModal('modal-plant')" class="px-2 py-1 rounded-lg text-xs font-bold bg-white/10 text-slate-200">✕</button>
+            <span class="dialog-title" id="modal-plant-heading">Zasadit semínko do květináče</span>
+            <button type="button" onclick="closeModal('modal-plant')" aria-label="Zavřít dialog" class="px-2 py-1 rounded-lg text-xs font-bold bg-white/10 text-slate-200">✕</button>
         </div>
         <div id="modal-plant-list" class="flex flex-col gap-2"></div>
     </div>
 </div>
 
 <!-- MODÁL: OFFLINE SOUHRN -->
-<div id="modal-offline" class="modal-backdrop">
+<div id="modal-offline" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-offline-heading">
     <div class="card-glass w-full max-w-[420px] max-h-[85dvh] overflow-y-auto">
         <div class="flex items-center justify-between mb-2">
             <div>
-                <div class="text-[13px] font-extrabold text-emerald-50">⏱️ Souhrn za dobu nepřítomnosti</div>
+                <div class="dialog-title" id="modal-offline-heading">Souhrn za dobu nepřítomnosti</div>
                 <div id="offline-duration-lbl" class="mono text-[11px] font-bold text-emerald-400">Pryč: 0 m</div>
             </div>
-            <button type="button" onclick="closeModal('modal-offline')" class="px-2 py-1 rounded-lg text-xs font-bold bg-white/10 text-slate-200">✕</button>
+            <button type="button" onclick="closeModal('modal-offline')" aria-label="Zavřít dialog" class="px-2 py-1 rounded-lg text-xs font-bold bg-white/10 text-slate-200">✕</button>
         </div>
         <div id="offline-body" class="sub-panel mb-3 flex flex-col gap-1.5 text-xs"></div>
         <button type="button" onclick="closeModal('modal-offline')" class="w-full py-2.5 rounded-xl text-xs font-extrabold bg-emerald-500 text-emerald-950 active:scale-95 transition">
@@ -765,11 +646,11 @@
 </div>
 
 <!-- MODÁL: NASTAVENÍ, NÁPOVĚDA & ZÁLOHA -->
-<div id="modal-save" class="modal-backdrop">
+<div id="modal-save" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-save-heading">
     <div class="card-glass w-full max-w-[420px] max-h-[88dvh] overflow-y-auto flex flex-col gap-2.5">
         <div class="flex items-center justify-between">
-            <span class="text-[13px] font-extrabold text-emerald-50">⚙️ Nastavení &amp; Záloha</span>
-            <button type="button" onclick="closeModal('modal-save')" class="px-2 py-1 rounded-lg text-xs font-bold bg-white/10 text-slate-200">✕</button>
+            <span class="dialog-title" id="modal-save-heading">Nastavení &amp; Záloha</span>
+            <button type="button" onclick="closeModal('modal-save')" aria-label="Zavřít dialog" class="px-2 py-1 rounded-lg text-xs font-bold bg-white/10 text-slate-200">✕</button>
         </div>
 
         <div class="sub-panel text-[11px] text-slate-300 leading-relaxed flex flex-col gap-1">
@@ -798,7 +679,7 @@
             <button type="button" onclick="fastForwardHours(1)" class="flex-1 mono text-[11px] font-bold py-2 rounded-xl bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 active:scale-95 transition">+1h</button>
             <button type="button" onclick="fastForwardHours(6)" class="flex-1 mono text-[11px] font-bold py-2 rounded-xl bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 active:scale-95 transition">+6h</button>
         </div>
-        <textarea id="save-textarea" rows="2" placeholder="Kód uložené pozice..."
+        <textarea id="save-textarea" rows="2" aria-label="Kód uložené pozice" placeholder="Kód uložené pozice..."
                   class="w-full rounded-xl bg-black/80 text-emerald-300 border border-emerald-400/20 p-2 text-[11px] resize-none focus:outline-none focus:border-emerald-400"></textarea>
 
         <button type="button" id="btn-reset-save" onclick="confirmResetSave()" class="w-full py-2 rounded-xl text-xs font-bold bg-rose-500/20 text-rose-200 border border-rose-400/40 active:scale-95 transition">
@@ -808,10 +689,10 @@
 </div>
 
 <!-- MODÁL: UDÁLOST -->
-<div id="modal-event" class="modal-backdrop">
+<div id="modal-event" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="event-title">
     <div class="card-glass w-full max-w-[400px] text-center flex flex-col gap-2.5">
         <div id="event-emoji" class="text-3xl">👃</div>
-        <div id="event-title" class="text-[15px] font-extrabold text-emerald-50">Upozornění</div>
+        <div id="event-title" class="dialog-title">Upozornění</div>
         <p id="event-desc" class="text-xs text-slate-300 leading-relaxed"></p>
         <button type="button" onclick="closeModal('modal-event')" class="w-full py-2.5 rounded-xl text-xs font-extrabold bg-emerald-500 text-emerald-950 active:scale-95 transition">
             Rozumím
@@ -1290,6 +1171,7 @@ function fastForwardHours(hrs) {
 }
 
 function switchTab(tab) {
+    if (activeTab !== tab) document.getElementById('main-scroll').scrollTop = 0;
     activeTab = tab;
     AudioFX.play('switch');
     document.querySelectorAll('.tab-section').forEach(s => s.classList.add('hidden'));
@@ -1297,7 +1179,10 @@ function switchTab(tab) {
     if (targetSec) targetSec.classList.remove('hidden');
 
     document.querySelectorAll('.nav-btn').forEach(b => {
-        b.classList.toggle('is-active', b.dataset.tab === tab);
+        const selected = b.dataset.tab === tab;
+        b.classList.toggle('is-active', selected);
+        if (selected) b.setAttribute('aria-current', 'page');
+        else b.removeAttribute('aria-current');
     });
     renderAll();
 }
@@ -1328,7 +1213,7 @@ function renderNextStep(tent) {
     else if (pots.some(p => !p.strainId) && seeds > 0) tip = '🌱 Máš volný květináč a semínko – zasaď.';
     else if (pots.some(p => !p.strainId)) tip = '🛒 Kup semínko v záložce Semínka.';
     else tip = '✅ Vše v pořádku – rostlina roste, vrať se později.';
-    el.textContent = '👉 Co teď: ' + tip;
+    el.textContent = tip;
 }
 
 // 1. PĚSTÍRNA
@@ -1342,8 +1227,8 @@ function renderGrowTab() {
     document.getElementById('stage-gear-line').textContent = `${light.name} • ${potEq.name}`;
 
     const isBloom = state.lightCycle === '12/12';
-    document.getElementById('btn-cycle-veg').className = `px-2 py-1 rounded-md text-[10px] font-extrabold transition ${!isBloom ? 'bg-sky-400 text-slate-950 shadow' : 'text-slate-400'}`;
-    document.getElementById('btn-cycle-bloom').className = `px-2 py-1 rounded-md text-[10px] font-extrabold transition ${isBloom ? 'bg-orange-400 text-slate-950 shadow' : 'text-slate-400'}`;
+    document.getElementById('btn-cycle-veg').setAttribute('aria-pressed', String(!isBloom));
+    document.getElementById('btn-cycle-bloom').setAttribute('aria-pressed', String(isBloom));
 
     document.getElementById('probe-temp').textContent = `${state.temp.toFixed(1)}°C`;
     document.getElementById('probe-hum').textContent = `${Math.round(state.humidity)}% RH`;
@@ -1412,7 +1297,7 @@ function renderGrowTab() {
                 <p class="text-[11px] text-slate-400 mb-2.5">Zasaď semínko ze zásoby nebo si vyber novou odrůdu v Seed Vaultu.</p>
                 <div class="grid grid-cols-2 gap-2">
                     <button type="button" onclick="openPlantModal(${idx})" class="py-2 px-2.5 rounded-xl text-xs font-extrabold bg-emerald-500 text-emerald-950 active:scale-95 transition">
-                        🌱 Zasadit ze zásoby
+                        Zasadit ze zásoby
                     </button>
                     <button type="button" onclick="switchTab('seeds')" class="py-2 px-2.5 rounded-xl text-xs font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 active:scale-95 transition">
                         ❄️ Otevřít Semínka
@@ -1463,7 +1348,7 @@ function renderGrowTab() {
                 </div>
             </div>
 
-            <div class="grid grid-cols-3 gap-1.5 mb-2.5">
+            <div class="plant-meters grid grid-cols-3 gap-1.5 mb-2.5">
                 <div>
                     <div class="flex justify-between text-[10px] mb-1">
                         <span class="text-slate-400">💧 Voda</span>
@@ -1499,12 +1384,12 @@ function renderGrowTab() {
 
             ${ready ? `
                 <button type="button" onclick="harvestPot(${idx})" class="w-full py-2.5 rounded-xl text-xs font-extrabold bg-emerald-500 text-emerald-950 active:scale-95 transition">
-                    ✂️ Sklidit zralé květy (~${estDry} g sušiny)
+                    Sklidit zralé květy (~${estDry} g sušiny)
                 </button>
             ` : `
-                <div class="grid grid-cols-3 gap-1.5">
+                <div class="plant-actions grid grid-cols-3 gap-1.5">
                     <button type="button" onclick="waterPot(${idx})" class="py-2 rounded-xl text-[11px] font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 active:scale-95 transition">
-                        💧 Zalít
+                        Zalít
                     </button>
                     <button type="button" onclick="feedPot(${idx})" class="py-2 rounded-xl text-[11px] font-bold bg-purple-500/20 text-purple-200 border border-purple-400/40 active:scale-95 transition">
                         🧪 Hnojivo
@@ -1754,14 +1639,17 @@ function plantSeed(strainId) {
 function setSeedFilter(f) {
     state.seedFilter = f;
     AudioFX.play('switch');
-    ['all', 'auto', 'fem', 'fast', 'cali'].forEach(k => {
-        document.getElementById(`flt-${k}`).classList.toggle('is-active', k === f);
-    });
     renderSeedsTab();
 }
 
 function renderSeedsTab() {
     showStudio('seeds');
+    for (const key of ['all', 'auto', 'fem', 'fast', 'cali']) {
+        const button = document.getElementById(`flt-${key}`);
+        const selected = key === state.seedFilter;
+        button.classList.toggle('is-active', selected);
+        button.setAttribute('aria-pressed', String(selected));
+    }
 
     const bag = document.getElementById('owned-seeds-wrap');
     bag.innerHTML = '';
@@ -2569,7 +2457,8 @@ function updateHeaderHUD() {
     const ss = String(now.getSeconds()).padStart(2, '0');
     const dailyPower = calcWattsAndDailyCost();
 
-    document.getElementById('hud-real-clock').textContent = `${dayName} ${dStr} • ${hh}:${mm}:${ss} • -${dailyPower} Kč/24h`;
+    document.getElementById('hud-real-clock').textContent = `${dayName} ${dStr} · ${hh}:${mm}:${ss}`;
+    document.getElementById('hud-power-cost').textContent = `−${dailyPower} Kč/24 h`;
     document.getElementById('hud-cash').textContent = formatMoney(state.cash);
     document.getElementById('hud-rep').textContent = `${Math.round(state.reputation)}/100 ★`;
     document.getElementById('hud-watts').textContent = `${state.watts} W`;
