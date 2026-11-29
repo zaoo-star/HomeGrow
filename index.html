@@ -385,6 +385,9 @@
                 <div id="pot-detail-card" class="card-glass card-highlight"></div>
                 <div id="dose-panel" class="card-glass dose-panel" hidden>
                     <div class="dose-title">Dávkování</div>
+                    <label for="feed-mix">Druh hnojiva</label>
+                    <select id="feed-mix" class="object-inspect"></select>
+                    <p id="feed-description" class="dose-preview"></p>
                     <div class="dose-row">
                         <label for="dose-water">💧 Voda</label>
                         <input type="range" id="dose-water" min="5" max="50" step="1" value="34">
@@ -419,7 +422,7 @@
                         <div class="sub-panel"><dt>Elektřina</dt><dd id="costs-electricity" class="mono">0 Kč</dd></div>
                         <div class="sub-panel"><dt>Servis a události</dt><dd id="costs-service" class="mono">0 Kč</dd></div>
                     </dl>
-                    <p class="mt-2 text-xs text-slate-400">Substrát zahrnuje nové výsadby a náplň ze zakoupených sad Light-Mix a Coco / Perlit. První rostlinu dostáváš zasazenou zdarma.</p>
+                    <p class="mt-2 text-xs text-slate-400">Nedoplatek za elektřinu <span id="power-debt"></span>. Splatí se z další tržby. Substrát zahrnuje nové výsadby a náplň ze zakoupených sad Light-Mix a Coco / Perlit. První rostlinu dostáváš zasazenou zdarma.</p>
                 </details>
 
                 <details id="training-panel" class="card-glass">
@@ -593,7 +596,7 @@
                 <div class="studio-heading">
                     <div>
                         <div class="text-[12px] font-extrabold text-emerald-50">Sušicí komora a zrání</div>
-                        <div class="text-[10px] text-slate-400">Sušení na síti (~6 h) + Boveda 62% curing</div>
+                        <div class="text-[10px] text-slate-400">Herní sušení a zrání ve sklenicích</div>
                     </div>
                     <span id="nets-cap-badge" class="mono text-[9.5px] font-bold px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300 border border-amber-400/30">
                         0 / 1 pater
@@ -631,7 +634,7 @@
                         <span class="text-[13px] font-extrabold text-emerald-50">Čerstvá sklizeň</span>
                         <span class="text-[9.5px] font-bold px-2 py-0.5 rounded-md bg-white/5 text-slate-300 border border-white/10">Ke sušení</span>
                     </div>
-                    <p class="text-[11px] text-slate-400 mb-2">Pověs čerstvé květy na sušicí síť (~6 h). Vyschnou na 25 % mokré váhy.</p>
+                    <p class="text-[11px] text-slate-400 mb-2">Pověs čerstvé květy na sušicí síť (~6 h). V herním modelu získáš přibližně 22,5–25 % mokré váhy podle trimu.</p>
                     <div id="wet-list" class="flex flex-col gap-1.5"></div>
                 </div>
 
@@ -650,16 +653,16 @@
                             Základní uložení
                         </span>
                     </div>
-                    <p class="text-[11px] text-slate-400 mb-2">Ve sklenicích úroda dozrává (+6 h na stupeň: Sušené → Vyzrálé → Top Shelf). Nezapomeň odvětrávat (Burp)!</p>
+                    <p class="text-[11px] text-slate-400 mb-2">Ve sklenicích úroda dozrává (základ 6 herních hodin na stupeň, podle vybavení a vlhkosti). Nezapomeň odvětrávat (Burp)!</p>
                     <div id="jars-list" class="flex flex-col gap-2"></div>
                 </div>
 
                 <div id="rosin-section" class="card-glass hidden">
                     <div class="flex items-center justify-between mb-1">
                         <span class="text-[13px] font-extrabold text-amber-300">🔥 Hydraulický Rosin Press</span>
-                        <span class="text-[9.5px] font-bold px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300 border border-amber-400/30">Live Rosin</span>
+                        <span class="text-[9.5px] font-bold px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300 border border-amber-400/30">Rosin</span>
                     </div>
-                    <p class="text-[11px] text-slate-400 mb-2">Slisuj 5 g květů ze sklenice na 1 g čistého Live Rosinu (hodnota 1 750 Kč/g).</p>
+                    <p class="text-[11px] text-slate-400 mb-2">Slisuj 5 g květů ze sklenice na 1 g rosinu (hodnota 1 750 Kč/g).</p>
                     <div id="rosin-list" class="flex flex-col gap-1.5"></div>
                 </div>
             </div>
@@ -837,8 +840,9 @@
         </div>
 
         <div class="sub-panel text-[11px] text-slate-300 leading-relaxed flex flex-col gap-1">
-            <div><b class="text-emerald-400">Reálný čas (~19–28 h):</b> Růst, zálivka, sušení i zrání běží podle skutečného času a dopočítávají se i po zavření aplikace. Pro rychlé vyzkoušení jsou tady dole tlačítka <b>+1h</b> a <b>+6h</b>.</div>
-            <div><b class="text-cyan-300">Světlo 18/6 vs. 12/12:</b> Samonakvétačky kvetou samy (od 35 %). U fotoperiodických odrůd (<i>Fem, Fast, Cali/F1</i>) přepni na <b>12/12</b>.</div>
+            <div><a href="./overeni.html" class="object-inspect">Pravidla simulace a ověřené zdroje</a></div>
+            <div><b class="text-emerald-400">Herní cyklus (~19–28 h):</b> Růst, zálivka, sušení i zrání běží podle skutečného času a dopočítávají se i po zavření aplikace. Pro rychlé vyzkoušení jsou tady dole tlačítka <b>+1h</b> a <b>+6h</b>.</div>
+            <div><b class="text-cyan-300">Světelný režim ve hře:</b> Samonakvétačky kvetou samy (od 35 %). U fotoperiodických odrůd (<i>Fem, Fast, Cali/F1 v tomto katalogu</i>) přepni na <b>12/12</b>.</div>
         </div>
 
         <div class="sub-panel flex items-center justify-between">
@@ -862,6 +866,7 @@
             <button type="button" onclick="fastForwardHours(1)" class="flex-1 mono text-[11px] font-bold py-2 rounded-xl bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 active:scale-95 transition">+1h</button>
             <button type="button" onclick="fastForwardHours(6)" class="flex-1 mono text-[11px] font-bold py-2 rounded-xl bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 active:scale-95 transition">+6h</button>
         </div>
+        <button type="button" class="object-inspect" onclick="restorePrevious()">Obnovit pozici před posledním importem</button>
         <textarea id="save-textarea" rows="2" aria-label="Kód uložené pozice" placeholder="Kód uložené pozice..."
                   class="w-full rounded-xl bg-black/80 text-emerald-300 border border-emerald-400/20 p-2 text-[11px] resize-none focus:outline-none focus:border-emerald-400"></textarea>
 
@@ -1071,7 +1076,7 @@ const GROWSHOP_CATEGORIES = [
             { name: 'Úsporná zářivka CFL 65W', cost: 0, watts: 65, speedMult: 1.0, yieldMult: 1.0, heatAdd: 1.5, desc: 'Základní osvětlení pro začátek.' },
             { name: 'Vysoce účinné LED 125W', cost: 1600, watts: 125, speedMult: 1.16, yieldMult: 1.26, heatAdd: 2.0, desc: 'Úsporné LED světlo s lepším výnosem.' },
             { name: 'Full-Spectrum LED Bar 240W', cost: 4500, watts: 240, speedMult: 1.30, yieldMult: 1.48, heatAdd: 2.3, desc: 'Široké spektrum pro hustý květ.' },
-            { name: 'Lumatek ZEUS 465W + UnderCanopy', cost: 12500, watts: 465, speedMult: 1.45, yieldMult: 1.78, heatAdd: 3.1, desc: 'Výkonný systém pro maximální výnos.' },
+            { name: 'Lumatek ZEUS 465W', cost: 12500, watts: 465, speedMult: 1.45, yieldMult: 1.78, heatAdd: 3.1, desc: 'Výkonný systém pro maximální výnos.' },
             { name: 'Lumatek ZEUS 600W PRO 3.1', cost: 22800, watts: 600, speedMult: 1.52, yieldMult: 1.92, heatAdd: 3.4, desc: 'Lineární LED s účinností 3,1 µmol/J pro velký stan.' },
             { name: 'Lumatek ZEUS 1000W PRO EVO 3.1', cost: 46300, watts: 1000, speedMult: 1.60, yieldMult: 2.10, heatAdd: 3.9, desc: 'Deset LED tyčí, 3125 µmol/s. Hřeje – hlídej odtah a klima.' }
         ]
@@ -1081,9 +1086,9 @@ const GROWSHOP_CATEGORIES = [
         tiers: [
             { name: 'Klipový stolní větrák', cost: 0, watts: 15, odorRed: 0.05, coolPower: 0.5, humDrop: 2, desc: 'Míchá vzduch uvnitř, pach téměř netlumí.' },
             { name: 'Potrubní odtahový ventilátor', cost: 1100, watts: 35, odorRed: 0.25, coolPower: 2.2, humDrop: 8, desc: 'Odvádí teplo a vlhkost ven ze stanu.' },
-            { name: 'Uhlíkový filtr Prima Klima', cost: 2800, watts: 45, odorRed: 0.78, coolPower: 3.2, humDrop: 13, desc: 'Aktivní uhlí výrazně snižuje zápach v květu.' },
-            { name: 'EC ventilátor + Sonoflex + ONA gel', cost: 7400, watts: 55, odorRed: 0.96, coolPower: 4.8, humDrop: 18, desc: 'Tichý odtah s 96% filtrací pachu.' },
-            { name: '2× AC Infinity CLOUDLINE T6 (odtah + přívod)', cost: 11200, watts: 70, odorRed: 0.98, coolPower: 6.0, humDrop: 22, desc: 'Dva tiché EC ventilátory s řízením podle teploty, vlhkosti a VPD.' }
+            { name: 'Odtah + uhlíkový filtr Prima Klima', cost: 2800, watts: 45, odorRed: 0.78, coolPower: 3.2, humDrop: 13, desc: 'Aktivní uhlí výrazně snižuje zápach v květu.' },
+            { name: 'EC ventilátor + uhlíkový filtr + Sonoflex', cost: 7400, watts: 55, odorRed: 0.96, coolPower: 4.8, humDrop: 18, desc: 'Herní sestava s odtahem a uhlíkovou filtrací.' },
+            { name: '2× AC Infinity CLOUDLINE T6 + uhlíkový filtr', cost: 11200, watts: 70, odorRed: 0.98, coolPower: 6.0, humDrop: 22, desc: 'Dva tiché EC ventilátory s řízením podle teploty, vlhkosti a VPD.' }
         ]
     },
     {
@@ -1098,8 +1103,8 @@ const GROWSHOP_CATEGORIES = [
     {
         key: 'nutrients', title: '5. Hnojiva & Boostery', icon: '🧪',
         tiers: [
-            { name: 'Základní zahradní NPK', cost: 0, yieldMult: 1.0, qualBonus: 0, desc: 'Základní výživa; před sklizní propláchni.' },
-            { name: 'BioBizz Organický Starter Pack', cost: 950, yieldMult: 1.15, qualBonus: 6, desc: 'Organická výživa pro čistou chuť.' },
+            { name: 'Základní zahradní NPK', cost: 0, yieldMult: 1.0, qualBonus: 0, desc: 'Základní herní výživa.' },
+            { name: 'BioBizz Organický Starter Pack', cost: 950, yieldMult: 1.15, qualBonus: 6, desc: 'Organická řada s herním bonusem kvality.' },
             { name: 'Plagron + PK 13/14 + CalMag', cost: 2600, yieldMult: 1.32, qualBonus: 12, desc: 'Květový booster pro větší hustotu květů.' },
             { name: 'Advanced Nutrients + Mykorhiza', cost: 6200, yieldMult: 1.52, qualBonus: 18, desc: 'Prémiová výživa pro maximální kvalitu.' },
             { name: 'Athena PRO Line Large (Grow, Bloom, Core 11 kg)', cost: 12600, yieldMult: 1.68, qualBonus: 24, desc: 'Profesionální sypká hnojiva + Balance a Cleanse. Nejvyšší kvalita květů.' }
@@ -1121,7 +1126,7 @@ const GROWSHOP_CATEGORIES = [
             { name: 'Zahradnické nůžky + Papírový sáček', cost: 0, racks: 1, dryMult: 1.0, maxCure: 1, hasRosin: false, desc: '1 sušicí patro pro základní sušení.' },
             { name: 'Závěsná patrová sušicí síť', cost: 850, racks: 3, dryMult: 1.35, maxCure: 2, hasRosin: false, desc: '3 sušicí patra a rychlejší schnutí.' },
             { name: 'Zavařovačky + Boveda 62% sáčky', cost: 2400, racks: 4, dryMult: 1.55, maxCure: 3, hasRosin: false, desc: 'Zrání až na úroveň Top Shelf.' },
-            { name: 'Boveda 62% + Hydraulický Rosin Press', cost: 8900, racks: 6, dryMult: 1.80, maxCure: 3, hasRosin: true, desc: '6 pater + lis na Live Rosin.' },
+            { name: 'Boveda 62% + Hydraulický Rosin Press', cost: 8900, racks: 6, dryMult: 1.80, maxCure: 3, hasRosin: true, desc: '6 pater + lis na Rosin.' },
             { name: 'Cannatrol Cool Cure C + Rosin Press', cost: 24000, racks: 8, dryMult: 2.10, maxCure: 3, hasRosin: true, desc: 'Sušicí a zrací box s řízeným tlakem par + lis. 8 pater, nejrychlejší sušení.' }
         ]
     }
@@ -1133,7 +1138,7 @@ const BUYERS_DATA = [
     { id: 'mara', name: 'Mára (Soused ze čtvrti)', initials: 'MÁ', color: '#34d399', favType: 'Hybrid', desc: 'Spolehlivý odběratel, ocení čistě usušené a propláchnuté květy.' },
     { id: 'tereza', name: 'Tereza (Fajnšmekr přes terpeny)', initials: 'TE', color: '#c084fc', favType: 'Sativa', desc: 'Hledá Sativy, organickou kvalitu a vyzrálé sklenice.' },
     { id: 'ondrej', name: 'Ondřej (Sběratel genetik)', initials: 'ON', color: '#fbbf24', favType: 'Cali', desc: 'Vyhledává vzácné Cali a F1 odrůdy s vysokým THC.' },
-    { id: 'viktor', name: 'Viktor (Soukromý klub)', initials: 'VI', color: '#fb7185', favType: 'any', desc: 'Bere větší balíky a vykupuje prémiový Live Rosin.' }
+    { id: 'viktor', name: 'Viktor (Soukromý klub)', initials: 'VI', color: '#fb7185', favType: 'any', desc: 'Bere větší balíky a vykupuje prémiový Rosin.' }
 ];
 
 const CURE_LABELS = ['Čerstvé', 'Sušené', 'Vyzrálé', 'Top Shelf'];
@@ -1144,7 +1149,7 @@ let state = {
     lastTickMs: Date.now(),
     lastCalendarDay: new Date().toDateString(),
     cash: 2500,
-    operatingCosts: {},
+    operatingCosts: {}, costLedgerVersion: 1,
     reputation: 5,
     odor: 0,
     temp: 22.5,
@@ -1251,28 +1256,80 @@ function saveGame() {
     } catch (e) {}
 }
 
-function loadGame() {
-    try {
-        const raw = localStorage.getItem(SAVE_KEY);
-        if (!raw) return;
-        const parsed = JSON.parse(raw);
-        if (parsed && typeof parsed.cash === 'number') {
-            state = {
-                ...state,
-                ...parsed,
-                gear: { ...state.gear, ...(parsed.gear || {}) },
-                trust: { ...state.trust, ...(parsed.trust || {}) }
-            };
-            while (state.pots.length < 4) {
-                state.pots.push({
-                    id: state.pots.length, strainId: null, progress: 0, isFlowering: false,
-                    stretchDone: false, heightCm: 0, lightBurn: false, hasMold: false,
-                    water: 70, nutrients: 60, health: 100, overwatered: false, overfed: false
-                });
-            }
+function prepareSave(data) {
+    const record = x => x && typeof x === 'object' && !Array.isArray(x);
+    const finite = Number.isFinite;
+    const fail = () => { throw new Error('Neúplná herní pozice'); };
+    if (!data || !Number.isFinite(data.cash) || !data.gear || !data.seeds || !data.trust) fail();
+    for (const key of ['orders','wetStash','dryingNets','curedJars','rosinStash']) {
+        if (!Array.isArray(data[key]) || data[key].some(x => !x || typeof x !== 'object')) fail();
+    }
+    if (![data.reputation,data.cash].every(finite) || data.cash < 0 || !record(data.seeds) || !record(data.trust)) fail();
+    for (const n of Object.values(data.seeds)) if (!Number.isInteger(n) || n < 0) fail();
+    for (const n of Object.values(data.trust)) if (!Number.isInteger(n) || n < 1 || n > 5) fail();
+    const known = id => SEEDS_CATALOG.some(s => s.id === id);
+    for (const [key, fields] of Object.entries({
+        wetStash:['wetGrams','quality'], dryingNets:['wetGrams','quality','progress'],
+        curedJars:['grams','quality','cureLevel','cureHours'], rosinStash:['grams'], orders:['grams','offer']
+    })) {
+        for (const entry of data[key]) if (!known(entry.strainId) || fields.some(f => !finite(entry[f]) || entry[f] < 0)) fail();
+    }
+    if (data.growSystems && (!finite(data.growSystems.hours) || !Array.isArray(data.growSystems.records))) fail();
+    if (data.collection) {
+        for (const k of ['origins','wraps','purchased','customers']) if (!record(data.collection[k])) fail();
+        for (const story of Object.values(data.collection.origins)) {
+            if (!story || !known(story.strainId) || !Array.isArray(story.sales) || !Array.isArray(story.frames)) fail();
         }
-    } catch (e) {
-        try { localStorage.removeItem(SAVE_KEY); } catch (err) {}
+    }
+    function checkTent(t) {
+        if (!Array.isArray(t.pots) || !t.pots.length || t.pots.length > 4 || !t.gear) fail();
+        if (!['18/6','12/12'].includes(t.lightCycle) || ![t.temp,t.humidity,t.odor].every(finite)) fail();
+        if (t.incident && !Object.hasOwn(INCIDENTS,t.incident.kind)) fail();
+        for (const [i,p] of t.pots.entries()) {
+            if (!p || (p.strainId && (!SEEDS_CATALOG.some(s => s.id === p.strainId) ||
+                ![p.progress,p.water,p.nutrients,p.health,p.heightCm].every(Number.isFinite)))) fail();
+            p.id = i;
+        }
+        while (t.pots.length < 4) t.pots.push(emptyPot(t.pots.length));
+        for (const cat of GROWSHOP_CATEGORIES) {
+            const level = t.gear[cat.key] ?? 0;
+            if (!Number.isInteger(level) || !cat.tiers[level]) fail();
+        }
+        if (!Number.isInteger(t.selectedPot) || t.selectedPot < 0 || t.selectedPot > 3) t.selectedPot = 0;
+    }
+    checkTent(data);
+    if (data.tentSlots) {
+        if (!Array.isArray(data.tentSlots) || data.tentSlots.length !== 2 || ![0,1].includes(data.activeTent || 0)) fail();
+        data.tentSlots.filter(Boolean).forEach(checkTent);
+    }
+    if (data.growSystems?.incident) {
+        data.incident ??= data.growSystems.incident;
+        delete data.growSystems.incident;
+    }
+    if (!data.costLedgerVersion) {
+        const tiers = GROWSHOP_CATEGORIES.find(c => c.key === 'pot').tiers;
+        const costs = data.operatingCosts ??= {};
+        for (const t of [data, ...(data.tentSlots || []).filter(Boolean)]) {
+            costs.substrate = (costs.substrate || 0) + (tiers[t.gear.pot]?.substrateCost || 0);
+        }
+        data.costLedgerVersion = 1;
+    }
+    return data;
+}
+
+function restorePrevious() {
+    const raw = localStorage.getItem(SAVE_KEY + '-previous');
+    if (!raw) return showToast('Předchozí záloha tu zatím není.');
+    document.getElementById('save-textarea').value = btoa(unescape(encodeURIComponent(raw)));
+    importSaveString();
+}
+
+function loadGame() {
+    for (const key of [SAVE_KEY, SAVE_KEY + '-previous']) {
+        try {
+            const raw = localStorage.getItem(key);
+            if (raw) { state = prepareSave(JSON.parse(raw)); return; }
+        } catch { /* Vyzkoušej předchozí funkční pozici. */ }
     }
 }
 
@@ -1298,6 +1355,7 @@ function exportSaveString() {
 }
 
 function importSaveString() {
+    const previous = state;
     const raw = document.getElementById('save-textarea').value.trim();
     if (!raw) {
         showToast('Vlož nejprve save kód.');
@@ -1305,17 +1363,21 @@ function importSaveString() {
     }
     try {
         const decoded = JSON.parse(decodeURIComponent(escape(atob(raw))));
-        if (!decoded || typeof decoded.cash !== 'number') throw new Error('Invalid');
-        state = decoded;
+        const candidate = prepareSave(decoded);
+        const old = JSON.stringify(previous);
+        state = candidate;
         state.lastTickMs = Date.now();
-        saveGame();
+        renderAll();
+        localStorage.setItem(SAVE_KEY + '-previous', old);
+        localStorage.setItem(SAVE_KEY, JSON.stringify(state));
         closeModal('modal-save');
         AudioFX.play('coin');
-        renderAll();
         showToast('✅ Uložená hra načtena!');
     } catch (e) {
         AudioFX.play('warn');
-        showToast('❌ Neplatný save kód!');
+        state = previous;
+        renderAll();
+        showToast('Pozici se nepodařilo načíst. Původní hra zůstává uložená.');
     }
 }
 
@@ -1327,7 +1389,7 @@ function confirmResetSave() {
         AudioFX.play('warn');
         return;
     }
-    try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+    try { localStorage.removeItem(SAVE_KEY); localStorage.removeItem(SAVE_KEY + '-previous'); } catch (e) {}
     location.reload();
 }
 
@@ -1362,7 +1424,22 @@ function recordOperatingCost(key, amount) {
 function doseWater() { return Math.round(state.dose?.water ?? 34); }
 function doseFeed() { return Math.round(state.dose?.feed ?? 100); }
 function waterCost(amount) { return Math.max(1, Math.round(supplyPrice('water') * amount / 34)); }
-function feedCost(dose) { return Math.max(1, Math.round(supplyPrice('nutrients') * dose / 100)); }
+const feedMixes = {
+    base: {name:'Univerzální směs', info:'Stejný účinek v každé fázi.', gain:38, cost:1},
+    veg: {name:'Růstová směs', info:'Vyšší účinek během vegetace.', phase:'veg', gain:46, cost:1.12},
+    bloom: {name:'Květová směs', info:'Vyšší účinek během kvetení.', phase:'bloom', gain:48, cost:1.2},
+    bio: {name:'Jemná bio výživa', info:'Levnější dávka s menším přírůstkem živin.', gain:20, cost:.68}
+};
+function selectedMix() {
+    return Object.hasOwn(feedMixes, state.dose?.mix) ? feedMixes[state.dose.mix] : feedMixes.base;
+}
+function nutrientsAfterFeed(pot, dose) {
+    const mix = selectedMix();
+    const phase = pot.isFlowering ? 'bloom' : 'veg';
+    const gain = mix.phase && mix.phase !== phase ? 28 : mix.gain;
+    return Math.min(100, pot.nutrients + gain * dose / 100);
+}
+function feedCost(dose) { return Math.max(1, Math.round(supplyPrice('nutrients') * selectedMix().cost * dose / 100)); }
 function payDose(supply, label, price) {
     if (state.cash < price) {
         AudioFX.play('warn');
@@ -1381,27 +1458,32 @@ function renderDosePanel(pot) {
     panel.hidden = !show;
     if (!show) return;
     const w = document.getElementById('dose-water'), f = document.getElementById('dose-feed');
+    const type = document.getElementById('feed-mix');
     if (!panel.dataset.ready) {
         panel.dataset.ready = '1';
+        for (const [key, mix] of Object.entries(feedMixes)) type.add(new Option(mix.name, key));
+        type.onchange = () => { (state.dose ??= {}).mix = type.value; renderGrowTab(); saveGame(); };
         const onInput = () => {
-            state.dose = { water: +w.value, feed: +f.value };
+            state.dose = { ...state.dose, water: +w.value, feed: +f.value };
             renderGrowTab();
         };
         w.addEventListener('input', onInput); f.addEventListener('input', onInput);
         w.addEventListener('change', () => saveGame()); f.addEventListener('change', () => saveGame());
     }
+    type.value = Object.hasOwn(feedMixes, state.dose?.mix) ? state.dose.mix : 'base';
+    document.getElementById('feed-description').textContent = selectedMix().info;
     if (document.activeElement !== w) w.value = doseWater();
     if (document.activeElement !== f) f.value = doseFeed();
     const wa = doseWater(), fd = doseFeed();
     document.getElementById('dose-water-val').textContent = `+${wa} %`;
     document.getElementById('dose-feed-val').textContent = `${fd} %`;
-    const wAfter = Math.min(100, Math.round(pot.water + wa));
-    const nAfter = Math.min(100, Math.round(pot.nutrients + 38 * fd / 100));
+    const wAfter = Math.min(100, pot.water + wa);
+    const nAfter = nutrientsAfterFeed(pot, fd);
     const wWarn = wAfter > 80 ? ' ⚠️ přelití!' : '';
     const nWarn = nAfter > 88 ? ' ⚠️ přehnojení!' : '';
     document.getElementById('dose-preview').innerHTML =
-        `Po zalití: voda ${Math.round(pot.water)} → <b>${wAfter} %</b>${wWarn}<br>` +
-        `Po hnojení: živiny ${Math.round(pot.nutrients)} → <b>${nAfter} %</b>${nWarn}`;
+        `Po zalití: voda ${Math.round(pot.water)} → <b>${Math.round(wAfter)} %</b>${wWarn}<br>` +
+        `Po hnojení: živiny ${Math.round(pot.nutrients)} → <b>${Math.round(nAfter)} %</b>${nWarn}`;
 }
 
 function payForSupply(supply, label) {
@@ -1419,16 +1501,13 @@ function payForSupply(supply, label) {
 
 function renderOperatingCosts() {
     const costs = state.operatingCosts || {};
-    // Úrovně se kupují postupně. Náplně jsou součástí ceny sady i u starších pozic.
-    const potTiers = GROWSHOP_CATEGORIES.find(c => c.key === 'pot').tiers;
-    const bundled = potTiers.slice(1, 1 + (state.gear.pot || 0))
-        .reduce((sum, tier) => sum + (tier.substrateCost || 0), 0);
     let total = 0;
     for (const key of ['substrate', 'nutrients', 'water', 'electricity', 'service']) {
-        const amount = (costs[key] || 0) + (key === 'substrate' ? bundled : 0);
+        const amount = costs[key] || 0;
         document.getElementById('costs-' + key).textContent = formatMoney(amount);
         total += amount;
     }
+    document.getElementById('power-debt').textContent = formatMoney(state.powerDebt || 0);
     document.getElementById('costs-total').textContent = formatMoney(total);
 }
 
@@ -1449,7 +1528,7 @@ function getRepBonusMult() {
 function calcWattsAndDailyCost() {
     const light = getGear('light');
     const air = getGear('air');
-    const mult = growSystems().incident?.kind === 'timer' ? 1 : state.lightCycle === '18/6' ? 0.75 : 0.50;
+    const mult = state.incident?.kind === 'timer' ? 1 : state.lightCycle === '18/6' ? 0.75 : 0.50;
     const avgW = Math.round(light.watts * mult + air.watts);
     state.watts = avgW;
     return Math.max(15, Math.round(avgW * 0.24));
@@ -1491,7 +1570,7 @@ function toggleAudio() {
     state.audioOn = !state.audioOn;
     document.getElementById('btn-audio-toggle').textContent = state.audioOn ? '🔊 Zapnuto' : '🔇 Vypnuto';
     if (state.audioOn) AudioFX.play('switch');
-    updateFanSound(daylight(), growSystems().incident?.kind === 'fan');
+    updateFanSound(daylight(), state.incident?.kind === 'fan');
 }
 
 function fastForwardHours(hrs) {
@@ -1735,14 +1814,16 @@ function renderGrowTab() {
                 remLabel = 'Přepni nahoře na 12/12!';
             } else {
                 const remPct = Math.max(0, 100 - pot.progress);
-                const remH = (remPct / 100) * (s.cycleHours / speedMult);
-                remLabel = `Zbývá ${formatHours(remH)}`;
+                const waiting = s.cat !== 'auto' && !pot.isFlowering;
+                const remaining = waiting ? Math.max(0, 42 - pot.progress) : remPct;
+                const rate = pot.lastRate || 100 * speedMult / s.cycleHours;
+                remLabel = (waiting ? 'K přepnutí asi ' : 'Podle posledního růstu asi ') + formatHours(remaining / rate);
             }
         }
 
         const estDry = calcExpectedDryG(pot, s);
         const canFlush = pot.isFlowering && pot.progress >= 70;
-        const isFlushed = pot.nutrients <= 22;
+        const isFlushed = !!pot.wasFlushed;
 
         detailCard.innerHTML = `
             <div class="flex items-start justify-between gap-2 mb-2">
@@ -1832,18 +1913,18 @@ function renderGrowTab() {
 
     const badge = document.getElementById('climate-badge');
     const note = document.getElementById('climate-note');
-    if (state.humidity > 63 && state.lightCycle === '12/12') {
+    if (state.pots.some(p => p.strainId && p.isFlowering) && airVpd() < 1.02) {
         badge.textContent = '⚠️ Vyšší vlhkost v květu';
         badge.className = 'text-[9.5px] font-bold px-2 py-0.5 rounded-md bg-rose-500/20 text-rose-300 border border-rose-400/35';
-        note.textContent = 'Vlhkost nad 63 % v květu zvyšuje riziko plísně. Vylepši odtah nebo odvlhčovač v Obchodě.';
+        note.textContent = 'VPD kleslo pod herní pásmo pro květ. Riziko plísně roste. Vylepši odtah nebo odvlhčovač v Obchodě.';
     } else if (state.temp > 28.5) {
         badge.textContent = '🌡️ Vyšší teplota';
         badge.className = 'text-[9.5px] font-bold px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300 border border-amber-400/35';
         note.textContent = 'Světlo ohřívá box nad 28,5 °C. Lepší odtah pomůže teplotu srazit.';
     } else {
-        badge.textContent = '✓ Ideální podmínky';
+        badge.textContent = '✓ Bez výstrahy klimatu';
         badge.className = 'text-[9.5px] font-bold px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-400/30';
-        note.textContent = `Strop stanu: ${tent.maxHeightCm} cm • Filtrace pachu: ${Math.round(getGear('air').odorRed * 100)} % • Zálivka vydrží ~9 reálných hodin.`;
+        note.textContent = `Strop stanu: ${tent.maxHeightCm} cm • Filtrace pachu: ${Math.round(getGear('air').odorRed * 100)} %`;
     }
 }
 
@@ -1854,6 +1935,19 @@ function selectPot(idx) {
     tentFocus = idx;
     AudioFX.play('switch');
     renderGrowTab();
+}
+
+function beginFlowering(p, s, tent) {
+    p.isFlowering = true;
+    if (!p.stretchDone) {
+        p.stretchDone = true;
+        const stretch = s.genetics === 'Sativa' ? 1.52 : 1.32;
+        p.heightCm = Math.round(p.heightCm * stretch);
+        if (p.heightCm > tent.maxHeightCm) {
+            p.lightBurn = true;
+            p.health = Math.max(Math.min(45, p.health), p.health - 12);
+        }
+    }
 }
 
 function setLightCycle(cycle) {
@@ -1869,17 +1963,8 @@ function setLightCycle(cycle) {
             if (!p || !p.strainId) continue;
             const s = getStrain(p.strainId);
             if (s.cat !== 'auto' && !p.isFlowering) {
-                p.isFlowering = true;
+                beginFlowering(p, s, tent);
                 switched++;
-                if (!p.stretchDone) {
-                    p.stretchDone = true;
-                    const stretch = s.genetics === 'Sativa' ? 1.52 : 1.32;
-                    p.heightCm = Math.round(p.heightCm * stretch);
-                    if (p.heightCm > tent.maxHeightCm) {
-                        p.lightBurn = true;
-                        p.health = Math.max(45, p.health - 12);
-                    }
-                }
             }
         }
         showToast(switched > 0 ? '🌺 Přepnuto na 12/12! Spouští se květ.' : '🌺 Květní režim 12/12 aktivní.');
@@ -1902,7 +1987,7 @@ function waterPot(idx) {
     triggerDropletFx('water');
     if (p.water > 80) {
         p.overwatered = true;
-        p.health = Math.max(40, p.health - 5);
+        p.health = Math.max(Math.min(40, p.health), p.health - 5);
         AudioFX.play('warn');
         showToast('⚠️ Přelito (>80 %)! Nech substrát proschnout.');
     } else {
@@ -1921,12 +2006,12 @@ function feedPot(idx) {
     const price = feedCost(dose);
     if (!payDose('nutrients', 'hnojivo', price)) return;
     originOf(p).cost += price;
-    p.nutrients = Math.min(100, p.nutrients + 38 * dose / 100);
+    p.nutrients = nutrientsAfterFeed(p, dose);
     p.water = Math.min(100, p.water + 10 * dose / 100);
     triggerDropletFx('feed');
     if (p.nutrients > 88) {
         p.overfed = true;
-        p.health = Math.max(40, p.health - 7);
+        p.health = Math.max(Math.min(40, p.health), p.health - 7);
         AudioFX.play('warn');
         showToast('⚠️ Přehnojeno! Hlídej dávkování.');
     } else {
@@ -1942,26 +2027,30 @@ function feedPot(idx) {
 function flushPot(idx) {
     const p = state.pots[idx];
     if (!p || !p.strainId) return;
-    if (!p.isFlowering || p.progress < 70 || p.nutrients <= 22 || !payForSupply('flush', 'proplach')) return;
+    if (!p.isFlowering || p.progress < 70 || p.wasFlushed || !payForSupply('flush', 'proplach')) return;
     originOf(p).cost += supplyPrice('flush');
     p.nutrients = Math.max(5, p.nutrients - 35);
-    p.water = Math.min(80, p.water + 22);
+    p.water = Math.min(100, p.water + 22);
+    p.wasFlushed = true;
     p.overfed = false;
     triggerDropletFx('flush');
     AudioFX.play('water');
-    showToast('🚿 Proplach (Flush) proveden! Zvýší čistotu i cenu.');
+    showToast('🚿 Proplach zapsán. Živiny klesly, šarže získá klubový bonus.');
     renderGrowTab();
     saveGame();
 }
 
+function gearYield() { return getGear('light').yieldMult * getGear('pot').yieldMult * getGear('nutrients').yieldMult; }
+function initYield(pot) {
+    pot.gearYield ??= pot.progress * gearYield();
+    pot.gearQuality ??= pot.progress * getGear('nutrients').qualBonus;
+}
 function calcExpectedDryG(pot, s) {
-    const light = getGear('light');
-    const potEq = getGear('pot');
-    const nut = getGear('nutrients');
+    initYield(pot);
     const hMult = 0.55 + (pot.health / 100) * 0.45;
     const burnPen = pot.lightBurn ? 0.82 : 1.0;
     const moldPen = pot.hasMold ? 0.65 : 1.0;
-    const wet = s.baseWetG * light.yieldMult * potEq.yieldMult * nut.yieldMult * hMult * burnPen * moldPen * (1 + canopyBonus(pot));
+    const wet = s.baseWetG * (pot.gearYield + (100 - pot.progress) * gearYield()) / 100 * hMult * burnPen * moldPen * (1 + canopyBonus(pot));
     return Math.max(4, Math.round(wet * 0.25));
 }
 
@@ -1970,11 +2059,10 @@ function harvestPot(idx) {
     if (!p || !p.strainId || p.progress < 100) return;
 
     const s = getStrain(p.strainId);
-    const nut = getGear('nutrients');
     const dryTarget = calcExpectedDryG(p, s);
     const wetGrams = Math.round(dryTarget / 0.25);
-    const flushed = p.nutrients <= 22;
-    const quality = Math.min(100, Math.round(p.health + nut.qualBonus + (flushed ? 8 : 0)));
+    const flushed = !!p.wasFlushed;
+    const quality = Math.min(100, Math.round(p.health + p.gearQuality / 100 + (flushed ? 8 : 0)));
 
     const origin = originOf(p);
     snapshot(p);
@@ -2059,6 +2147,7 @@ function plantSeed(strainId) {
         overfed: false
     };
 
+    if (s.cat !== 'auto' && state.lightCycle === '12/12') beginFlowering(state.pots[plantingSlot], s, getGear('tent'));
     snapshot(state.pots[plantingSlot]);
     const story = originOf(state.pots[plantingSlot]);
     const paid = collection().purchased;
@@ -2257,8 +2346,10 @@ function buyGear(key, targetLevel) {
         return false;
     }
 
+    state.pots.filter(p => p.strainId).forEach(initYield);
     state.cash -= nextTier.cost;
     state.gear[key] = nextIdx;
+    if (nextTier.substrateCost) recordOperatingCost('substrate', nextTier.substrateCost);
     AudioFX.play('coin');
     showToast(`🛒 Pořízeno: ${nextTier.name}!`);
     renderAll();
@@ -2370,7 +2461,9 @@ function renderDryTab() {
             const s = getStrain(jar.strainId);
             const cLabel = CURE_LABELS[jar.cureLevel] || 'Sušené';
             const canCure = jar.cureLevel < harvestEq.maxCure;
-            const remCureH = canCure ? Math.max(0, 6 - jar.cureHours) : 0;
+            const left = Math.max(0, 6 - jar.cureHours);
+            const dampHours = jar.trim ? Math.max(0, (jar.humidity - 66) / .3) : 0;
+            const remCureH = Math.min(left / .55, dampHours) + Math.max(0, left - dampHours * .55);
             const mult = jarPriceMultiplier(jar).toFixed(2);
 
             const row = document.createElement('div');
@@ -2414,14 +2507,14 @@ function renderDryTab() {
         rList.innerHTML = '';
         const pressable = state.curedJars.filter(j => j.grams >= 5);
         if (pressable.length === 0 && state.rosinStash.length === 0) {
-            rList.innerHTML = `<div class="text-[11px] text-slate-400">Potřebuješ alespoň 5 g ve sklenici na 1 g Live Rosinu.</div>`;
+            rList.innerHTML = `<div class="text-[11px] text-slate-400">Potřebuješ alespoň 5 g ve sklenici na 1 g Rosinu.</div>`;
         } else {
             pressable.forEach(j => {
                 const s = getStrain(j.strainId);
                 const row = document.createElement('div');
                 row.className = 'sub-panel flex justify-between items-center';
                 row.innerHTML = `
-                    <span class="text-xs font-bold text-emerald-50">5 g <b style="color:${s.accent};">${s.name}</b> → 1 g Live Rosin</span>
+                    <span class="text-xs font-bold text-emerald-50">5 g <b style="color:${s.accent};">${s.name}</b> → 1 g Rosin</span>
                     <button type="button" onclick="pressRosin('${j.id}')" class="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-400/40 active:scale-95 transition">
                         🔥 Vylisovat
                     </button>
@@ -2433,7 +2526,7 @@ function renderDryTab() {
                 const badge = document.createElement('button');
                 badge.type = 'button';
                 badge.className = 'object-inspect';
-                badge.textContent = `${r.grams} g Live Rosin · ${s.name}`;
+                badge.textContent = `${r.grams} g Rosin · ${s.name}`;
                 badge.onclick = () => openItemDetail('rosin', r.strainId);
                 rList.appendChild(badge);
             });
@@ -2461,7 +2554,7 @@ function hangWetOnNet(wetIdx) {
     state.wetStash.splice(wetIdx, 1);
     selectDryStep('net');
     AudioFX.play('switch');
-    showToast('🕸️ Pověšeno na sušicí síť (~6 h).');
+    showToast('🕸️ Doba na síti přibližně ' + formatHours(6 / harvestEq.dryMult) + '.');
     renderDryTab();
     saveGame();
 }
@@ -2510,15 +2603,18 @@ function pressRosin(jarId) {
     const idx = state.curedJars.findIndex(j => j.id === jarId);
     if (idx === -1 || state.curedJars[idx].grams < 5) return;
     const jar = state.curedJars[idx];
+    const source = originOf(jar).id;
     jar.grams -= 5;
     if (jar.grams <= 0) state.curedJars.splice(idx, 1);
 
     const ex = state.rosinStash.find(r => r.strainId === jar.strainId);
-    if (ex) ex.grams += 1;
-    else state.rosinStash.push({ strainId: jar.strainId, grams: 1 });
+    const lot = ex || {strainId: jar.strainId, grams: 0};
+    if (!ex) state.rosinStash.push(lot);
+    (lot.origins ??= []).push(source);
+    lot.grams++;
 
     AudioFX.play('coin');
-    showToast('🔥 Vylisován 1 g Live Rosinu!');
+    showToast('🔥 Vylisován 1 g Rosinu!');
     renderDryTab();
     saveGame();
 }
@@ -2540,17 +2636,19 @@ function spawnOrder(market = 'club') {
     const stockedIds = state.curedJars.filter(j => j.grams > 0).map(j => j.strainId);
     const ownedIds = new Set([...stockedIds,
         ...Object.entries(state.seeds || {}).filter(([_, c]) => c > 0).map(([id]) => id),
+        ...(state.tentSlots?.[otherTentIdx()]?.pots || []).map(p => p.strainId).filter(Boolean),
         ...(state.pots || []).map(p => p.strainId).filter(Boolean)]);
     let matching = pool.filter(s => ownedIds.has(s.id));
     if (matching.length === 0) matching = eligible.filter(s => ownedIds.has(s.id));
     const chance = state.reputation < 15 ? 1 : 0.65; // začátečník dostává jen splnitelné poptávky
     const chosenPool = (matching.length > 0 && Math.random() < chance) ? matching : pool;
     const previous = collection().customers[buyer.id];
-    const repeat = market === 'club' && previous && Math.random() < .5;
+    const repeatStock = previous && state.curedJars.find(j => j.originId === previous.id && j.grams >= 2);
+    const repeat = market === 'club' && repeatStock && Math.random() < .5;
     const s = repeat ? getStrain(previous.strainId) : chosenPool[Math.floor(Math.random() * chosenPool.length)];
 
     const repBonusG = Math.floor(state.reputation / 20);
-    const grams = Math.min(25, 2 + trustLvl * 2 + repBonusG + Math.floor(Math.random() * 2) + (preference === 'bulk' ? 3 : 0));
+    const grams = Math.min(repeat ? repeatStock.grams : 25, 25, 2 + trustLvl * 2 + repBonusG + Math.floor(Math.random() * 2) + (preference === 'bulk' ? 3 : 0));
     const priceMult = getRepBonusMult() * (1 + (trustLvl - 1) * 0.07)
         * (market === 'informal' ? 1.17 : preference === 'bulk' ? .91 : preference ? 1.12 : 1);
     const offer = Math.round(grams * s.basePriceG * priceMult);
@@ -2597,7 +2695,7 @@ function renderBizTab() {
         const name = document.createElement('strong');
         name.textContent = strain.name;
         const details = document.createElement('span');
-        details.textContent = `${grams(item.grams)} · ${isJar ? CURE_LABELS[item.cureLevel] : 'Live Rosin'}`;
+        details.textContent = `${grams(item.grams)} · ${isJar ? CURE_LABELS[item.cureLevel] : 'Rosin'}`;
         button.append(name, details);
         button.onclick = () => openItemDetail(isJar ? 'jar' : 'rosin', isJar ? item.id : item.strainId);
         stock.appendChild(button);
@@ -2626,7 +2724,7 @@ function renderBizTab() {
         state.orders.forEach(ord => {
             const b = BUYERS_DATA.find(x => x.id === ord.buyerId) || BUYERS_DATA[0];
             const s = getStrain(ord.strainId);
-            const jar = jarForOrder(ord);
+            const allocation = orderAllocation(ord);
 
             const div = document.createElement('div');
             div.className = 'sub-panel club-order';
@@ -2648,8 +2746,8 @@ function renderBizTab() {
                 </div>
                 <div class="text-[10px] text-slate-400">${ord.market === 'informal' ? 'Neoficiální · vyšší odměna, riziko reputace'
                     : ORDER_REQUIREMENTS[ord.preference] || 'Klubová poptávka'}</div>
-                <div class="club-order-status ${jar ? 'text-emerald-400' : 'text-rose-300'}">
-                    ${jar ? `✓ Skladem ve sklenici (${jar.grams} g)` : '✗ Chybí množství nebo požadovaná kvalita'}
+                <div class="club-order-status ${allocation ? 'text-emerald-400' : 'text-rose-300'}">
+                    ${allocation ? `✓ Připraveno · ${allocation.parts.length} šarží · výplata ${formatMoney(allocation.payout)}` : '✗ Chybí množství nebo požadovaná kvalita'}
                 </div>
                 <div class="club-order-actions">
                     <button type="button" class="object-inspect order-inspect">Detail</button>
@@ -2660,7 +2758,7 @@ function renderBizTab() {
                             class="py-1.5 rounded-lg text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-400/40 disabled:opacity-35 active:scale-95 transition">
                         ${ord.haggled ? 'Domluveno' : '💬 Smlouvat'}
                     </button>
-                    <button type="button" onclick="fulfillOrder(${ord.id})" ${jar ? '' : 'disabled'}
+                    <button type="button" onclick="fulfillOrder(${ord.id})" ${allocation ? '' : 'disabled'}
                             class="py-1.5 rounded-lg text-[10px] font-extrabold bg-emerald-500 text-emerald-950 disabled:opacity-35 active:scale-95 transition">
                         Předat
                     </button>
@@ -2703,13 +2801,13 @@ function renderBizTab() {
             </div>
             <div class="flex gap-1.5 flex-wrap">
                 ${bestJar ? `
-                    <button type="button" onclick="directSellJar('${b.id}', '${bestJar.id}')" class="px-2.5 py-1 rounded-lg text-[10px] font-extrabold bg-emerald-500 text-emerald-950 active:scale-95 transition">
-                        Prodat 2g ${getStrain(bestJar.strainId).name}
+                    <button type="button" onclick="chooseSaleJar('${b.id}')" class="px-2.5 py-1 rounded-lg text-[10px] font-extrabold bg-emerald-500 text-emerald-950 active:scale-95 transition">
+                        Vybrat šarži · prodat 2 g
                     </button>
                 ` : `<span class="text-[10px] text-slate-400">🔒 Ozve se, až budeš mít aspoň 2 g ve sklenici</span>`}
                 ${hasRosin ? `
                     <button type="button" onclick="directSellRosin()" class="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-400/40 active:scale-95 transition">
-                        🍯 Prodat 1g Rosin (1 750 Kč)
+                        🍯 Prodat 1g Rosin (${formatMoney(1750 * getRepBonusMult())})
                     </button>
                 ` : ''}
             </div>
@@ -2720,6 +2818,7 @@ function renderBizTab() {
 
 function declineOrder(id) {
     state.orders = state.orders.filter(o => o.id !== id);
+    saveGame();
     renderBizTab();
     updateHeaderHUD();
 }
@@ -2739,25 +2838,29 @@ function haggleOrder(id) {
         AudioFX.play('warn');
         showToast('😒 Odběratel nabídku zrušil.');
     }
+    saveGame();
     renderBizTab();
 }
 
 function fulfillOrder(id) {
     const ord = state.orders.find(o => o.id === id);
     if (!ord) return;
-    const jar = jarForOrder(ord);
-    if (!jar) return;
-    const jIdx = state.curedJars.indexOf(jar);
-    const mult = jarPriceMultiplier(jar);
-    const payout = Math.round(ord.offer * mult);
-
-    rememberSale(jar, ord.buyerId, ord.grams, payout);
-    jar.grams -= ord.grams;
-    if (jar.grams <= 0) state.curedJars.splice(jIdx, 1);
-
-    state.cash += payout; state.earned = (state.earned || 0) + payout;
+    const allocation = orderAllocation(ord);
+    if (!allocation) return;
+    const {parts, payout} = allocation;
+    let value = 0, booked = 0;
+    for (const part of parts) {
+        value += part.value;
+        const amount = Math.round(value) - booked;
+        booked += amount;
+        rememberSale(part.jar, ord.buyerId, part.grams, amount);
+        part.jar.grams -= part.grams;
+    }
+    state.curedJars = state.curedJars.filter(j => j.grams > 0);
+    const cure = parts.reduce((sum,p) => sum + p.jar.cureLevel * p.grams / ord.grams, 0);
+    receivePayment(payout);
     const repGain = ord.market === 'informal' ? (Math.random() < .3 ? -3 : 0)
-        : Math.max(1, Math.round(ord.grams * 0.6 + jar.cureLevel));
+        : Math.max(1, Math.round(ord.grams * 0.6 + cure));
     state.reputation = Math.max(0, Math.min(100, state.reputation + repGain));
     state.trust[ord.buyerId] = Math.min(5, (state.trust[ord.buyerId] || 1) + 1);
     state.orders = state.orders.filter(o => o.id !== id);
@@ -2768,22 +2871,38 @@ function fulfillOrder(id) {
     saveGame();
 }
 
+function chooseSaleJar(buyerId) {
+    storyPage('Vyber šarži pro výkup');
+    for (const jar of state.curedJars.filter(j => j.grams >= 2)) {
+        const label = originOf(jar).name + ' · skladem ' + jar.grams + ' g · 2 g za ' + formatMoney(directPrice(jar, buyerId));
+        storyBody.append(storyAction(label, () => {
+            storyDialog.close();
+            directSellJar(buyerId, jar.id);
+        }));
+    }
+}
+
+function directPrice(jar, buyerId) {
+    const s = getStrain(jar.strainId);
+    const b = BUYERS_DATA.find(x => x.id === buyerId);
+    const favMult = (b && b.favType === s.genetics) ? 1.15 : 1.0;
+    const cureMult = jarPriceMultiplier(jar);
+    return Math.round(2 * s.basePriceG * favMult * cureMult * getRepBonusMult());
+
+}
+
 function directSellJar(buyerId, jarId) {
     const jIdx = state.curedJars.findIndex(j => j.id === jarId);
     if (jIdx === -1 || state.curedJars[jIdx].grams < 2) return;
 
     const jar = state.curedJars[jIdx];
     const s = getStrain(jar.strainId);
-    const b = BUYERS_DATA.find(x => x.id === buyerId);
-    const favMult = (b && b.favType === s.genetics) ? 1.15 : 1.0;
-    const cureMult = jarPriceMultiplier(jar);
-    const payout = Math.round(2 * s.basePriceG * favMult * cureMult * getRepBonusMult());
-
+    const payout = directPrice(jar, buyerId);
     rememberSale(jar, buyerId, 2, payout);
     jar.grams -= 2;
     if (jar.grams <= 0) state.curedJars.splice(jIdx, 1);
 
-    state.cash += payout; state.earned = (state.earned || 0) + payout;
+    receivePayment(payout);
     state.reputation = Math.min(100, state.reputation + 1);
     AudioFX.play('coin');
     showToast(`💵 Prodáno 2 g (${s.name}) za ${formatMoney(payout)}!`);
@@ -2791,17 +2910,30 @@ function directSellJar(buyerId, jarId) {
     saveGame();
 }
 
+function receivePayment(amount) {
+    const debt = state.powerDebt || 0;
+    const paid = Math.min(debt, amount);
+    state.powerDebt = debt - paid;
+    state.cash += amount - paid;
+    state.earned = (state.earned || 0) + amount;
+}
+
 function directSellRosin() {
     const rIdx = state.rosinStash.findIndex(r => r.grams >= 1);
     if (rIdx === -1) return;
+    const lot = state.rosinStash[rIdx];
+    const source = lot.grams === lot.origins?.length ? lot.origins.shift() : null;
     state.rosinStash[rIdx].grams -= 1;
     if (state.rosinStash[rIdx].grams <= 0) state.rosinStash.splice(rIdx, 1);
 
     const payout = Math.round(1750 * getRepBonusMult());
-    state.cash += payout; state.earned = (state.earned || 0) + payout;
+    if (source && collection().origins[source]) {
+        collection().origins[source].sales.push({buyer:'viktor', grams:1, product:'rosin', amount:payout});
+    }
+    receivePayment(payout);
     state.reputation = Math.min(100, state.reputation + 4);
     AudioFX.play('coin');
-    showToast(`🍯 Prodán 1 g Live Rosinu za ${formatMoney(payout)}!`);
+    showToast(`🍯 Prodán 1 g Rosinu za ${formatMoney(payout)}!`);
     renderAll();
     saveGame();
 }
@@ -2825,7 +2957,7 @@ function advanceSimulationSeconds(dtSec, silent = false) {
 // ===== DVA STANY =====
 // Aktivní stan žije přímo ve `state` (kvůli zbytku hry), druhý je uložený v state.tentSlots.
 const TENT_GEAR_KEYS = ['tent', 'light', 'air', 'pot', 'climate'];
-const TENT_FIELDS = ['lightCycle', 'pots', 'selectedPot', 'temp', 'humidity', 'moldRisk', 'odor', 'watts'];
+const TENT_FIELDS = ['lightCycle', 'pots', 'selectedPot', 'temp', 'humidity', 'moldRisk', 'odor', 'watts', 'incident', 'nextIncidentHour'];
 const SECOND_TENT_COST = 2500;
 
 function emptyPot(i) {
@@ -2845,7 +2977,7 @@ function extractTent() {
 }
 function applyTent(t) {
     TENT_GEAR_KEYS.forEach(k => { state.gear[k] = t.gear?.[k] || 0; });
-    TENT_FIELDS.forEach(k => { if (t[k] !== undefined) state[k] = t[k]; });
+    TENT_FIELDS.forEach(k => { state[k] = t[k]; });
 }
 function activeTentIdx() { return state.activeTent || 0; }
 function otherTentIdx() { return activeTentIdx() === 0 ? 1 : 0; }
@@ -2855,10 +2987,13 @@ function withOtherTent(fn) {
     if (!hasSecondTent()) return null;
     const other = otherTentIdx();
     const mine = extractTent();
+    const active = activeTentIdx();
+    state.activeTent = other;
     applyTent(state.tentSlots[other]);
     let res;
     try { res = fn(); } finally {
         state.tentSlots[other] = extractTent();
+        state.activeTent = active;
         applyTent(mine);
     }
     return res;
@@ -2917,8 +3052,9 @@ function renderTentSwitch() {
 function simulateGrowInterval(dtSec, silent, secondary = false, priorOverride = 0) {
     const dtHours = dtSec / 3600;
     const priorHours = secondary ? priorOverride : growSystems().hours;
-    if (!secondary) tickGrowSystems(dtHours, silent);
-    const incident = secondary ? undefined : growSystems().incident?.kind; // poruchy jen v aktivním stanu
+    if (!secondary) growSystems().hours += dtHours;
+    tickGrowSystems(dtHours, silent || secondary);
+    const incident = state.incident?.kind;
     const ventilation = incident === 'fan' ? .25 : 1;
 
     const todayStr = new Date().toDateString();
@@ -2935,8 +3071,10 @@ function simulateGrowInterval(dtSec, silent, secondary = false, priorOverride = 
     const harvestEq = getGear('harvest');
 
     const dailyPower = calcWattsAndDailyCost();
-    let powerSpent = Math.min(Math.max(0, state.cash), dailyPower * dtHours / 24);
-    state.cash -= powerSpent;
+    let powerSpent = dailyPower * dtHours / 24;
+    const paid = Math.min(state.cash, powerSpent);
+    state.cash -= paid;
+    state.powerDebt = (state.powerDebt || 0) + (powerSpent - paid);
     recordOperatingCost('electricity', powerSpent);
     const occupied = state.pots.filter(p => p.strainId);
     for (const pot of occupied) originOf(pot).cost += powerSpent / occupied.length;
@@ -2982,6 +3120,8 @@ function simulateGrowInterval(dtSec, silent, secondary = false, priorOverride = 
         const wasReady = pot.progress >= 100;
 
         if (pot.progress < 100) {
+            const earlier = pot.progress;
+            initYield(pot);
             if (potEq.autoWater) {
                 pot.water = 68;
                 pot.overwatered = false;
@@ -2993,6 +3133,7 @@ function simulateGrowInterval(dtSec, silent, secondary = false, priorOverride = 
             pot.nutrients = Math.max(0, pot.nutrients - 3.4 * dtHours);
             if (pot.nutrients <= 72) pot.overfed = false;
 
+            if (s.cat !== 'auto' && state.lightCycle === '12/12' && !pot.isFlowering) beginFlowering(pot, s, tent);
             if (s.cat === 'auto' && !pot.isFlowering && pot.progress >= 35) {
                 pot.isFlowering = true;
                 pot.stretchDone = true;
@@ -3003,10 +3144,10 @@ function simulateGrowInterval(dtSec, silent, secondary = false, priorOverride = 
             const recovery = Math.max(0, Math.min(dtHours, (pot.recoverUntil || 0) - priorHours));
             speedFactor *= 1 - .35 * recovery / dtHours;
             if (incident === 'timer' || incident === 'leak' && !lit) speedFactor *= .83;
-            if (pot.water < 20) { speedFactor *= 0.45; pot.health = Math.max(35, pot.health - 1.4 * dtHours); }
+            if (pot.water < 20) { speedFactor *= 0.45; pot.health = Math.max(Math.min(35, pot.health), pot.health - 1.4 * dtHours); }
             if (pot.overwatered) speedFactor *= 0.55;
             if (pot.nutrients < 15 && pot.progress < 72) speedFactor *= 0.75;
-            if (pot.hasMold) { speedFactor *= 0.45; pot.health = Math.max(30, pot.health - 2.0 * dtHours); }
+            if (pot.hasMold) { speedFactor *= 0.45; pot.health = Math.max(Math.min(30, pot.health), pot.health - 2.0 * dtHours); }
             if (state.temp > 29) speedFactor *= 0.70;
 
             const step = (100 / s.cycleHours) * totalSpeed * speedFactor * dtHours;
@@ -3023,11 +3164,17 @@ function simulateGrowInterval(dtSec, silent, secondary = false, priorOverride = 
                     pot.heightCm = Math.min(targetMaxH, idealH);
                     if (pot.heightCm > tent.maxHeightCm && !pot.lightBurn) {
                         pot.lightBurn = true;
-                        pot.health = Math.max(40, pot.health - 15);
+                        pot.health = Math.max(Math.min(40, pot.health), pot.health - 15);
                     }
                 }
             }
 
+            const delta = pot.progress - earlier;
+            if (delta > 0) {
+                pot.lastRate = step / dtHours * (s.cat !== 'auto' && !pot.isFlowering ? .9 : 1);
+                pot.gearYield += delta * gearYield();
+                pot.gearQuality += delta * getGear('nutrients').qualBonus;
+            }
             snapshot(pot);
             if (!wasReady && pot.progress >= 100) {
                 readyList.push(s.name);
@@ -3092,23 +3239,19 @@ function simulateGrowInterval(dtSec, silent, secondary = false, priorOverride = 
 
 function showOfflineReport(rep) {
     if (!rep || rep.dtHours < (5 / 60)) return;
-    const tent = getGear('tent');
-    const plants = state.pots.slice(0, tent.pots).filter(p => p.strainId !== null);
-
-    document.getElementById('offline-duration-lbl').textContent = `Byl jsi pryč: ${formatHours(rep.dtHours)}`;
+    document.getElementById('offline-duration-lbl').textContent = 'Byl jsi pryč: ' + formatHours(rep.dtHours);
     const body = document.getElementById('offline-body');
     const lines = [];
-
-    if (plants.length > 0) {
-        plants.forEach((p, idx) => {
-            const s = getStrain(p.strainId);
-            const wTxt = p.water < 25 ? '⚠️ prosychá (zalij!)' : `vlhkost ${Math.round(p.water)}%`;
-            lines.push(`<div>🌱 <b>#${idx + 1} ${s.name}:</b> růst <b>${Math.floor(p.progress)}%</b> (${wTxt})</div>`);
-        });
-    } else {
-        lines.push(`<div>🌱 Ve stanu momentálně neroste žádná rostlina.</div>`);
+    function describeTent() {
+        const title = 'Stan ' + (activeTentIdx() + 1);
+        const plants = state.pots.slice(0, getGear('tent').pots).filter(p => p.strainId);
+        if (!plants.length) lines.push('<div>' + title + ' · prázdný</div>');
+        for (const p of plants) {
+            lines.push('<div>' + title + ' · #' + (p.id + 1) + ' ' + getStrain(p.strainId).name + ' · růst ' + Math.floor(p.progress) + ' % · voda ' + Math.round(p.water) + ' %</div>');
+        }
     }
-
+    describeTent();
+    withOtherTent(describeTent);
     if (rep.readyList.length > 0) {
         lines.push(`<div class="text-emerald-400 font-bold">✂️ Dozrálo ke sklizni: ${rep.readyList.join(', ')}!</div>`);
     }
@@ -3131,19 +3274,22 @@ function updateHeaderHUD() {
     const hh = String(now.getHours()).padStart(2, '0');
     const mm = String(now.getMinutes()).padStart(2, '0');
     const ss = String(now.getSeconds()).padStart(2, '0');
-    const dailyPower = calcWattsAndDailyCost() + (withOtherTent(() => calcWattsAndDailyCost()) || 0);
+    const mine = calcWattsAndDailyCost();
+    const other = withOtherTent(() => ({cost: calcWattsAndDailyCost(), watts: state.watts, odor: state.odor}));
+    const dailyPower = mine + (other?.cost || 0);
+    const totalOdor = Math.min(100, state.odor + (other?.odor || 0));
 
     document.getElementById('hud-real-clock').textContent = `${dayName} ${dStr} · ${hh}:${mm}:${ss}`;
     document.getElementById('hud-power-cost').textContent = `−${dailyPower} Kč/24 h`;
     document.getElementById('hud-cash').textContent = formatMoney(state.cash);
     document.getElementById('hud-rep').textContent = `${Math.round(state.reputation)}/100 ★`;
-    document.getElementById('hud-watts').textContent = `${state.watts} W`;
+    document.getElementById('hud-watts').textContent = `${state.watts + (other?.watts || 0)} W`;
     document.getElementById('hud-temp').textContent = `${state.temp.toFixed(1)} °C`;
     document.getElementById('hud-hum').textContent = `${Math.round(state.humidity)} %`;
 
     const odorEl = document.getElementById('hud-odor');
-    odorEl.textContent = `${Math.round(state.odor)} %`;
-    odorEl.className = `mono text-[11px] font-extrabold ${state.odor > 65 ? 'text-rose-400' : state.odor > 35 ? 'text-amber-400' : 'text-emerald-400'}`;
+    odorEl.textContent = `${Math.round(totalOdor)} %`;
+    odorEl.className = `mono text-[11px] font-extrabold ${totalOdor > 65 ? 'text-rose-400' : totalOdor > 35 ? 'text-amber-400' : 'text-emerald-400'}`;
 
     const netReady = state.dryingNets.some(n => n.progress >= 100);
     document.getElementById('dot-dry').classList.toggle('hidden', !netReady);
