@@ -390,22 +390,24 @@
                 </div>
             </div>
 
-            <div class="card-glass card-highlight p-2">
-                <div class="grid grid-cols-5 gap-1">
-                    <button type="button" id="flt-all" onclick="setSeedFilter('all')" class="filter-chip is-active py-1.5 rounded-lg text-[10px] font-bold bg-black/60 text-slate-300 border border-emerald-400/20">Vše (15)</button>
-                    <button type="button" id="flt-auto" onclick="setSeedFilter('auto')" class="filter-chip py-1.5 rounded-lg text-[10px] font-bold bg-black/60 text-slate-300 border border-emerald-400/20">Auto</button>
-                    <button type="button" id="flt-fem" onclick="setSeedFilter('fem')" class="filter-chip py-1.5 rounded-lg text-[10px] font-bold bg-black/60 text-slate-300 border border-emerald-400/20">Fem</button>
-                    <button type="button" id="flt-fast" onclick="setSeedFilter('fast')" class="filter-chip py-1.5 rounded-lg text-[10px] font-bold bg-black/60 text-slate-300 border border-emerald-400/20">Fast ⚡</button>
-                    <button type="button" id="flt-cali" onclick="setSeedFilter('cali')" class="filter-chip py-1.5 rounded-lg text-[10px] font-bold bg-black/60 text-slate-300 border border-emerald-400/20">Cali/F1</button>
+            <div class="room-content">
+                <div class="card-glass card-highlight p-2">
+                    <div class="grid grid-cols-5 gap-1">
+                        <button type="button" id="flt-all" onclick="setSeedFilter('all')" class="filter-chip is-active py-1.5 rounded-lg text-[10px] font-bold bg-black/60 text-slate-300 border border-emerald-400/20">Vše (15)</button>
+                        <button type="button" id="flt-auto" onclick="setSeedFilter('auto')" class="filter-chip py-1.5 rounded-lg text-[10px] font-bold bg-black/60 text-slate-300 border border-emerald-400/20">Auto</button>
+                        <button type="button" id="flt-fem" onclick="setSeedFilter('fem')" class="filter-chip py-1.5 rounded-lg text-[10px] font-bold bg-black/60 text-slate-300 border border-emerald-400/20">Fem</button>
+                        <button type="button" id="flt-fast" onclick="setSeedFilter('fast')" class="filter-chip py-1.5 rounded-lg text-[10px] font-bold bg-black/60 text-slate-300 border border-emerald-400/20">Fast ⚡</button>
+                        <button type="button" id="flt-cali" onclick="setSeedFilter('cali')" class="filter-chip py-1.5 rounded-lg text-[10px] font-bold bg-black/60 text-slate-300 border border-emerald-400/20">Cali/F1</button>
+                    </div>
                 </div>
-            </div>
 
-            <div class="card-glass">
-                <div class="text-[11px] font-bold text-slate-300 mb-1.5">🎒 Zásoba zakoupených semínek:</div>
-                <div id="owned-seeds-wrap" class="flex flex-wrap gap-1.5"></div>
-            </div>
+                <div class="card-glass">
+                    <div class="text-[11px] font-bold text-slate-300 mb-1.5">🎒 Zásoba zakoupených semínek:</div>
+                    <div id="owned-seeds-wrap" class="flex flex-wrap gap-1.5"></div>
+                </div>
 
-            <div id="catalog-list" class="flex flex-col gap-2"></div>
+                <div id="catalog-list" class="flex flex-col gap-2"></div>
+            </div>
         </section>
 
         <!-- 3. ZÁLOŽKA: OBCHOD (GROW SHOP) -->
@@ -432,7 +434,9 @@
                 </div>
             </div>
 
-            <div id="gear-categories-list" class="flex flex-col gap-2"></div>
+            <div class="room-content">
+                <div id="gear-categories-list" class="flex flex-col gap-2"></div>
+            </div>
         </section>
 
         <!-- 4. ZÁLOŽKA: SUŠÁRNA & ZAVAŘOVAČKY -->
@@ -459,41 +463,43 @@
                 </div>
             </div>
 
-            <div class="card-glass">
-                <div class="flex items-center justify-between mb-1">
-                    <span class="text-[13px] font-extrabold text-emerald-50">1. Čerstvá sklizeň (Mokré květy)</span>
-                    <span class="text-[9.5px] font-bold px-2 py-0.5 rounded-md bg-white/5 text-slate-300 border border-white/10">Ke sušení</span>
+            <div class="room-content">
+                <div class="card-glass">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-[13px] font-extrabold text-emerald-50">1. Čerstvá sklizeň (Mokré květy)</span>
+                        <span class="text-[9.5px] font-bold px-2 py-0.5 rounded-md bg-white/5 text-slate-300 border border-white/10">Ke sušení</span>
+                    </div>
+                    <p class="text-[11px] text-slate-400 mb-2">Pověs čerstvé květy na sušicí síť (~6 h). Vyschnou na 25 % mokré váhy.</p>
+                    <div id="wet-list" class="flex flex-col gap-1.5"></div>
                 </div>
-                <p class="text-[11px] text-slate-400 mb-2">Pověs čerstvé květy na sušicí síť (~6 h). Vyschnou na 25 % mokré váhy.</p>
-                <div id="wet-list" class="flex flex-col gap-1.5"></div>
-            </div>
 
-            <div class="card-glass">
-                <div class="flex items-center justify-between mb-1.5">
-                    <span class="text-[13px] font-extrabold text-emerald-50">2. Závěsné sušicí sítě</span>
-                    <span class="text-[11px] text-slate-400">Průběh sušení</span>
+                <div class="card-glass">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="text-[13px] font-extrabold text-emerald-50">2. Závěsné sušicí sítě</span>
+                        <span class="text-[11px] text-slate-400">Průběh sušení</span>
+                    </div>
+                    <div id="nets-list" class="flex flex-col gap-1.5"></div>
                 </div>
-                <div id="nets-list" class="flex flex-col gap-1.5"></div>
-            </div>
 
-            <div class="card-glass">
-                <div class="flex items-center justify-between mb-1">
-                    <span class="text-[13px] font-extrabold text-emerald-50">3. Zavařovačky (Curing &amp; Boveda 62%)</span>
-                    <span id="curing-tier-badge" class="text-[9.5px] font-bold px-2 py-0.5 rounded-md bg-cyan-500/15 text-cyan-300 border border-cyan-400/30">
-                        Základní uložení
-                    </span>
+                <div class="card-glass">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-[13px] font-extrabold text-emerald-50">3. Zavařovačky (Curing &amp; Boveda 62%)</span>
+                        <span id="curing-tier-badge" class="text-[9.5px] font-bold px-2 py-0.5 rounded-md bg-cyan-500/15 text-cyan-300 border border-cyan-400/30">
+                            Základní uložení
+                        </span>
+                    </div>
+                    <p class="text-[11px] text-slate-400 mb-2">Ve sklenicích úroda dozrává (+6 h na stupeň: Sušené → Vyzrálé → Top Shelf). Nezapomeň odvětrávat (Burp)!</p>
+                    <div id="jars-list" class="flex flex-col gap-2"></div>
                 </div>
-                <p class="text-[11px] text-slate-400 mb-2">Ve sklenicích úroda dozrává (+6 h na stupeň: Sušené → Vyzrálé → Top Shelf). Nezapomeň odvětrávat (Burp)!</p>
-                <div id="jars-list" class="flex flex-col gap-2"></div>
-            </div>
 
-            <div id="rosin-section" class="card-glass hidden">
-                <div class="flex items-center justify-between mb-1">
-                    <span class="text-[13px] font-extrabold text-amber-300">🔥 Hydraulický Rosin Press</span>
-                    <span class="text-[9.5px] font-bold px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300 border border-amber-400/30">Live Rosin</span>
+                <div id="rosin-section" class="card-glass hidden">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-[13px] font-extrabold text-amber-300">🔥 Hydraulický Rosin Press</span>
+                        <span class="text-[9.5px] font-bold px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300 border border-amber-400/30">Live Rosin</span>
+                    </div>
+                    <p class="text-[11px] text-slate-400 mb-2">Slisuj 5 g květů ze sklenice na 1 g čistého Live Rosinu (hodnota 1 750 Kč/g).</p>
+                    <div id="rosin-list" class="flex flex-col gap-1.5"></div>
                 </div>
-                <p class="text-[11px] text-slate-400 mb-2">Slisuj 5 g květů ze sklenice na 1 g čistého Live Rosinu (hodnota 1 750 Kč/g).</p>
-                <div id="rosin-list" class="flex flex-col gap-1.5"></div>
             </div>
         </section>
 
@@ -530,30 +536,32 @@
                 </div>
             </div>
 
-            <div class="card-glass">
-                <div class="flex items-center justify-between mb-1.5">
-                    <span class="text-[13px] font-extrabold text-emerald-50">🫙 Tvůj sklad</span>
-                    <span id="biz-earned" class="mono text-[10px] text-emerald-300"></span>
+            <div class="room-content">
+                <div class="card-glass">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="text-[13px] font-extrabold text-emerald-50">🫙 Tvůj sklad</span>
+                        <span id="biz-earned" class="mono text-[10px] text-emerald-300"></span>
+                    </div>
+                    <div id="biz-stock" class="flex flex-wrap gap-1.5 text-[10.5px]"></div>
                 </div>
-                <div id="biz-stock" class="flex flex-wrap gap-1.5 text-[10.5px]"></div>
-            </div>
 
-            <div class="card-glass">
-                <div class="flex items-center justify-between mb-1.5">
-                    <span class="text-[13px] font-extrabold text-emerald-50">📱 Živé poptávky od odběratelů</span>
-                    <button type="button" onclick="requestNewOrder()" class="text-[10px] font-bold px-2.5 py-1 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 active:scale-95 transition">
-                        Nová poptávka
-                    </button>
+                <div class="card-glass">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="text-[13px] font-extrabold text-emerald-50">📱 Živé poptávky od odběratelů</span>
+                        <button type="button" onclick="requestNewOrder()" class="text-[10px] font-bold px-2.5 py-1 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 active:scale-95 transition">
+                            Nová poptávka
+                        </button>
+                    </div>
+                    <div id="orders-list" class="flex flex-col gap-2"></div>
                 </div>
-                <div id="orders-list" class="flex flex-col gap-2"></div>
-            </div>
 
-            <div class="card-glass">
-                <div class="flex items-center justify-between mb-1.5">
-                    <span class="text-[13px] font-extrabold text-emerald-50">🤝 Stálí odběratelé (Přímý odkup)</span>
-                    <span class="text-[11px] text-slate-400">Důvěra 1–5 ★</span>
+                <div class="card-glass">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="text-[13px] font-extrabold text-emerald-50">🤝 Stálí odběratelé (Přímý odkup)</span>
+                        <span class="text-[11px] text-slate-400">Důvěra 1–5 ★</span>
+                    </div>
+                    <div id="buyers-list" class="flex flex-col gap-2"></div>
                 </div>
-                <div id="buyers-list" class="flex flex-col gap-2"></div>
             </div>
         </section>
     </main>
@@ -1248,6 +1256,7 @@ function renderGrowTab() {
         planted: hasPlant,
         progress: hasPlant ? Math.floor(pot.progress) : 0,
         bloom: isBloom,
+        flowering: hasPlant && Boolean(pot.isFlowering),
         ready: hasPlant && pot.progress >= 100
     });
 
@@ -1335,7 +1344,7 @@ function renderGrowTab() {
             <div class="flex items-start justify-between gap-2 mb-2">
                 <div>
                     <div class="flex items-center gap-1.5 flex-wrap">
-                        <span class="text-[13px] font-extrabold" style="color:${s.accent};">#${idx + 1} ${s.name}</span>
+                        <span class="plant-name">#${idx + 1} ${s.name}</span>
                         <span class="text-[9.5px] font-bold px-2 py-0.5 rounded-md bg-white/5 text-slate-200 border border-white/10">${s.catLabel} • THC ${s.thc}%</span>
                     </div>
                     <div class="text-[11px] text-slate-400 mt-0.5">
