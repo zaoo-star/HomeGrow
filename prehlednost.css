@@ -1,0 +1,23 @@
+/* Přehlednost (Nov 2026) – méně opakujících se údajů, menší karty */
+
+/* Horní panel: jen to, co hráč potřebuje pořád (hotovost, reputace, zápach).
+   Teplota a vlhkost jsou přímo na stanu, příkon v provozních nákladech. */
+.telemetry { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+.telemetry .tele-tile:nth-child(3),
+.telemetry .tele-tile:nth-child(4),
+.telemetry .tele-tile:nth-child(5) { display: none !important; }
+
+/* Rada „Co teď" nahoře nad scénou, výraznější */
+#sec-grow > .next-step { margin: 0; font-size: 12.5px; }
+
+/* Název stanu a výbavy se nezkracuje na „Skříň v komoře (..." */
+#stage-tent-name, #stage-gear-line { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; }
+
+/* Semínka: menší obal, víc odrůd na obrazovce */
+.seed-card button.seed-cover { min-height: 96px; padding: 8px 8px 22px; }
+.seed-card .seed-cover-art { width: clamp(44px, 10vw, 60px); }
+.seed-card-info { padding: 8px 10px; }
+
+/* Obchod: menší ilustrace vybavení */
+.gear-art { height: 68px !important; }
+.gear-art img { height: 60px !important; width: 110px; }

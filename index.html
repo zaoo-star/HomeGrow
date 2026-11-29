@@ -242,6 +242,7 @@
     <link rel="stylesheet" href="./mobile-play.css">
     <link rel="stylesheet" href="./neon-lab.css">
 <link rel="stylesheet" href="./chronicle.css">
+<link rel="stylesheet" href="./prehlednost.css">
 </head>
 <body>
 <svg class="grow-icon-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0">
@@ -329,6 +330,7 @@
                     <span>Skrýt scénu</span>
                 </button>
             </header>
+            <div id="next-step" class="next-step"></div>
             <div class="studio-frame">
                 <div class="studio-heading">
                     <div class="min-w-0">
@@ -376,7 +378,6 @@
             <div class="grow-controls" aria-labelledby="plant-controls-heading">
                 <h2 id="plant-controls-heading" class="grow-control-title">Ovládání rostlin</h2>
                 <!-- Výběr slotů 1-4 -->
-                <div id="next-step" class="next-step"></div>
                 <div id="slots-selector" class="grid grid-cols-4 gap-1.5" role="group" aria-label="Květináče"></div>
 
                 <!-- Detail vybrané rostliny -->
@@ -1567,6 +1568,7 @@ function renderGrowTab() {
     // Sloty 1-4
     const row = document.getElementById('slots-selector');
     row.innerHTML = '';
+    row.style.display = tent.pots > 1 ? '' : 'none';
     for (let i = 0; i < 4; i++) {
         const unlocked = i < tent.pots;
         const p = state.pots[i];
