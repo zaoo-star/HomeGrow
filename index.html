@@ -235,6 +235,7 @@
     <link rel="stylesheet" href="./seed-catalog.css">
     <link rel="stylesheet" href="./game-details.css">
     <link rel="stylesheet" href="./grow-theme.css">
+    <link rel="stylesheet" href="./mobile-play.css">
 </head>
 <body>
 <svg class="grow-icon-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0">
@@ -317,6 +318,10 @@
                     <h1 class="room-title" id="title-grow">Pěstírna</h1>
                     <p>Rostliny a klima stanu</p>
                 </div>
+                <button type="button" class="room-preview-toggle" aria-controls="view-grow" aria-expanded="false">
+                    <svg class="grow-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Zm0 9 8-4.5M12 12v9m0-9L4 7.5"/></svg>
+                    <span>3D pohled</span>
+                </button>
             </header>
             <div class="studio-frame">
                 <div class="studio-heading">
@@ -334,7 +339,7 @@
                     </div>
                 </div>
 
-                <div class="studio-viewport" data-studio="grow">
+                <div id="view-grow" class="studio-viewport" data-studio="grow">
                     <img id="img-grow"
                          src="stan_rostlina.jpg"
                          alt="Pěstební stan"
@@ -397,6 +402,10 @@
                     <h1 class="room-title" id="title-seeds">Semínka</h1>
                     <p>Chladicí vitrína a katalog odrůd</p>
                 </div>
+                <button type="button" class="room-preview-toggle" aria-controls="view-seeds" aria-expanded="false">
+                    <svg class="grow-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Zm0 9 8-4.5M12 12v9m0-9L4 7.5"/></svg>
+                    <span>3D pohled</span>
+                </button>
             </header>
             <div class="studio-frame">
                 <div class="studio-heading">
@@ -411,7 +420,7 @@
                         2.0 °C • 40% RH
                     </span>
                 </div>
-                <div class="studio-viewport" data-studio="seeds">
+                <div id="view-seeds" class="studio-viewport" data-studio="seeds">
                     <img id="img-seeds"
                          src="seminka_vitrina.jpg" loading="lazy"
                          alt="Seed Vault vitrína"
@@ -450,6 +459,10 @@
                     <h1 class="room-title" id="title-gear">Obchod</h1>
                     <p>Vybavení a vylepšení pěstírny</p>
                 </div>
+                <button type="button" class="room-preview-toggle" aria-controls="view-gear" aria-expanded="false">
+                    <svg class="grow-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Zm0 9 8-4.5M12 12v9m0-9L4 7.5"/></svg>
+                    <span>3D pohled</span>
+                </button>
             </header>
             <div class="studio-frame">
                 <div class="studio-heading">
@@ -461,7 +474,7 @@
                         Skladem
                     </span>
                 </div>
-                <div class="studio-viewport" data-studio="gear">
+                <div id="view-gear" class="studio-viewport" data-studio="gear">
                     <img id="img-shop"
                          src="obchod_u_bobo.jpg" loading="lazy"
                          alt="Grow Shop U Bobo"
@@ -478,13 +491,17 @@
         </section>
 
         <!-- 4. ZÁLOŽKA: SUŠÁRNA & ZAVAŘOVAČKY -->
-        <section id="sec-dry" class="tab-section hidden flex flex-col gap-2" aria-labelledby="title-dry">
+        <section id="sec-dry" data-dry-step="wet" class="tab-section hidden flex flex-col gap-2" aria-labelledby="title-dry">
             <header class="room-banner">
                 <div class="room-banner-mark"><svg class="grow-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#grow-icon-jar"/></svg></div>
                 <div>
                     <h1 class="room-title" id="title-dry">Sušárna</h1>
                     <p>Šarže na sítích a zrání ve skle</p>
                 </div>
+                <button type="button" class="room-preview-toggle" aria-controls="view-dry" aria-expanded="false">
+                    <svg class="grow-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Zm0 9 8-4.5M12 12v9m0-9L4 7.5"/></svg>
+                    <span>3D pohled</span>
+                </button>
             </header>
             <div class="studio-frame">
                 <div class="studio-heading">
@@ -496,7 +513,7 @@
                         0 / 1 pater
                     </span>
                 </div>
-                <div class="studio-viewport" data-studio="dry">
+                <div id="view-dry" class="studio-viewport" data-studio="dry">
                     <img id="img-dry"
                          src="susarna_plna.jpg" loading="lazy"
                          alt="Sušicí komora"
@@ -508,26 +525,37 @@
             </div>
 
             <div class="room-content">
-                <div class="card-glass">
+                <div class="dry-step-picker" role="group" aria-label="Fáze zpracování">
+                    <button type="button" data-dry-target="wet" aria-controls="dry-wet" aria-pressed="true">
+                        <span>Sklizeň</span><strong id="dry-wet-count">0</strong>
+                    </button>
+                    <button type="button" data-dry-target="net" aria-controls="dry-net" aria-pressed="false">
+                        <span>Sítě</span><strong id="dry-net-count">0 / 1</strong>
+                    </button>
+                    <button type="button" data-dry-target="jar" aria-controls="dry-jar" aria-pressed="false">
+                        <span>Sklenice</span><strong id="dry-jar-count">0</strong>
+                    </button>
+                </div>
+                <div id="dry-wet" class="card-glass dry-step-panel">
                     <div class="flex items-center justify-between mb-1">
-                        <span class="text-[13px] font-extrabold text-emerald-50">1. Čerstvá sklizeň (Mokré květy)</span>
+                        <span class="text-[13px] font-extrabold text-emerald-50">Čerstvá sklizeň</span>
                         <span class="text-[9.5px] font-bold px-2 py-0.5 rounded-md bg-white/5 text-slate-300 border border-white/10">Ke sušení</span>
                     </div>
                     <p class="text-[11px] text-slate-400 mb-2">Pověs čerstvé květy na sušicí síť (~6 h). Vyschnou na 25 % mokré váhy.</p>
                     <div id="wet-list" class="flex flex-col gap-1.5"></div>
                 </div>
 
-                <div class="card-glass">
+                <div id="dry-net" class="card-glass dry-step-panel">
                     <div class="flex items-center justify-between mb-1.5">
-                        <span class="text-[13px] font-extrabold text-emerald-50">2. Závěsné sušicí sítě</span>
+                        <span class="text-[13px] font-extrabold text-emerald-50">Sušicí sítě</span>
                         <span class="text-[11px] text-slate-400">Průběh sušení</span>
                     </div>
                     <div id="nets-list" class="flex flex-col gap-1.5"></div>
                 </div>
 
-                <div class="card-glass">
+                <div id="dry-jar" class="card-glass dry-step-panel">
                     <div class="flex items-center justify-between mb-1">
-                        <span class="text-[13px] font-extrabold text-emerald-50">3. Zavařovačky (Curing &amp; Boveda 62%)</span>
+                        <span class="text-[13px] font-extrabold text-emerald-50">Zrání ve sklenicích</span>
                         <span id="curing-tier-badge" class="text-[9.5px] font-bold px-2 py-0.5 rounded-md bg-cyan-500/15 text-cyan-300 border border-cyan-400/30">
                             Základní uložení
                         </span>
@@ -555,6 +583,10 @@
                     <h1 class="room-title" id="title-biz">Firmička</h1>
                     <p>Sklad, poptávky a odběratelé</p>
                 </div>
+                <button type="button" class="room-preview-toggle" aria-controls="view-biz" aria-expanded="false">
+                    <svg class="grow-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Zm0 9 8-4.5M12 12v9m0-9L4 7.5"/></svg>
+                    <span>3D pohled</span>
+                </button>
             </header>
             <div class="studio-frame">
                 <div class="studio-heading">
@@ -566,7 +598,7 @@
                         5 / 100 ★
                     </span>
                 </div>
-                <div class="studio-viewport" data-studio="biz">
+                <div id="view-biz" class="studio-viewport" data-studio="biz">
                     <img id="img-biz"
                          src="klubovna.jpg" loading="lazy"
                          alt="Botanical Club"
@@ -1267,8 +1299,32 @@ function fastForwardHours(hrs) {
     saveGame();
 }
 
+const roomPreviewToggles = document.querySelectorAll('.room-preview-toggle');
+for (const button of roomPreviewToggles) {
+    button.addEventListener('click', () => {
+        const open = button.getAttribute('aria-expanded') !== 'true';
+        button.setAttribute('aria-expanded', String(open));
+        button.closest('.tab-section').classList.toggle('room-preview-open', open);
+        button.querySelector('span').textContent = open ? 'Skrýt pohled' : '3D pohled';
+    });
+}
+
+const dryStepButtons = document.querySelectorAll('[data-dry-target]');
+function selectDryStep(step) {
+    document.getElementById('sec-dry').dataset.dryStep = step;
+    for (const button of dryStepButtons) {
+        button.setAttribute('aria-pressed', String(button.dataset.dryTarget === step));
+    }
+}
+for (const button of dryStepButtons) {
+    button.addEventListener('click', () => selectDryStep(button.dataset.dryTarget));
+}
+
 function switchTab(tab) {
     if (activeTab !== tab) document.getElementById('main-scroll').scrollTop = 0;
+    if (activeTab !== 'dry' && tab === 'dry') {
+        selectDryStep(state.wetStash.length ? 'wet' : state.dryingNets.length ? 'net' : state.curedJars.length ? 'jar' : 'wet');
+    }
     activeTab = tab;
     document.getElementById('app-shell').dataset.room = tab;
     AudioFX.play('switch');
@@ -1938,11 +1994,15 @@ function renderDryTab() {
         filled: state.curedJars.length
     });
     const harvestEq = getGear('harvest');
+    document.getElementById('dry-wet-count').textContent = state.wetStash.length;
+    document.getElementById('dry-net-count').textContent = `${state.dryingNets.length} / ${harvestEq.racks}`;
+    document.getElementById('dry-jar-count').textContent = state.curedJars.length;
 
     const wetBox = document.getElementById('wet-list');
     wetBox.innerHTML = '';
     if (state.wetStash.length === 0) {
-        wetBox.innerHTML = `<div class="text-[11px] text-slate-400">Žádná čerstvá sklizeň ke sušení.</div>`;
+        wetBox.innerHTML = `<div class="text-[11px] text-slate-400">Žádná čerstvá sklizeň ke sušení.</div>
+            <button type="button" class="dry-grow-link object-inspect" onclick="switchTab('grow')">Přejít do pěstírny</button>`;
     } else {
         state.wetStash.forEach((item, idx) => {
             const s = getStrain(item.strainId);
@@ -2103,6 +2163,7 @@ function hangWetOnNet(wetIdx) {
         progress: 0
     });
     state.wetStash.splice(wetIdx, 1);
+    selectDryStep('net');
     AudioFX.play('switch');
     showToast('🕸️ Pověšeno na sušicí síť (~6 h).');
     renderDryTab();
@@ -2131,6 +2192,7 @@ function jarFromNet(netIdx) {
     }
 
     state.dryingNets.splice(netIdx, 1);
+    selectDryStep('jar');
     AudioFX.play('coin');
     showToast(`🏺 Uloženo ${dryG} g do zavařovačky!`);
     renderDryTab();
