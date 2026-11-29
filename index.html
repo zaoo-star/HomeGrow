@@ -236,6 +236,7 @@
     <link rel="stylesheet" href="./game-details.css">
     <link rel="stylesheet" href="./grow-theme.css">
     <link rel="stylesheet" href="./mobile-play.css">
+    <link rel="stylesheet" href="./neon-lab.css">
 </head>
 <body>
 <svg class="grow-icon-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0">
@@ -320,7 +321,7 @@
                 </div>
                 <button type="button" class="room-preview-toggle" aria-controls="view-grow" aria-expanded="false">
                     <svg class="grow-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Zm0 9 8-4.5M12 12v9m0-9L4 7.5"/></svg>
-                    <span>3D pohled</span>
+                    <span>Otevřít scénu</span>
                 </button>
             </header>
             <div class="studio-frame">
@@ -404,7 +405,7 @@
                 </div>
                 <button type="button" class="room-preview-toggle" aria-controls="view-seeds" aria-expanded="false">
                     <svg class="grow-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Zm0 9 8-4.5M12 12v9m0-9L4 7.5"/></svg>
-                    <span>3D pohled</span>
+                    <span>Otevřít scénu</span>
                 </button>
             </header>
             <div class="studio-frame">
@@ -461,7 +462,7 @@
                 </div>
                 <button type="button" class="room-preview-toggle" aria-controls="view-gear" aria-expanded="false">
                     <svg class="grow-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Zm0 9 8-4.5M12 12v9m0-9L4 7.5"/></svg>
-                    <span>3D pohled</span>
+                    <span>Otevřít scénu</span>
                 </button>
             </header>
             <div class="studio-frame">
@@ -474,13 +475,17 @@
                         Skladem
                     </span>
                 </div>
-                <div id="view-gear" class="studio-viewport" data-studio="gear">
+                <div id="view-gear" class="studio-viewport" data-studio="gear" data-scene-mode="photo">
                     <img id="img-shop"
                          src="obchod_u_bobo.jpg" loading="lazy"
                          alt="Grow Shop U Bobo"
                          class="studio-photo"
                          onerror="this.hidden = true" />
                     <div class="studio-vignette"></div>
+                    <button type="button" class="scene-mode" aria-pressed="false" aria-controls="view-gear">
+                        <svg class="grow-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Zm0 9 8-4.5M12 12v9m0-9L4 7.5"/></svg>
+                        <span>3D režim</span>
+                    </button>
                     <button type="button" class="studio-camera-reset" title="Výchozí pohled" aria-label="Vrátit kameru do výchozí polohy">↺</button>
                 </div>
             </div>
@@ -500,7 +505,7 @@
                 </div>
                 <button type="button" class="room-preview-toggle" aria-controls="view-dry" aria-expanded="false">
                     <svg class="grow-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Zm0 9 8-4.5M12 12v9m0-9L4 7.5"/></svg>
-                    <span>3D pohled</span>
+                    <span>Otevřít scénu</span>
                 </button>
             </header>
             <div class="studio-frame">
@@ -513,13 +518,17 @@
                         0 / 1 pater
                     </span>
                 </div>
-                <div id="view-dry" class="studio-viewport" data-studio="dry">
+                <div id="view-dry" class="studio-viewport" data-studio="dry" data-scene-mode="photo">
                     <img id="img-dry"
                          src="susarna_plna.jpg" loading="lazy"
                          alt="Sušicí komora"
                          class="studio-photo"
                          onerror="this.hidden = true" />
                     <div class="studio-vignette"></div>
+                    <button type="button" class="scene-mode" aria-pressed="false" aria-controls="view-dry">
+                        <svg class="grow-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Zm0 9 8-4.5M12 12v9m0-9L4 7.5"/></svg>
+                        <span>3D režim</span>
+                    </button>
                     <button type="button" class="studio-camera-reset" title="Výchozí pohled" aria-label="Vrátit kameru do výchozí polohy">↺</button>
                 </div>
             </div>
@@ -585,26 +594,30 @@
                 </div>
                 <button type="button" class="room-preview-toggle" aria-controls="view-biz" aria-expanded="false">
                     <svg class="grow-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Zm0 9 8-4.5M12 12v9m0-9L4 7.5"/></svg>
-                    <span>3D pohled</span>
+                    <span>Otevřít scénu</span>
                 </button>
             </header>
             <div class="studio-frame">
                 <div class="studio-heading">
                     <div>
-                        <div class="text-[12px] font-extrabold text-emerald-50">Botanical Club</div>
+                        <div class="club-title"><svg class="grow-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#grow-icon-plant"/></svg>Botanical Club</div>
                         <div id="biz-tier-name" class="text-[10px] text-slate-400">Začínající domácí pěstitel</div>
                     </div>
                     <span id="biz-rep-badge" class="mono text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-purple-500/15 text-purple-300 border border-purple-400/35">
                         5 / 100 ★
                     </span>
                 </div>
-                <div id="view-biz" class="studio-viewport" data-studio="biz">
+                <div id="view-biz" class="studio-viewport" data-studio="biz" data-scene-mode="photo">
                     <img id="img-biz"
                          src="klubovna.jpg" loading="lazy"
                          alt="Botanical Club"
                          class="studio-photo"
                          onerror="this.hidden = true" />
                     <div class="studio-vignette"></div>
+                    <button type="button" class="scene-mode" aria-pressed="false" aria-controls="view-biz">
+                        <svg class="grow-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Zm0 9 8-4.5M12 12v9m0-9L4 7.5"/></svg>
+                        <span>3D režim</span>
+                    </button>
                     <button type="button" class="studio-camera-reset" title="Výchozí pohled" aria-label="Vrátit kameru do výchozí polohy">↺</button>
                 </div>
                 <div class="px-2.5 py-2 bg-slate-950/95 border-t border-emerald-400/15">
@@ -619,31 +632,31 @@
             </div>
 
             <div class="room-content">
-                <div class="card-glass">
-                    <div class="flex items-center justify-between mb-1.5">
-                        <span class="text-[13px] font-extrabold text-emerald-50">🫙 Tvůj sklad</span>
+                <div class="card-glass club-panel">
+                    <div class="club-panel-heading">
+                        <h2><svg class="grow-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#grow-icon-crate"/></svg>Tvůj sklad</h2>
                         <span id="biz-earned" class="mono text-[10px] text-emerald-300"></span>
                     </div>
                     <div id="biz-stock" class="flex flex-wrap gap-1.5 text-[10.5px]"></div>
                 </div>
 
-                <div class="card-glass">
-                    <div class="flex items-center justify-between mb-1.5">
-                        <span class="text-[13px] font-extrabold text-emerald-50">📱 Živé poptávky od odběratelů</span>
+                <div class="card-glass club-panel">
+                    <div class="club-panel-heading">
+                        <h2><svg class="grow-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4V5Zm4 4h8m-8 4h5"/></svg>Živé poptávky</h2>
                         <button type="button" onclick="requestNewOrder()" class="text-[10px] font-bold px-2.5 py-1 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 active:scale-95 transition">
-                            Nová poptávka
+                            + Nová poptávka
                         </button>
                     </div>
                     <div id="orders-list" class="flex flex-col gap-2"></div>
                 </div>
 
-                <div class="card-glass">
-                    <div class="flex items-center justify-between mb-1.5">
-                        <span class="text-[13px] font-extrabold text-emerald-50">🤝 Stálí odběratelé (Přímý odkup)</span>
-                        <span class="text-[11px] text-slate-400">Důvěra 1–5 ★</span>
-                    </div>
+                <details class="card-glass club-panel club-buyers">
+                    <summary class="club-panel-heading">
+                        <h2><svg class="grow-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M8 12a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm8-1a3 3 0 1 0 0-6m-13 13v-1a5 5 0 0 1 10 0v1m2-5a5 5 0 0 1 6 4v1"/></svg>Stálí odběratelé</h2>
+                        <span>Důvěra 1–5 ★</span>
+                    </summary>
                     <div id="buyers-list" class="flex flex-col gap-2"></div>
-                </div>
+                </details>
             </div>
         </section>
     </main>
@@ -1305,7 +1318,16 @@ for (const button of roomPreviewToggles) {
         const open = button.getAttribute('aria-expanded') !== 'true';
         button.setAttribute('aria-expanded', String(open));
         button.closest('.tab-section').classList.toggle('room-preview-open', open);
-        button.querySelector('span').textContent = open ? 'Skrýt pohled' : '3D pohled';
+        button.querySelector('span').textContent = open ? 'Skrýt scénu' : 'Otevřít scénu';
+    });
+}
+
+for (const button of document.querySelectorAll('.scene-mode')) {
+    button.addEventListener('click', () => {
+        const viewport = button.closest('.studio-viewport');
+        const enable3D = viewport.dataset.sceneMode === 'photo';
+        viewport.dataset.sceneMode = enable3D ? 'model' : 'photo';
+        button.setAttribute('aria-pressed', String(enable3D));
     });
 }
 
@@ -2324,28 +2346,28 @@ function renderBizTab() {
             const jar = state.curedJars.find(j => j.strainId === ord.strainId && j.grams >= ord.grams);
 
             const div = document.createElement('div');
-            div.className = 'sub-panel';
+            div.className = 'sub-panel club-order';
             div.innerHTML = `
                 <div class="flex justify-between items-center gap-2 mb-1.5">
                     <div class="flex items-center gap-2 min-w-0">
-                        <div class="w-8 h-8 rounded-full flex items-center justify-center font-extrabold text-xs flex-shrink-0"
+                        <div class="club-avatar"
                              style="background:${b.color}22; border:1.5px solid ${b.color}; color:${b.color};">
                             ${b.initials}
                         </div>
                         <div class="min-w-0">
-                            <div class="text-xs font-extrabold text-emerald-50 truncate">${b.name}</div>
-                            <div class="text-[10px] text-slate-400">
+                            <div class="club-order-name">${b.name}</div>
+                            <div class="club-order-request">
                                 Poptává: <b style="color:${s.accent};">${ord.grams} g ${s.name}</b>
                             </div>
                         </div>
                     </div>
-                    <span class="mono text-[13px] font-extrabold text-emerald-400 flex-shrink-0">${formatMoney(ord.offer)}</span>
+                    <span class="club-offer mono">${formatMoney(ord.offer)}</span>
                 </div>
-                <div class="text-[10px] font-bold mb-2 ${jar ? 'text-emerald-400' : 'text-rose-300'}">
+                <div class="club-order-status ${jar ? 'text-emerald-400' : 'text-rose-300'}">
                     ${jar ? `✓ Skladem ve sklenici (${jar.grams} g)` : '✗ Nedostatek této odrůdy ve sklenici'}
                 </div>
-                <button type="button" class="object-inspect order-inspect">Detail poptávky</button>
-                <div class="grid grid-cols-3 gap-1.5">
+                <div class="club-order-actions">
+                    <button type="button" class="object-inspect order-inspect">Detail</button>
                     <button type="button" onclick="declineOrder(${ord.id})" class="py-1.5 rounded-lg text-[10px] font-bold bg-white/10 text-slate-300 active:scale-95 transition">
                         Odmítnout
                     </button>
@@ -2355,7 +2377,7 @@ function renderBizTab() {
                     </button>
                     <button type="button" onclick="fulfillOrder(${ord.id})" ${jar ? '' : 'disabled'}
                             class="py-1.5 rounded-lg text-[10px] font-extrabold bg-emerald-500 text-emerald-950 disabled:opacity-35 active:scale-95 transition">
-                        🤝 Předat
+                        Předat
                     </button>
                 </div>
             `;

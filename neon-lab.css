@@ -1,0 +1,224 @@
+:root {
+    --bg-void: #020905;
+    --bg-app: #06130c;
+    --panel-card: #091c10;
+    --panel-sub: #06130c;
+    --keyline: #3c6839;
+    --border-hi: #80a967;
+    --text-main: #f4f5df;
+    --text-muted: #c3d0bf;
+    --lime: #a6f444;
+    --lime-ink: #0e2103;
+}
+#app-shell[data-room] { --section-accent: #a6f444; background: #06110b; }
+.glass-header {
+    background: linear-gradient(175deg, #102517, #030e08 80%);
+    border-color: #436c37;
+    box-shadow: 0 5px 22px #0008;
+}
+.brand-mark {
+    color: #b4ff48;
+    background: radial-gradient(circle, #367719, #07160a 72%);
+    border-color: #78c444;
+    box-shadow: 0 0 17px #81e82b48;
+}
+.brand-text strong {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(18px, 1.9vw, 29px);
+    color: #fffbe3;
+}
+.brand-text small { color: #d6f2a2; letter-spacing: .22em; }
+.tele-tile {
+    background: linear-gradient(165deg,#243b20,#07150d 73%);
+    border: 1px solid #52714a;
+    box-shadow: inset 0 1px #d4ffab28, 0 4px 10px #0007;
+}
+.tele-tile > :last-child { font-weight: 800; color: #f6f5df; }
+.tele-tile .grow-meter-label { color: #e2ebd7; }
+.tele-tile:nth-child(1) svg { color: #ffd168; }
+.tele-tile:nth-child(2) svg { color: #ffc557; }
+.tele-tile:nth-child(3) svg { color: #befc49; }
+.tele-tile:nth-child(4) svg { color: #ff8a55; }
+.tele-tile:nth-child(5) svg { color: #67cfff; }
+.tele-tile:nth-child(6) svg { color: #82eadf; }
+button.settings-button {
+    --btn-bg: #2a6813;
+    --btn-border: #85ed3c;
+    --btn-ink: #f2ffe0;
+    --btn-hover: #45891a;
+    box-shadow: inset 0 0 10px #89fc4150, 0 0 12px #78df2729;
+}
+
+.game-sidebar { background: #07170e; border-color: #3e6039; }
+.glass-nav .nav-btn { color: #f3f4df; }
+.glass-nav .nav-btn .grow-icon { color: #96ec43; filter: drop-shadow(0 0 4px #8cfa3455); }
+.glass-nav .nav-btn:nth-child(2) .grow-icon,
+.glass-nav .nav-btn:nth-child(4) .grow-icon { color: #ffcd72; }
+.glass-nav .nav-btn.is-active {
+    background: linear-gradient(125deg,#47951d,#17380c 85%);
+    color: #f7ffe5;
+    border-color: #a6ef54;
+    box-shadow: inset 0 0 12px #8eff3b4d,0 0 12px #99ef4029;
+}
+.glass-nav .nav-btn.is-active::before { display: none; }
+.glass-nav .nav-btn:hover { background-color: #264720; }
+
+#main-scroll {
+    background: radial-gradient(ellipse at 44% 12%, #15432b86, transparent 54%), #04120b;
+}
+.room-banner {
+    background: radial-gradient(ellipse at 82% -5%, #397528a0, transparent 63%), linear-gradient(108deg,#132e1c,#04130b);
+    border-color: #50774b;
+    border-left-color: var(--lime);
+}
+.room-banner-mark {
+    color: var(--lime);
+    background: radial-gradient(circle,#254511,#06140c);
+    border-color: #71a74a;
+    box-shadow: inset 0 1px #e0ff9340, 0 0 12px #95f84a39;
+}
+.studio-frame, .card-glass, .card-highlight, .seed-card, .gear-display-card {
+    border-color: #53774a;
+    background: linear-gradient(153deg,#173321,#081a0f 57%,#050e09);
+    box-shadow: inset 0 1px #cff9a339, 0 12px 26px #0009;
+}
+.studio-frame { border-radius: 16px; }
+.studio-heading {
+    background: radial-gradient(ellipse at 70% 0%, #315629, transparent 72%),linear-gradient(175deg,#122b18,#051209);
+    border-color: #598747;
+    box-shadow: none;
+}
+.studio-heading > div:first-child > :first-child { color: #fff9df; }
+.studio-heading > div:first-child > :nth-child(2) { color: #c5d8c5; }
+.studio-viewport .studio-photo { object-position: 50% 49%; }
+.studio-viewport[data-scene-mode="photo"] .studio-photo:not([hidden]) { display: block; }
+.studio-viewport[data-scene-mode="photo"]:has(.studio-photo:not([hidden])) :is(.studio-canvas,.studio-camera-reset) {
+    visibility: hidden;
+    pointer-events: none;
+}
+.scene-mode { display: none; }
+.has-3d button.scene-mode {
+    z-index: 1;
+    position: absolute;
+    right: 9px;
+    top: 9px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 33px;
+    padding: 4px 8px;
+    background: #07170bea;
+    border-color: #a1d471;
+    color: #e7f4d5;
+    font-size: 11px;
+}
+.scene-mode .grow-icon { width: 15px; height: 15px; }
+.studio-viewport .studio-vignette { box-shadow: inset 0 -12px 22px #010b05a3; }
+.studio-frame .studio-heading > span { background: #142a18; border-color: #8caf79; color: #f4f5dd; }
+.sub-panel { background: #06150b; border-color: #395b36; }
+#pot-detail-card { border-color: #91b15b; }
+button {
+    --btn-bg: #243e28;
+    --btn-border: #506e46;
+    --btn-ink: #f0f7db;
+    --btn-hover: #355733;
+}
+button.bg-emerald-500, button.seed-buy-button, button.filter-chip.is-active {
+    --btn-bg: #85d322;
+    --btn-border: #baf16c;
+    --btn-hover: #b7f869;
+    --btn-ink: #102407;
+}
+button[class*="bg-amber-"] { --action-tone: #ffd57f; }
+
+#sec-biz .studio-frame > :last-child:not(.studio-viewport) { background: #07180d; }
+#biz-rep-bar { background: linear-gradient(90deg,#a6fa40,#42930d) !important; }
+#biz-earned { color: #9cf84c; text-align: right; }
+.club-panel-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 9px;
+}
+.club-panel-heading h2 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    color: #faf5dd;
+    font-size: clamp(14px, 1.6vw, 22px);
+    font-weight: 780;
+    letter-spacing: -.025em;
+}
+.club-panel-heading h2 svg { width: 23px; height: 23px; color: #9aee42; }
+.club-buyers summary { cursor: pointer; list-style: none; margin: 0; }
+.club-buyers summary::-webkit-details-marker { display: none; }
+.club-buyers summary span { margin-left: auto; text-align: right; font-size: 11px; color: #eed8a2; }
+.club-buyers summary::after { content: "⌄"; color: #b4f674; font-size: 18px; line-height: 1; }
+.club-buyers[open] summary::after { transform: rotate(180deg); }
+.club-buyers[open] #buyers-list { margin-top: 11px; }
+.club-order { border-radius: 11px; padding: 10px; }
+.club-avatar {
+    display: grid;
+    place-items: center;
+    width: 37px;
+    height: 37px;
+    flex: none;
+    border-radius: 50%;
+    font-size: 11px;
+    font-weight: 780;
+}
+.club-order-name { color: #f8f4df; font-size: clamp(12px, 1.15vw, 17px); font-weight: 760; line-height: 1.2; }
+.club-order-request { font-size: 11px; color: #c6d9c6; }
+.club-offer { flex: none; font-size: clamp(13px, 1.5vw, 20px); color: #54fa8c; font-weight: 820; }
+.club-order-status { font-weight: 680; font-size: 11px; margin: 5px 0 8px; }
+.club-order-actions { display: grid; grid-template-columns: auto repeat(3,minmax(0,1fr)); gap: 5px; }
+.club-order-actions button { min-height: 35px; padding: 2px 4px; font-size: 11px; }
+.club-order-actions .order-inspect { margin: 0; }
+
+@media (min-width: 1160px) {
+    #app-shell {
+        grid-template-columns: clamp(185px, 14vw, 230px) minmax(0, 1fr);
+    }
+    .desktop-brand { margin-inline: 2px; gap: 8px; }
+    .game-sidebar {
+        background: linear-gradient(180deg,#04140bf7 50%,#062315b9 85%,#051509ee),
+            url("./klubovna.jpg") center bottom / auto 64% no-repeat, #06180d;
+    }
+    #main-scroll {
+        padding: 18px 18px 24px;
+        background: linear-gradient(180deg,#020e07ef 29%,#041109d9 67%,#07180da8),
+            url("./klubovna.jpg") center 69% / cover, #06150b;
+    }
+    .tab-section { max-width: 1640px; }
+    .glass-nav .nav-label { font-size: clamp(14px, 1.15vw, 17px); }
+    #sec-biz:not(.hidden) {
+        grid-template-columns: minmax(0,1.04fr) minmax(0,1fr);
+        gap: 15px;
+    }
+    #sec-biz .room-banner {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        clip-path: inset(50%);
+        overflow: hidden;
+    }
+    #sec-biz .studio-heading { min-height: 72px; padding: 13px; }
+    #sec-biz .studio-heading > div:first-child > :first-child { font-size: clamp(21px,2.4vw,34px); }
+    #sec-biz #biz-tier-name { font-size: 13px; }
+    #sec-biz .studio-viewport { aspect-ratio: 1.44; max-height: min(61dvh,590px); }
+    #sec-biz .studio-frame > :last-child { padding: 12px; }
+}
+@media (max-width: 767px) {
+    .brand-text strong { font-size: 17px; }
+    .club-panel-heading h2 svg { width: 18px; height: 18px; }
+    .club-order-actions { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .club-buyers summary { gap: 6px; }
+}
+
+.club-title { display: flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 820; }
+.club-title svg { width: 1.26em; height: 1.26em; color: var(--lime); filter: drop-shadow(0 0 5px #a2fa4d70); }
+#view-biz .studio-photo { object-position: 50% 31%; }
+.scene-mode[aria-pressed="true"] { box-shadow: inset 0 0 9px #bcfa685e; }
