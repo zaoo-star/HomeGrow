@@ -426,6 +426,7 @@
             </div>
 
             <!-- Výběr slotů 1-4 -->
+            <div id="next-step" class="rounded-xl px-3 py-2 text-[11px] font-bold bg-amber-500/10 text-amber-200 border border-amber-400/30"></div>
             <div id="slots-selector" class="grid grid-cols-4 gap-1.5"></div>
 
             <!-- Detail vybrané rostliny -->
@@ -1279,9 +1280,30 @@ function renderAll() {
     if (activeTab === 'biz') renderBizTab();
 }
 
+// Karta „Co teď udělat" – jedna jasná rada pro hráče
+function renderNextStep(tent) {
+    const el = document.getElementById('next-step');
+    if (!el) return;
+    const pots = state.pots.slice(0, tent.pots || 1);
+    const active = pots.filter(p => p.strainId);
+    const seeds = Object.values(state.seeds || {}).reduce((a, c) => a + (c > 0 ? c : 0), 0);
+    const jarG = (state.curedJars || []).reduce((a, j) => a + (j.grams || 0), 0);
+    let tip;
+    if (active.some(p => p.progress >= 100)) tip = '✂️ Rostlina je hotová – sklízej!';
+    else if (active.some(p => p.hasMold)) tip = '🍄 Plíseň! Zkontroluj klima stanu.';
+    else if (active.some(p => p.water < 30)) tip = '💧 Rostlině dochází voda – zalij.';
+    else if (active.some(p => p.nutrients < 30)) tip = '🧪 Dochází živiny – přihnoj.';
+    else if (jarG >= 2) tip = '💼 Máš úrodu ve sklenici – prodej ji ve Firmičce.';
+    else if (pots.some(p => !p.strainId) && seeds > 0) tip = '🌱 Máš volný květináč a semínko – zasaď.';
+    else if (pots.some(p => !p.strainId)) tip = '🛒 Kup semínko v záložce Semínka.';
+    else tip = '✅ Vše v pořádku – rostlina roste, vrať se později.';
+    el.textContent = '👉 Co teď: ' + tip;
+}
+
 // 1. PĚSTÍRNA
 function renderGrowTab() {
     const tent = getGear('tent');
+    try { renderNextStep(tent); } catch (e) { console.warn(e); }
     const light = getGear('light');
     const potEq = getGear('pot');
 
