@@ -609,6 +609,14 @@
 
             <div class="card-glass">
                 <div class="flex items-center justify-between mb-1.5">
+                    <span class="text-[13px] font-extrabold text-emerald-50">🫙 Tvůj sklad</span>
+                    <span id="biz-earned" class="mono text-[10px] text-emerald-300"></span>
+                </div>
+                <div id="biz-stock" class="flex flex-wrap gap-1.5 text-[10.5px]"></div>
+            </div>
+
+            <div class="card-glass">
+                <div class="flex items-center justify-between mb-1.5">
                     <span class="text-[13px] font-extrabold text-emerald-50">📱 Živé poptávky od odběratelů</span>
                     <button type="button" onclick="requestNewOrder()" class="text-[10px] font-bold px-2.5 py-1 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 active:scale-95 transition">
                         🔄 Nová poptávka
@@ -2134,6 +2142,14 @@ function requestNewOrder() {
 }
 
 function renderBizTab() {
+    try {
+        const jars = (state.curedJars || []).filter(j => j.grams > 0);
+        const stock = document.getElementById('biz-stock');
+        const lvl = ['', 'Sušené', 'Vyzrálé', 'Top Shelf'];
+        stock.innerHTML = jars.length ? jars.map(j => `<span class="px-2 py-1 rounded-lg bg-emerald-950/70 border border-emerald-400/25 text-emerald-100"><b>${getStrain(j.strainId).name}</b> • ${(+j.grams).toFixed(1)} g • ${lvl[j.cureLevel] || ''}</span>`).join('')
+            : '<span class="text-slate-400">Sklenice jsou prázdné – vypěstuj, usuš a dej zrát úrodu.</span>';
+        document.getElementById('biz-earned').textContent = `Vyděláno celkem: ${Math.round(state.earned || 0).toLocaleString('cs-CZ')} Kč`;
+    } catch (e) { console.warn(e); }
     setSceneImage('img-biz', REPO_ASSETS.clubLounge, 'FIRMIČKA • Nahraj klubovna.jpg');
 
     const rep = Math.round(state.reputation);
@@ -2274,7 +2290,7 @@ function fulfillOrder(id) {
     jar.grams -= ord.grams;
     if (jar.grams <= 0) state.curedJars.splice(jIdx, 1);
 
-    state.cash += payout;
+    state.cash += payout; state.earned = (state.earned || 0) + payout;
     const repGain = Math.max(1, Math.round(ord.grams * 0.6 + jar.cureLevel));
     state.reputation = Math.min(100, state.reputation + repGain);
     state.trust[ord.buyerId] = Math.min(5, (state.trust[ord.buyerId] || 1) + 1);
@@ -2300,7 +2316,7 @@ function directSellJar(buyerId, jarId) {
     jar.grams -= 2;
     if (jar.grams <= 0) state.curedJars.splice(jIdx, 1);
 
-    state.cash += payout;
+    state.cash += payout; state.earned = (state.earned || 0) + payout;
     state.reputation = Math.min(100, state.reputation + 1);
     AudioFX.play('coin');
     showToast(`💵 Prodáno 2 g (${s.name}) za ${formatMoney(payout)}!`);
@@ -2315,7 +2331,7 @@ function directSellRosin() {
     if (state.rosinStash[rIdx].grams <= 0) state.rosinStash.splice(rIdx, 1);
 
     const payout = Math.round(1750 * getRepBonusMult());
-    state.cash += payout;
+    state.cash += payout; state.earned = (state.earned || 0) + payout;
     state.reputation = Math.min(100, state.reputation + 4);
     AudioFX.play('coin');
     showToast(`🍯 Prodán 1 g Live Rosinu za ${formatMoney(payout)}!`);
