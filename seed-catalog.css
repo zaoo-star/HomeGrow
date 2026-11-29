@@ -1,0 +1,303 @@
+#sec-seeds #catalog-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 146px), 1fr));
+    gap: 12px;
+    align-items: stretch;
+}
+
+.seed-vault-interactive,
+#sec-seeds .studio-frame:has(.has-3d) .seed-vault-static { display: none; }
+#sec-seeds .studio-frame:has(.has-3d) .seed-vault-interactive { display: inline; }
+
+.seed-stock-title {
+    margin-bottom: 8px;
+    color: var(--text-main);
+    font: 700 16px/1.2 var(--display-font);
+}
+
+#owned-seeds-wrap {
+    align-items: center;
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+#owned-seeds-wrap .seed-stock-chip {
+    min-height: 36px;
+    padding: 0 9px;
+    border-color: color-mix(in srgb, var(--seed-color) 42%, #3e4a38);
+    color: var(--seed-color);
+}
+
+.seed-card {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid #495746;
+    border-radius: 13px;
+    background: linear-gradient(142deg, #293429, #1f281f 72%);
+    box-shadow: 0 9px 24px #08100a55;
+    transition: border-color .18s ease;
+}
+
+.seed-card:focus-within,
+.seed-card:hover {
+    border-color: color-mix(in srgb, var(--seed-color) 66%, #495746);
+}
+
+.seed-card button.seed-cover {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 100%;
+    min-height: 152px;
+    padding: 12px 10px 25px;
+    overflow: hidden;
+    isolation: isolate;
+    border: 0;
+    border-bottom: 1px solid #70816e40;
+    border-radius: 0;
+    background:
+        radial-gradient(ellipse at 50% 42%, color-mix(in srgb, var(--seed-color) 23%, #1a2520), #111b17 71%),
+        #111b17;
+    box-shadow: none;
+    color: var(--text-main);
+}
+
+.seed-card button.seed-cover:enabled:hover {
+    background: radial-gradient(ellipse at 50% 42%, color-mix(in srgb, var(--seed-color) 35%, #202a24), #14211a 80%);
+}
+
+.seed-cover::before {
+    content: "";
+    position: absolute;
+    inset: auto 10% 25px;
+    height: 12px;
+    background: radial-gradient(ellipse, #000b 0%, transparent 70%);
+    filter: blur(4px);
+}
+
+.seed-cover-art {
+    position: relative;
+    display: block;
+    width: clamp(59px, 14vw, 91px);
+    aspect-ratio: 8 / 11;
+    object-fit: cover;
+    border: 1px solid #cad5c555;
+    border-radius: 3px;
+    background: linear-gradient(145deg, var(--seed-color), #17251c 52%);
+    box-shadow: 3px 1px #4e5950, 8px 9px 11px #000a;
+    transform: perspective(300px) rotate3d(.17, 1, .18, 22deg) rotate(-8deg);
+    transition: transform .22s ease;
+}
+
+.seed-cover:hover .seed-cover-art,
+.seed-cover:focus-visible .seed-cover-art {
+    transform: perspective(335px) rotate3d(.17, 1, .18, 8deg) rotate(-3deg) translateY(-3px);
+}
+
+.seed-cover-action {
+    position: absolute;
+    right: 8px;
+    bottom: 7px;
+    display: flex;
+    gap: 5px;
+    align-items: center;
+    color: #e3ebdd;
+    font-size: 10px;
+    letter-spacing: .02em;
+}
+
+.seed-cover-action span {
+    width: 6px;
+    height: 6px;
+    margin-right: 1px;
+    border-top: 1px solid var(--seed-color);
+    border-right: 1px solid var(--seed-color);
+    transform: rotate(45deg);
+}
+
+.seed-card-info { display: flex; flex: 1; flex-direction: column; padding: 10px; }
+.seed-type {
+    color: var(--seed-color);
+    font-size: 9px;
+    font-weight: 820;
+    line-height: 1.4;
+    letter-spacing: .075em;
+    text-transform: uppercase;
+    overflow-wrap: anywhere;
+}
+
+.seed-card h2 {
+    margin-top: 3px;
+    color: var(--text-main);
+    font: 700 clamp(14px, 2.4vw, 18px)/1.12 var(--display-font);
+    overflow-wrap: anywhere;
+}
+
+.seed-card-meta { margin-top: 6px; color: #c0cabe; font-size: 11px; line-height: 1.4; }
+.seed-card-meta span { color: var(--seed-color); }
+.seed-card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    margin-top: auto;
+    padding-top: 12px;
+}
+.seed-card-cycle { color: var(--text-muted); font: 600 10px/1.2 ui-monospace, monospace; white-space: nowrap; }
+
+button.seed-buy-button {
+    --btn-bg: var(--lime);
+    --btn-border: var(--lime);
+    --btn-ink: var(--lime-ink);
+    --btn-hover: #edf8bc;
+    padding-inline: 8px;
+    white-space: nowrap;
+}
+
+#seed-detail {
+    position: fixed;
+    inset: 0;
+    width: min(calc(100% - 24px), 820px);
+    max-height: calc(100dvh - 24px);
+    margin: auto;
+    overscroll-behavior: contain;
+    overflow: auto;
+    border-radius: 20px;
+    border: 1px solid color-mix(in srgb, var(--seed-color) 47%, #40513e);
+    background: #1e291f;
+    color: var(--text-main);
+    box-shadow: 0 25px 85px #070e09d9;
+}
+
+#seed-detail::backdrop { background: #070d0ad9; backdrop-filter: blur(7px); }
+.seed-detail-layout { position: relative; display: grid; grid-template-columns: minmax(0, .91fr) minmax(0, 1fr); }
+
+button.seed-detail-close {
+    position: absolute;
+    z-index: 1;
+    top: 10px;
+    right: 10px;
+    width: 40px;
+    min-height: 40px;
+    font-size: 22px !important;
+    line-height: 1;
+}
+
+.seed-detail-viewport {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: 340px;
+    isolation: isolate;
+    background:
+        radial-gradient(ellipse at 45% 42%, color-mix(in srgb, var(--seed-color) 30%, #15251d), transparent 68%),
+        linear-gradient(152deg, #202f23, #0d1511);
+    overflow: hidden;
+}
+
+.seed-detail-viewport::after {
+    content: "";
+    position: absolute;
+    inset: auto 12% 10%;
+    z-index: -1;
+    height: 34px;
+    background: radial-gradient(ellipse, #060d08cc 14%, transparent 69%);
+    filter: blur(6px);
+}
+
+.seed-detail-viewport img {
+    width: min(48%, 160px);
+    margin-bottom: 22px;
+    border: 1px solid #b6cfc477;
+    border-radius: 5px;
+    box-shadow: 5px 2px #4a5750, 13px 18px 14px #030a04ac;
+    transform: perspective(450px) rotateY(21deg) rotate(-8deg);
+}
+
+.seed-detail-viewport canvas {
+    display: none;
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    inset: 0;
+    cursor: grab;
+    touch-action: none;
+}
+
+.seed-detail-viewport canvas:active { cursor: grabbing; }
+.seed-detail-viewport canvas:focus-visible { outline: 2px solid var(--lime); outline-offset: -4px; }
+.seed-detail-viewport.has-packet-3d canvas { display: block; }
+.seed-detail-viewport.has-packet-3d img { visibility: hidden; }
+
+.seed-preview-controls {
+    position: absolute;
+    inset: auto 10px 10px;
+    display: none;
+    justify-content: space-between;
+    align-items: center;
+    gap: 4px;
+    color: #e6e9d9;
+    font-size: 11px;
+    text-shadow: 0 1px 2px #000;
+}
+
+.has-packet-3d .seed-preview-controls { display: flex; }
+.seed-preview-controls button { padding-inline: 8px; }
+.seed-detail-info { min-width: 0; padding: 22px; }
+.seed-detail-info .seed-type { margin-right: 37px; font-size: 11px; }
+#seed-detail-name {
+    margin: 7px 32px 0 0;
+    color: #f8f4e3;
+    font: 700 clamp(27px, 4vw, 41px)/1 var(--display-font);
+    letter-spacing: -.035em;
+}
+#seed-detail-desc { margin: 12px 0 17px; color: #c9d2c4; font-size: 13px; line-height: 1.55; }
+.seed-parameter-heading { margin-bottom: 8px; font-size: 13px; font-weight: 770; }
+#seed-detail-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+}
+#seed-detail-stats > div {
+    min-width: 0;
+    padding: 8px;
+    border: 1px solid #435541;
+    border-radius: 7px;
+    background: #152117;
+}
+#seed-detail-stats dt { color: #bec9ba; font-size: 10px; }
+#seed-detail-stats dd { margin: 2px 0 0; color: #edf2dc; font: 750 13px/1.2 ui-monospace, monospace; }
+.seed-detail-order {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 1px solid #50624b;
+    color: #d1dbc8;
+    font-size: 12px;
+}
+
+#seed-detail-buy { min-height: 43px; padding-inline: 13px; }
+#seed-detail-status { min-height: 17px; margin-top: 5px; color: var(--lime); font-size: 11px; }
+
+@media (max-width: 639px) {
+    .seed-detail-layout { grid-template-columns: minmax(0, 1fr); }
+    .seed-detail-viewport { min-height: 220px; height: min(33dvh, 280px); }
+    .seed-detail-viewport img { width: 100px; }
+    .seed-detail-info { padding: 14px; }
+    .seed-detail-info .seed-type, #seed-detail-name { margin-right: 0; }
+    #seed-detail-desc { margin: 8px 0 11px; }
+}
+
+@media (max-width: 355px) {
+    #sec-seeds #catalog-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .seed-card-info { padding: 9px 7px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .seed-card, .seed-cover-art { transition: none; }
+}

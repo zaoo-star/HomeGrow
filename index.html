@@ -232,6 +232,7 @@
         }
     </style>
     <link rel="stylesheet" href="./homegrow-ui.css">
+    <link rel="stylesheet" href="./seed-catalog.css">
 </head>
 <body>
 
@@ -373,7 +374,10 @@
                 <div class="studio-heading">
                     <div>
                         <div class="text-[12px] font-extrabold text-emerald-50">Chladicí vitrína</div>
-                        <div class="text-[10px] text-slate-400">15 odrůd • Reálný cyklus ~19 až 28 hodin</div>
+                        <div class="text-[10px] text-slate-400">
+                            <span class="seed-vault-static">15 odrůd v katalogu</span>
+                            <span class="seed-vault-interactive">Vyber sáček ve vitríně nebo v katalogu</span>
+                        </div>
                     </div>
                     <span class="mono text-[9.5px] font-bold px-2 py-0.5 rounded-md bg-cyan-500/15 text-cyan-300 border border-cyan-400/30">
                         2.0 °C • 40% RH
@@ -402,11 +406,11 @@
                 </div>
 
                 <div class="card-glass">
-                    <div class="text-[11px] font-bold text-slate-300 mb-1.5">🎒 Zásoba zakoupených semínek:</div>
+                    <h2 class="seed-stock-title">Tvoje semínka</h2>
                     <div id="owned-seeds-wrap" class="flex flex-wrap gap-1.5"></div>
                 </div>
 
-                <div id="catalog-list" class="flex flex-col gap-2"></div>
+                <div id="catalog-list" aria-label="Katalog odrůd"></div>
             </div>
         </section>
 
@@ -708,6 +712,33 @@
     </div>
 </div>
 
+<dialog id="seed-detail" aria-labelledby="seed-detail-name">
+    <div class="seed-detail-layout">
+        <button type="button" class="seed-detail-close" onclick="closeSeedDetail()" aria-label="Zavřít detail" autofocus>×</button>
+        <div class="seed-detail-viewport">
+            <img alt="">
+            <canvas tabindex="0" aria-label="3D model sáčku. Otáčej tažením nebo šipkami."></canvas>
+            <div class="seed-preview-controls">
+                <span>Otáčej tažením</span>
+                <button type="button" data-packet-flip>Otočit sáček</button>
+            </div>
+        </div>
+        <div class="seed-detail-info">
+            <div id="seed-detail-type" class="seed-type"></div>
+            <h2 id="seed-detail-name"></h2>
+            <p id="seed-detail-desc"></p>
+            <h3 class="seed-parameter-heading">Herní parametry</h3>
+            <dl id="seed-detail-stats"></dl>
+            <div class="seed-detail-order">
+                <span id="seed-detail-owned"></span>
+                <button type="button" id="seed-detail-buy" class="seed-buy-button" onclick="purchaseSeedFromDetail()"></button>
+            </div>
+            <p id="seed-detail-status" role="status"></p>
+        </div>
+    </div>
+</dialog>
+
+<script src="./seed-packets.js"></script>
 <script>
 function showStudio(name, data = {}) {
     window.homeGrowScene = { name, data };
@@ -1645,70 +1676,148 @@ function plantSeed(strainId) {
 }
 
 // 2. SEMÍNKA
-function setSeedFilter(f) {
-    state.seedFilter = f;
+let catalogFilter;
+let stockSignature;
+let displayedSeed;
+const seedDialog = document.getElementById('seed-detail');
+
+window.addEventListener('homegrow:seed-detail', ({ detail: id }) => {
+    if (activeTab !== 'seeds' || seedDialog.open) return;
+    const strain = SEEDS_CATALOG.find(entry => entry.id === id);
+    if (strain) openSeedDetail(strain);
+});
+
+seedDialog.addEventListener('close', () => {
+    if (seedDialog.open) return;
+    displayedSeed = undefined;
+    if (typeof seedPackets !== 'undefined') seedPackets.close();
+});
+
+function setSeedFilter(filter) {
+    state.seedFilter = filter;
     AudioFX.play('switch');
     renderSeedsTab();
 }
 
-function renderSeedsTab() {
-    showStudio('seeds');
-    for (const key of ['all', 'auto', 'fem', 'fast', 'cali']) {
-        const button = document.getElementById(`flt-${key}`);
-        const selected = key === state.seedFilter;
-        button.classList.toggle('is-active', selected);
-        button.setAttribute('aria-pressed', String(selected));
-    }
+function seedDryWeight(strain) {
+    return Math.round(strain.baseWetG * .25);
+}
 
+function renderSeedStock() {
+    const owned = Object.entries(state.seeds).filter(([, quantity]) => quantity > 0);
+    const signature = JSON.stringify(owned);
+    if (signature === stockSignature) return;
+    stockSignature = signature;
     const bag = document.getElementById('owned-seeds-wrap');
-    bag.innerHTML = '';
-    const owned = Object.entries(state.seeds).filter(([_, c]) => c > 0);
-    if (owned.length === 0) {
-        bag.innerHTML = `<span class="text-[11px] text-slate-400">Zatím nemáš žádná semínka v zásobě.</span>`;
-    } else {
-        owned.forEach(([id, c]) => {
-            const s = getStrain(id);
-            const chip = document.createElement('button');
-            chip.type = 'button';
-            chip.className = 'px-2 py-1 rounded-lg text-[10px] font-bold bg-emerald-950/90 border border-emerald-400/25 active:scale-95 transition';
-            chip.onclick = () => switchTab('grow');
-            chip.innerHTML = `<span style="color:${s.accent};">${s.name}</span> <span class="mono text-emerald-100">×${c}</span>`;
-            bag.appendChild(chip);
-        });
+    bag.replaceChildren();
+    if (!owned.length) {
+        bag.textContent = 'Zatím nemáš žádná semínka v zásobě.';
+        return;
     }
+    for (const [id, quantity] of owned) {
+        const strain = getStrain(id);
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'seed-stock-chip';
+        chip.style.setProperty('--seed-color', strain.accent);
+        chip.textContent = `${strain.name} ×${quantity}`;
+        chip.title = 'Přejít do pěstírny';
+        chip.onclick = () => switchTab('grow');
+        bag.appendChild(chip);
+    }
+}
 
+function renderSeedCatalog(filter) {
     const list = document.getElementById('catalog-list');
-    list.innerHTML = '';
-    const items = state.seedFilter === 'all'
-        ? SEEDS_CATALOG
-        : SEEDS_CATALOG.filter(s => s.cat === state.seedFilter);
-
-    items.forEach(s => {
-        const canBuy = state.cash >= s.price;
-        const card = document.createElement('div');
-        card.className = 'card-glass';
+    list.replaceChildren();
+    const items = filter === 'all' ? SEEDS_CATALOG : SEEDS_CATALOG.filter(strain => strain.cat === filter);
+    for (const strain of items) {
+        const card = document.createElement('article');
+        card.className = 'seed-card';
+        card.dataset.seed = strain.id;
+        card.style.setProperty('--seed-color', strain.accent);
         card.innerHTML = `
-            <div class="flex justify-between items-start gap-2">
-                <div>
-                    <div class="flex items-center gap-1.5 flex-wrap">
-                        <span class="text-[13px] font-extrabold" style="color:${s.accent};">${s.name}</span>
-                        <span class="text-[9.5px] font-bold px-2 py-0.5 rounded-md bg-white/5 text-slate-200 border border-white/10">${s.catLabel} • ${s.genetics} • THC ${s.thc}%</span>
-                    </div>
-                    <p class="text-[11px] text-slate-400 mt-1">${s.desc}</p>
+            <button type="button" class="seed-cover" aria-label="Detail odrůdy ${strain.name}">
+                <img class="seed-cover-art" alt="" loading="lazy">
+                <span class="seed-cover-action">Zobrazit detail <span aria-hidden="true"></span></span>
+            </button>
+            <div class="seed-card-info">
+                <span class="seed-type">${strain.catLabel}</span>
+                <h2>${strain.name}</h2>
+                <p class="seed-card-meta">${strain.genetics} <span aria-hidden="true">·</span> ${strain.thc} % THC</p>
+                <div class="seed-card-footer">
+                    <span class="seed-card-cycle">~${strain.cycleHours.toLocaleString('cs-CZ')} h</span>
+                    <button type="button" class="seed-buy-button" aria-label="Koupit ${strain.name} za ${formatMoney(strain.price)}">
+                        ${formatMoney(strain.price)}
+                    </button>
                 </div>
-                <button type="button" onclick="buySeed('${s.id}')"
-                        class="px-3 py-2 rounded-xl text-xs font-extrabold flex-shrink-0 active:scale-95 transition ${canBuy ? 'bg-emerald-500 text-emerald-950' : 'bg-white/10 text-slate-400'}">
-                    ${s.price} Kč
-                </button>
-            </div>
-            <div class="grid grid-cols-3 gap-1.5 mono text-[10px] text-center mt-2 pt-2 border-t border-white/10">
-                <div><span class="text-slate-400 block">CYKLUS</span><b>~${s.cycleHours} h</b></div>
-                <div><span class="text-slate-400 block">SUŠINA</span><b class="text-emerald-400">~${Math.round(s.baseWetG * 0.25)} g</b></div>
-                <div><span class="text-slate-400 block">VÝŠKA / PACH</span><b>${s.baseHeightCm}cm • ${s.odorFactor > 1.3 ? 'Silný' : 'Nízký'}</b></div>
-            </div>
-        `;
+            </div>`;
+        if (typeof seedPackets !== 'undefined') {
+            card.querySelector('img').src = seedPackets.thumbnail(strain);
+        }
+        card.querySelector('.seed-cover').onclick = () => openSeedDetail(strain);
+        card.querySelector('.seed-buy-button').onclick = () => buySeed(strain.id);
         list.appendChild(card);
-    });
+    }
+}
+
+function renderSeedsTab() {
+    showStudio('seeds', { strains: SEEDS_CATALOG });
+    if (catalogFilter !== state.seedFilter) {
+        catalogFilter = state.seedFilter;
+        for (const key of ['all', 'auto', 'fem', 'fast', 'cali']) {
+            const button = document.getElementById(`flt-${key}`);
+            const selected = key === catalogFilter;
+            button.classList.toggle('is-active', selected);
+            button.setAttribute('aria-pressed', String(selected));
+        }
+        renderSeedCatalog(catalogFilter);
+    }
+    renderSeedStock();
+    for (const card of document.querySelectorAll('#catalog-list .seed-card')) {
+        const strain = getStrain(card.dataset.seed);
+        card.querySelector('.seed-buy-button').disabled = state.cash < strain.price;
+    }
+    if (seedDialog.open) updateSeedDetailOrder();
+}
+
+function updateSeedDetailOrder() {
+    if (!displayedSeed) return;
+    const buy = document.getElementById('seed-detail-buy');
+    buy.disabled = state.cash < displayedSeed.price;
+    buy.textContent = buy.disabled
+        ? `Chybí ${formatMoney(Math.ceil(displayedSeed.price - state.cash))}`
+        : `Koupit za ${formatMoney(displayedSeed.price)}`;
+    document.getElementById('seed-detail-owned').textContent =
+        `V zásobě: ${state.seeds[displayedSeed.id] || 0} ks`;
+}
+
+function openSeedDetail(strain) {
+    displayedSeed = strain;
+    seedDialog.style.setProperty('--seed-color', strain.accent);
+    document.getElementById('seed-detail-type').textContent = `${strain.catLabel} · ${strain.genetics}`;
+    document.getElementById('seed-detail-name').textContent = strain.name;
+    document.getElementById('seed-detail-desc').textContent = strain.desc;
+    document.getElementById('seed-detail-status').textContent = '';
+    const stats = [
+        ['Cyklus', `~${strain.cycleHours.toLocaleString('cs-CZ')} h`], ['THC', `${strain.thc} %`],
+        ['Odhad sušiny', `~${seedDryWeight(strain)} g`], ['Výška', `~${strain.baseHeightCm} cm`],
+        ['Pach', strain.odorFactor > 1.3 ? 'Silný' : strain.odorFactor >= .85 ? 'Střední' : 'Nízký']
+    ];
+    document.getElementById('seed-detail-stats').innerHTML =
+        stats.map(([label, value]) => `<div><dt>${label}</dt><dd>${value}</dd></div>`).join('');
+    updateSeedDetailOrder();
+    seedDialog.showModal();
+    if (typeof seedPackets !== 'undefined') seedPackets.open(seedDialog.querySelector('.seed-detail-viewport'), strain);
+}
+
+function closeSeedDetail() {
+    seedDialog.close();
+}
+
+function purchaseSeedFromDetail() {
+    if (!displayedSeed || !buySeed(displayedSeed.id)) return;
+    document.getElementById('seed-detail-status').textContent = 'Semínko přidáno do zásoby.';
 }
 
 function buySeed(id) {
@@ -1716,7 +1825,7 @@ function buySeed(id) {
     if (state.cash < s.price) {
         AudioFX.play('warn');
         showToast('❌ Nemáš dostatek hotovosti!');
-        return;
+        return false;
     }
     state.cash -= s.price;
     state.seeds[id] = (state.seeds[id] || 0) + 1;
@@ -1725,6 +1834,7 @@ function buySeed(id) {
     updateHeaderHUD();
     renderSeedsTab();
     saveGame();
+    return true;
 }
 
 // 3. OBCHOD

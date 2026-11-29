@@ -445,7 +445,7 @@ function shelf(parent, x, z, width, height, depth, levels, board = charcoal) {
     return rack;
 }
 
-function vaultRoom() {
+function vaultRoom({ strains = [] } = {}) {
     const view = stage(0x274249, 0x66e8ff, [0, 1.58, -.14], 5.55);
     const { root, scene } = view;
     const cold = new THREE.PointLight(0xb1e3fb, 10, 4.5);
@@ -466,9 +466,9 @@ function vaultRoom() {
         box(root, steel, side * .13, 1.49, .29, .065, .52, .07);
     }
     sign(root, 0, 2.879, .23, 1.63, .26, 'SEMENA', '2.0 °C   /   40 % RH', '#a9f8ff');
-    const families = ['AUTO', 'FEM', 'FAST', 'F1', 'AUTO', 'CALI'];
-    const labelColors = ['#40694e', '#41667a', '#69547b', '#736639', '#4a675d', '#785237'];
-    const bagColors = [0x96c5ba, 0x62aba9, 0xc291ce, 0xb7c587, 0x7497c0, 0xd6b379];
+    const fronts = new Map();
+    const coverSize = new THREE.PlaneGeometry(.261, .359);
+    view.seedBags = [];
     for (let row = 0; row < 3; row++) {
         const y = .48 + row * .72;
         box(root, material(0x60818d, .6, .29), 0, y, -.43, 3.43, .059, 1.13);
@@ -477,10 +477,23 @@ function vaultRoom() {
             const x = -1.43 + i * .355;
             const packet = group(root, x, y + .254, -.36 + (i % 2) * .11);
             packet.rotation.y = -.11 + (i % 4) * .06;
-            const style = (row * 2 + i) % bagColors.length;
-            softBox(packet, material(bagColors[style], .17, .56), 0, 0, 0, .225, .427, .051);
-            packaging(packet, 0, -.012, .027, .193, .27, families[style], labelColors[style]);
-            box(packet, steel, 0, .182, .031, .212, .025, .007);
+            const strain = strains[(row * 9 + i) % strains.length];
+            const face = softBox(packet, material(0x263831, .19, .58), 0, 0, 0, .265, .365, .045);
+            if (!strain) continue;
+            face.userData.seed = strain.id;
+            view.seedBags.push(face);
+            if (typeof seedPackets === 'undefined') continue;
+            if (!fronts.has(strain.id)) {
+                const art = new THREE.CanvasTexture(seedPackets.front(strain));
+                art.colorSpace = THREE.SRGBColorSpace;
+                art.anisotropy = 4;
+                fronts.set(strain.id, new THREE.MeshStandardMaterial({
+                    map: art, emissive: 0xffffff, emissiveMap: art, emissiveIntensity: .34, roughness: .74
+                }));
+            }
+            const cover = new THREE.Mesh(coverSize, fronts.get(strain.id));
+            cover.position.z = .026;
+            packet.add(cover);
         }
     }
     for (const side of [-1, 1]) {
@@ -718,7 +731,7 @@ function show({ detail: { name, data } }) {
         }
     }
     if (!views.has(name)) {
-        views.set(name, { ...build[name](), yaw: .19, pitch: .17, data: '' });
+        views.set(name, { ...build[name](data), yaw: .19, pitch: .17, data: '' });
     }
     const view = views.get(name);
     if (visible?.view !== view) {
@@ -750,14 +763,28 @@ function orbit(x, y) {
 canvas.addEventListener('pointerdown', event => {
     if (!visible || !event.isPrimary || event.button !== 0) return;
     canvas.setPointerCapture(event.pointerId);
-    drag = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    drag = { id: event.pointerId, x: event.clientX, y: event.clientY, distance: 0 };
     visible.viewport.dataset.viewing = '';
 });
 canvas.addEventListener('pointermove', event => {
     if (drag?.id !== event.pointerId) return;
+    drag.distance += Math.hypot(drag.x - event.clientX, drag.y - event.clientY);
     orbit((drag.x - event.clientX) * .0045, (event.clientY - drag.y) * .0045);
     drag.x = event.clientX;
     drag.y = event.clientY;
+});
+const packetRay = new THREE.Raycaster();
+canvas.addEventListener('pointerup', event => {
+    const bags = visible?.view.seedBags;
+    if (!bags?.length || drag?.id !== event.pointerId || drag.distance > 6) return;
+    const bounds = canvas.getBoundingClientRect();
+    const point = new THREE.Vector2(
+        (event.clientX - bounds.left) / bounds.width * 2 - 1,
+        1 - (event.clientY - bounds.top) / bounds.height * 2
+    );
+    packetRay.setFromCamera(point, camera);
+    const packet = packetRay.intersectObjects(bags, false)[0];
+    if (packet) window.dispatchEvent(new CustomEvent('homegrow:seed-detail', { detail: packet.object.userData.seed }));
 });
 canvas.addEventListener('lostpointercapture', event => {
     if (drag?.id !== event.pointerId) return;
