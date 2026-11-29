@@ -383,6 +383,20 @@
 
                 <!-- Detail vybrané rostliny -->
                 <div id="pot-detail-card" class="card-glass card-highlight"></div>
+                <div id="dose-panel" class="card-glass dose-panel" hidden>
+                    <div class="dose-title">Dávkování</div>
+                    <div class="dose-row">
+                        <label for="dose-water">💧 Voda</label>
+                        <input type="range" id="dose-water" min="5" max="50" step="1" value="34">
+                        <span id="dose-water-val" class="mono"></span>
+                    </div>
+                    <div class="dose-row">
+                        <label for="dose-feed">🧪 Hnojivo</label>
+                        <input type="range" id="dose-feed" min="25" max="150" step="25" value="100">
+                        <span id="dose-feed-val" class="mono"></span>
+                    </div>
+                    <p id="dose-preview" class="dose-preview"></p>
+                </div>
 
                 <div id="grow-service" class="card-glass" hidden>
                     <h2 id="grow-service-title" class="font-bold text-amber-300"></h2>
@@ -1335,6 +1349,52 @@ function recordOperatingCost(key, amount) {
     costs[key] = (costs[key] || 0) + amount;
 }
 
+// Dávkování vody a hnojiva (hráč si volí množství)
+function doseWater() { return Math.round(state.dose?.water ?? 34); }
+function doseFeed() { return Math.round(state.dose?.feed ?? 100); }
+function waterCost(amount) { return Math.max(1, Math.round(supplyPrice('water') * amount / 34)); }
+function feedCost(dose) { return Math.max(1, Math.round(supplyPrice('nutrients') * dose / 100)); }
+function payDose(supply, label, price) {
+    if (state.cash < price) {
+        AudioFX.play('warn');
+        showToast(`Na ${label} nestačí hotovost. Cena: ${formatMoney(price)}.`);
+        return false;
+    }
+    state.cash -= price;
+    recordOperatingCost(supply, price);
+    updateHeaderHUD();
+    return true;
+}
+function renderDosePanel(pot) {
+    const panel = document.getElementById('dose-panel');
+    if (!panel) return;
+    const show = !!(pot && pot.strainId && pot.progress < 100);
+    panel.hidden = !show;
+    if (!show) return;
+    const w = document.getElementById('dose-water'), f = document.getElementById('dose-feed');
+    if (!panel.dataset.ready) {
+        panel.dataset.ready = '1';
+        const onInput = () => {
+            state.dose = { water: +w.value, feed: +f.value };
+            renderGrowTab();
+        };
+        w.addEventListener('input', onInput); f.addEventListener('input', onInput);
+        w.addEventListener('change', () => saveGame()); f.addEventListener('change', () => saveGame());
+    }
+    if (document.activeElement !== w) w.value = doseWater();
+    if (document.activeElement !== f) f.value = doseFeed();
+    const wa = doseWater(), fd = doseFeed();
+    document.getElementById('dose-water-val').textContent = `+${wa} %`;
+    document.getElementById('dose-feed-val').textContent = `${fd} %`;
+    const wAfter = Math.min(100, Math.round(pot.water + wa));
+    const nAfter = Math.min(100, Math.round(pot.nutrients + 38 * fd / 100));
+    const wWarn = wAfter > 80 ? ' ⚠️ přelití!' : '';
+    const nWarn = nAfter > 88 ? ' ⚠️ přehnojení!' : '';
+    document.getElementById('dose-preview').innerHTML =
+        `Po zalití: voda ${Math.round(pot.water)} → <b>${wAfter} %</b>${wWarn}<br>` +
+        `Po hnojení: živiny ${Math.round(pot.nutrients)} → <b>${nAfter} %</b>${nWarn}`;
+}
+
 function payForSupply(supply, label) {
     const price = supplyPrice(supply);
     if (state.cash < price) {
@@ -1555,6 +1615,7 @@ function renderGrowTab() {
     const tent = getGear('tent');
     try { renderNextStep(tent); } catch (e) { console.warn(e); }
     try { renderLightHint(tent); } catch (e) { console.warn(e); }
+    try { renderDosePanel(state.pots[Math.min(tent.pots - 1, state.selectedPot)]); } catch (e) { console.warn(e); }
     const light = getGear('light');
     const potEq = getGear('pot');
 
@@ -1738,10 +1799,10 @@ function renderGrowTab() {
             ` : `
                 <div class="plant-actions grid grid-cols-3 gap-1.5">
                     <button type="button" onclick="waterPot(${idx})" class="py-2 rounded-xl text-[11px] font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 active:scale-95 transition">
-                        Zalít · ${formatMoney(supplyPrice('water'))}
+                        Zalít +${doseWater()} % · ${formatMoney(waterCost(doseWater()))}
                     </button>
                     <button type="button" onclick="feedPot(${idx})" class="py-2 rounded-xl text-[11px] font-bold bg-purple-500/20 text-purple-200 border border-purple-400/40 active:scale-95 transition">
-                        Hnojivo · ${formatMoney(supplyPrice('nutrients'))}
+                        Hnojivo ${doseFeed()} % · ${formatMoney(feedCost(doseFeed()))}
                     </button>
                     <button type="button" onclick="flushPot(${idx})" ${canFlush && !isFlushed ? '' : 'disabled'}
                             class="py-2 rounded-xl text-[11px] font-bold border active:scale-95 transition disabled:opacity-35 ${isFlushed ? 'bg-emerald-500 text-emerald-950 border-emerald-300' : 'bg-amber-500/20 text-amber-300 border-amber-400/40'}">
@@ -1823,9 +1884,11 @@ function setLightCycle(cycle) {
 function waterPot(idx) {
     const p = state.pots[idx];
     if (!p || !p.strainId) return;
-    if (!payForSupply('water', 'zálivku')) return;
-    originOf(p).cost += supplyPrice('water');
-    p.water = Math.min(100, p.water + 34);
+    const amount = doseWater();
+    const price = waterCost(amount);
+    if (!payDose('water', 'zálivku', price)) return;
+    originOf(p).cost += price;
+    p.water = Math.min(100, p.water + amount);
     triggerDropletFx('water');
     if (p.water > 80) {
         p.overwatered = true;
@@ -1835,7 +1898,7 @@ function waterPot(idx) {
     } else {
         p.overwatered = false;
         AudioFX.play('water');
-        showToast('💧 Zalito čistou vodou (+34 %).');
+        showToast(`💧 Zalito čistou vodou (+${amount} %).`);
     }
     renderGrowTab();
     saveGame();
@@ -1844,10 +1907,12 @@ function waterPot(idx) {
 function feedPot(idx) {
     const p = state.pots[idx];
     if (!p || !p.strainId) return;
-    if (!payForSupply('nutrients', 'hnojivo')) return;
-    originOf(p).cost += supplyPrice('nutrients');
-    p.nutrients = Math.min(100, p.nutrients + 38);
-    p.water = Math.min(100, p.water + 10);
+    const dose = doseFeed();
+    const price = feedCost(dose);
+    if (!payDose('nutrients', 'hnojivo', price)) return;
+    originOf(p).cost += price;
+    p.nutrients = Math.min(100, p.nutrients + 38 * dose / 100);
+    p.water = Math.min(100, p.water + 10 * dose / 100);
     triggerDropletFx('feed');
     if (p.nutrients > 88) {
         p.overfed = true;
@@ -1858,7 +1923,7 @@ function feedPot(idx) {
         p.overfed = false;
         p.health = Math.min(100, p.health + 3);
         AudioFX.play('water');
-        showToast(`🧪 Přihnojeno (−${formatMoney(supplyPrice('nutrients'))}).`);
+        showToast(`🧪 Přihnojeno ${dose} % dávky (−${formatMoney(price)}).`);
     }
     renderGrowTab();
     saveGame();
