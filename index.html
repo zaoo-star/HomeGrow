@@ -1324,7 +1324,7 @@ function renderGrowTab() {
         const s = getStrain(pot.strainId);
         mWrap.style.display = 'flex';
         document.getElementById('hud-moisture-fill').style.height = `${Math.round(pot.water)}%`;
-        document.getElementById('hud-moisture-txt').textContent = `${Math.round(pot.water)}%`;
+        document.getElementById('hud-moisture-txt').textContent = `💧${Math.round(pot.water)}%`;
         stPill.textContent = `🌱 #${idx + 1} ${s.name} • ${Math.floor(pot.progress)}%`;
     } else {
         mWrap.style.display = 'none';
