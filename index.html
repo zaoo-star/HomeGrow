@@ -233,10 +233,25 @@
     </style>
     <link rel="stylesheet" href="./homegrow-ui.css">
     <link rel="stylesheet" href="./seed-catalog.css">
+    <link rel="stylesheet" href="./game-details.css">
+    <link rel="stylesheet" href="./grow-theme.css">
 </head>
 <body>
+<svg class="grow-icon-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0">
+        <symbol id="grow-icon-plant" viewBox="0 0 24 24"><path d="M12 21V10m0 6c-5 0-8-3-8-8 5 0 8 3 8 8Zm0-4c5 0 8-3 8-8-5 0-8 3-8 8ZM8 21h8"/></symbol>
+        <symbol id="grow-icon-seed" viewBox="0 0 24 24"><path d="M20 4c0 9-4 15-10 15-3 0-5-2-5-5 0-6 6-10 15-10ZM4 20l9-9m-4 4v-4m0 4h4"/></symbol>
+        <symbol id="grow-icon-light" viewBox="0 0 24 24"><path d="M4 6h16v4H4zM8 10v3m4-3v3m4-3v3M7 17l-1 2m6-2v3m5-3 1 2M8 6l1-3h6l1 3"/></symbol>
+        <symbol id="grow-icon-jar" viewBox="0 0 24 24"><path d="M8 3h8v3H8zM7 6h10l1 3v10a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V9l1-3Zm0 5h10m-7 3h4m-4 3h4"/></symbol>
+        <symbol id="grow-icon-crate" viewBox="0 0 24 24"><path d="M4 8h16v12H4zM3 4h18v4H3zM9 12h6m-8 4h10"/></symbol>
+        <symbol id="grow-icon-money" viewBox="0 0 24 24"><path d="M4 6h16v12H4zM4 9l3-3m10 12 3-3M11 9h2v6h-2z"/></symbol>
+        <symbol id="grow-icon-rank" viewBox="0 0 24 24"><path d="m12 3 2.7 5.5 6 .9-4.3 4.2 1 6L12 17l-5.4 2.8 1-6-4.3-4.2 6-.9L12 3Z"/></symbol>
+        <symbol id="grow-icon-power" viewBox="0 0 24 24"><path d="m13 2-7 11h5l-1 9 8-12h-5l1-8Z"/></symbol>
+        <symbol id="grow-icon-temp" viewBox="0 0 24 24"><path d="M10 14V5a2 2 0 0 1 4 0v9a4 4 0 1 1-4 0Zm2-5v7"/></symbol>
+        <symbol id="grow-icon-water" viewBox="0 0 24 24"><path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11Z"/></symbol>
+        <symbol id="grow-icon-air" viewBox="0 0 24 24"><path d="M3 8h12a2 2 0 1 0-2-2M3 12h17a2 2 0 1 1-2 2M3 16h8a2 2 0 1 1-2 2"/></symbol>
+</svg>
 
-<div id="app-shell">
+<div id="app-shell" data-room="grow">
     <!-- HORNÍ TELEMETRICKÁ HLAVIČKA -->
     <header class="glass-header px-2.5 pt-2 pb-2">
         <div class="header-bar">
@@ -266,27 +281,27 @@
 
         <div class="telemetry" aria-label="Stav hry">
             <div class="tele-tile">
-                <span class="text-[8.5px] font-bold uppercase text-slate-400">Hotovost</span>
+                <span class="grow-meter-label"><svg class="grow-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#grow-icon-money"/></svg><span>Hotovost</span></span>
                 <span id="hud-cash" class="mono text-[11px] font-extrabold text-emerald-400">2 500 Kč</span>
             </div>
             <div class="tele-tile">
-                <span class="text-[8.5px] font-bold uppercase text-slate-400">Reputace</span>
+                <span class="grow-meter-label"><svg class="grow-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#grow-icon-rank"/></svg><span>Reputace</span></span>
                 <span id="hud-rep" class="mono text-[11px] font-extrabold text-purple-400">5/100 ★</span>
             </div>
             <div class="tele-tile">
-                <span class="text-[8.5px] font-bold uppercase text-slate-400">Příkon</span>
+                <span class="grow-meter-label"><svg class="grow-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#grow-icon-power"/></svg><span>Příkon</span></span>
                 <span id="hud-watts" class="mono text-[11px] font-extrabold text-emerald-50">64 W</span>
             </div>
             <div class="tele-tile">
-                <span class="text-[8.5px] font-bold uppercase text-slate-400">Teplota</span>
+                <span class="grow-meter-label"><svg class="grow-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#grow-icon-temp"/></svg><span>Teplota</span></span>
                 <span id="hud-temp" class="mono text-[11px] font-extrabold text-cyan-300">22.5 °C</span>
             </div>
             <div class="tele-tile">
-                <span class="text-[8.5px] font-bold uppercase text-slate-400">Vlhkost</span>
+                <span class="grow-meter-label"><svg class="grow-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#grow-icon-water"/></svg><span>Vlhkost</span></span>
                 <span id="hud-hum" class="mono text-[11px] font-extrabold text-cyan-300">55 %</span>
             </div>
             <div class="tele-tile">
-                <span class="text-[8.5px] font-bold uppercase text-slate-400">Zápach</span>
+                <span class="grow-meter-label"><svg class="grow-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#grow-icon-air"/></svg><span>Zápach</span></span>
                 <span id="hud-odor" class="mono text-[11px] font-extrabold text-amber-400">0 %</span>
             </div>
         </div>
@@ -296,7 +311,13 @@
     <main id="main-scroll">
         <!-- 1. ZÁLOŽKA: PĚSTÍRNA -->
         <section id="sec-grow" class="tab-section flex flex-col gap-2" aria-labelledby="title-grow">
-            <h1 class="room-title" id="title-grow">Pěstírna</h1>
+            <header class="room-banner">
+                <div class="room-banner-mark"><svg class="grow-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#grow-icon-plant"/></svg></div>
+                <div>
+                    <h1 class="room-title" id="title-grow">Pěstírna</h1>
+                    <p>Rostliny a klima stanu</p>
+                </div>
+            </header>
             <div class="studio-frame">
                 <div class="studio-heading">
                     <div class="min-w-0">
@@ -339,7 +360,8 @@
                 </div>
             </div>
 
-            <div class="grow-controls">
+            <div class="grow-controls" aria-labelledby="plant-controls-heading">
+                <h2 id="plant-controls-heading" class="grow-control-title">Ovládání rostlin</h2>
                 <!-- Výběr slotů 1-4 -->
                 <div id="next-step" class="next-step"></div>
                 <div id="slots-selector" class="grid grid-cols-4 gap-1.5" role="group" aria-label="Květináče"></div>
@@ -369,7 +391,13 @@
 
         <!-- 2. ZÁLOŽKA: SEMÍNKA -->
         <section id="sec-seeds" class="tab-section hidden flex flex-col gap-2" aria-labelledby="title-seeds">
-            <h1 class="room-title" id="title-seeds">Semínka</h1>
+            <header class="room-banner">
+                <div class="room-banner-mark"><svg class="grow-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#grow-icon-seed"/></svg></div>
+                <div>
+                    <h1 class="room-title" id="title-seeds">Semínka</h1>
+                    <p>Chladicí vitrína a katalog odrůd</p>
+                </div>
+            </header>
             <div class="studio-frame">
                 <div class="studio-heading">
                     <div>
@@ -416,7 +444,13 @@
 
         <!-- 3. ZÁLOŽKA: OBCHOD (GROW SHOP) -->
         <section id="sec-gear" class="tab-section hidden flex flex-col gap-2" aria-labelledby="title-gear">
-            <h1 class="room-title" id="title-gear">Obchod</h1>
+            <header class="room-banner">
+                <div class="room-banner-mark"><svg class="grow-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#grow-icon-light"/></svg></div>
+                <div>
+                    <h1 class="room-title" id="title-gear">Obchod</h1>
+                    <p>Vybavení a vylepšení pěstírny</p>
+                </div>
+            </header>
             <div class="studio-frame">
                 <div class="studio-heading">
                     <div>
@@ -445,7 +479,13 @@
 
         <!-- 4. ZÁLOŽKA: SUŠÁRNA & ZAVAŘOVAČKY -->
         <section id="sec-dry" class="tab-section hidden flex flex-col gap-2" aria-labelledby="title-dry">
-            <h1 class="room-title" id="title-dry">Sušárna</h1>
+            <header class="room-banner">
+                <div class="room-banner-mark"><svg class="grow-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#grow-icon-jar"/></svg></div>
+                <div>
+                    <h1 class="room-title" id="title-dry">Sušárna</h1>
+                    <p>Šarže na sítích a zrání ve skle</p>
+                </div>
+            </header>
             <div class="studio-frame">
                 <div class="studio-heading">
                     <div>
@@ -509,7 +549,13 @@
 
         <!-- 5. ZÁLOŽKA: FIRMIČKA & REPUTACE -->
         <section id="sec-biz" class="tab-section hidden flex flex-col gap-2" aria-labelledby="title-biz">
-            <h1 class="room-title" id="title-biz">Firmička</h1>
+            <header class="room-banner">
+                <div class="room-banner-mark"><svg class="grow-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#grow-icon-crate"/></svg></div>
+                <div>
+                    <h1 class="room-title" id="title-biz">Firmička</h1>
+                    <p>Sklad, poptávky a odběratelé</p>
+                </div>
+            </header>
             <div class="studio-frame">
                 <div class="studio-heading">
                     <div>
@@ -582,43 +628,28 @@
         </div>
         <nav class="glass-nav" aria-label="Místnosti">
             <button type="button" onclick="switchTab('grow')" data-tab="grow" aria-current="page" class="nav-btn is-active">
-                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M7 20h10"/><path d="M10 20c5.5-2.5.8-6.4 3-10"/>
-                    <path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z"/>
-                    <path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"/>
-                </svg>
+                <svg class="grow-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#grow-icon-plant"/></svg>
                 <span class="nav-label">Pěstírna</span>
             </button>
 
             <button type="button" onclick="switchTab('seeds')" data-tab="seeds" class="nav-btn">
-                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M12 2C7.5 7 5 11.2 5 15a7 7 0 0 0 14 0c0-3.8-2.5-8-7-13z"/>
-                    <path d="M12 10v11"/>
-                </svg>
+                <svg class="grow-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#grow-icon-seed"/></svg>
                 <span class="nav-label">Semínka</span>
             </button>
 
             <button type="button" onclick="switchTab('gear')" data-tab="gear" class="nav-btn">
-                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/>
-                    <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
-                </svg>
+                <svg class="grow-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#grow-icon-light"/></svg>
                 <span class="nav-label">Obchod</span>
             </button>
 
             <button type="button" onclick="switchTab('dry')" data-tab="dry" class="nav-btn">
-                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="6" y="6" width="12" height="15" rx="3"/><path d="M8 3h8v3H8z"/><path d="M12 11v6"/><path d="M9 14h6"/>
-                </svg>
+                <svg class="grow-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#grow-icon-jar"/></svg>
                 <span class="nav-label">Sušárna</span>
                 <span id="dot-dry" class="hidden absolute top-1 right-3 w-2 h-2 rounded-full bg-amber-400 shadow"></span>
             </button>
 
             <button type="button" onclick="switchTab('biz')" data-tab="biz" class="nav-btn">
-                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
-                    <polygon points="12 11 13.1 13.2 15.5 13.6 13.8 15.3 14.2 17.7 12 16.5 9.8 17.7 10.2 15.3 8.5 13.6 10.9 13.2 12 11"/>
-                </svg>
+                <svg class="grow-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#grow-icon-crate"/></svg>
                 <span class="nav-label">Firmička</span>
                 <span id="dot-biz" class="hidden absolute top-1 right-3 w-2 h-2 rounded-full bg-amber-400 shadow"></span>
             </button>
@@ -738,6 +769,33 @@
     </div>
 </dialog>
 
+<dialog id="object-detail" aria-labelledby="object-title">
+    <div class="seed-detail-layout">
+        <button type="button" class="seed-detail-close" onclick="document.getElementById('object-detail').close()" aria-label="Zavřít detail" autofocus>×</button>
+        <div class="seed-detail-viewport">
+            <p class="object-preview-fallback">3D náhled</p>
+            <canvas tabindex="0" aria-label="3D náhled. Otáčej tažením nebo šipkami."></canvas>
+            <div class="seed-preview-controls">
+                <span>Otáčej tažením</span>
+                <button type="button" data-preview-reset>Výchozí pohled</button>
+            </div>
+        </div>
+        <div class="seed-detail-info">
+            <div id="object-tag" class="seed-type"></div>
+            <h2 id="object-title"></h2>
+            <p id="object-desc"></p>
+            <div class="object-tiers" role="group" aria-label="Úrovně vybavení"></div>
+            <dl id="object-stats"></dl>
+            <div class="seed-detail-order object-order">
+                <span id="object-note"></span>
+                <div class="object-actions"></div>
+            </div>
+            <p id="object-feedback" role="status"></p>
+        </div>
+    </div>
+</dialog>
+
+<script src="./object-viewer.js"></script>
 <script src="./seed-packets.js"></script>
 <script>
 function showStudio(name, data = {}) {
@@ -1212,6 +1270,7 @@ function fastForwardHours(hrs) {
 function switchTab(tab) {
     if (activeTab !== tab) document.getElementById('main-scroll').scrollTop = 0;
     activeTab = tab;
+    document.getElementById('app-shell').dataset.room = tab;
     AudioFX.play('switch');
     document.querySelectorAll('.tab-section').forEach(s => s.classList.add('hidden'));
     const targetSec = document.getElementById(`sec-${tab}`);
@@ -1233,6 +1292,7 @@ function renderAll() {
     if (activeTab === 'gear') renderGearTab();
     if (activeTab === 'dry') renderDryTab();
     if (activeTab === 'biz') renderBizTab();
+    if (itemDialog.open) refreshItemDetail();
 }
 
 // Karta „Co teď udělat" – jedna jasná rada pro hráče
@@ -1387,6 +1447,13 @@ function renderGrowTab() {
                     <div class="mono text-[13px] font-extrabold text-emerald-400">~${estDry} g</div>
                 </div>
             </div>
+
+            <div class="plant-quick-summary">
+                <div><small>Výška</small><strong>${value(pot.heightCm)} cm</strong></div>
+                <div><small>Růst</small><strong>${percentage(Math.floor(pot.progress))}</strong></div>
+                <button type="button" class="object-inspect" onclick="openItemDetail('plant', ${idx})">Detail rostliny</button>
+            </div>
+            <progress class="plant-growth-progress" value="${pot.progress}" max="100" aria-label="Růst rostliny"></progress>
 
             <div class="plant-meters grid grid-cols-3 gap-1.5 mb-2.5">
                 <div>
@@ -1840,56 +1907,19 @@ function buySeed(id) {
 // 3. OBCHOD
 function renderGearTab() {
     showStudio('gear');
-
-    const list = document.getElementById('gear-categories-list');
-    list.innerHTML = '';
-
-    GROWSHOP_CATEGORIES.forEach(cat => {
-        const curIdx = state.gear[cat.key] || 0;
-        const curTier = cat.tiers[curIdx];
-        const nextTier = cat.tiers[curIdx + 1];
-
-        const card = document.createElement('div');
-        card.className = 'card-glass';
-        card.innerHTML = `
-            <div class="flex items-center justify-between mb-1">
-                <span class="text-[13px] font-extrabold text-emerald-50">${cat.icon} ${cat.title}</span>
-                <span class="mono text-[9.5px] font-bold px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">
-                    Úroveň ${curIdx + 1}/${cat.tiers.length}
-                </span>
-            </div>
-            <div class="text-xs font-bold text-cyan-300">${curTier.name}</div>
-            <p class="text-[11px] text-slate-400 mt-0.5">${curTier.desc}</p>
-
-            ${nextTier ? `
-                <div class="sub-panel mt-2 flex items-center justify-between gap-2">
-                    <div>
-                        <div class="text-[11px] font-bold text-emerald-50">Další: ${nextTier.name}</div>
-                        <div class="text-[10px] text-slate-400">${nextTier.desc}</div>
-                    </div>
-                    <button type="button" onclick="buyGear('${cat.key}')"
-                            class="px-3 py-2 rounded-xl text-xs font-extrabold flex-shrink-0 active:scale-95 transition ${state.cash >= nextTier.cost ? 'bg-emerald-500 text-emerald-950' : 'bg-white/10 text-slate-400'}">
-                        ${formatMoney(nextTier.cost)}
-                    </button>
-                </div>
-            ` : `
-                <div class="mt-2 text-[11px] font-bold text-emerald-400">✓ Maximální úroveň v této kategorii</div>
-            `}
-        `;
-        list.appendChild(card);
-    });
+    renderEquipmentCatalog();
 }
 
-function buyGear(key) {
+function buyGear(key, expectedLevel) {
     const cat = GROWSHOP_CATEGORIES.find(c => c.key === key);
     const nextIdx = (state.gear[key] || 0) + 1;
-    const nextTier = cat.tiers[nextIdx];
-    if (!nextTier) return;
+    const nextTier = cat?.tiers[nextIdx];
+    if (!nextTier || (expectedLevel != null && expectedLevel !== nextIdx)) return false;
 
     if (state.cash < nextTier.cost) {
         AudioFX.play('warn');
         showToast('❌ Nemáš dostatek hotovosti!');
-        return;
+        return false;
     }
 
     state.cash -= nextTier.cost;
@@ -1898,6 +1928,7 @@ function buyGear(key) {
     showToast(`🛒 Pořízeno: ${nextTier.name}!`);
     renderAll();
     saveGame();
+    return true;
 }
 
 // 4. SUŠÁRNA
@@ -1923,11 +1954,15 @@ function renderDryTab() {
                     <div class="text-xs font-extrabold" style="color:${s.accent};">${s.name} • ${item.wetGrams} g čerstvých</div>
                     <div class="mono text-[10px] text-slate-400">Po usušení: ~${Math.max(1, Math.round(item.wetGrams * 0.25))} g • Kvalita ${item.quality}%</div>
                 </div>
-                <button type="button" onclick="hangWetOnNet(${idx})" ${canHang ? '' : 'disabled'}
-                        class="px-3 py-2 rounded-xl text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-400/40 disabled:opacity-35 active:scale-95 transition">
-                    🕸️ Na síť
-                </button>
+                <div class="object-row-actions">
+                    <button type="button" class="object-inspect">Detail šarže</button>
+                    <button type="button" onclick="hangWetOnNet(${idx})" ${canHang ? '' : 'disabled'}
+                            class="px-3 py-2 rounded-xl text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-400/40 disabled:opacity-35 active:scale-95 transition">
+                        Na síť
+                    </button>
+                </div>
             `;
+            row.querySelector('.object-inspect').onclick = () => openItemDetail('wet', item.id);
             wetBox.appendChild(row);
         });
     }
@@ -1956,12 +1991,16 @@ function renderDryTab() {
                         <div class="h-full rounded-full ${done ? 'bg-emerald-500' : 'bg-amber-400'}" style="width:${net.progress}%;"></div>
                     </div>
                 </div>
-                ${done ? `
-                    <button type="button" onclick="jarFromNet(${idx})" class="px-3 py-2 rounded-xl text-xs font-extrabold bg-emerald-500 text-emerald-950 active:scale-95 transition">
-                        Do sklenice ✓
-                    </button>
-                ` : `<span class="mono text-[10px] text-cyan-300 whitespace-nowrap">Zbývá ${formatHours(remH)}</span>`}
+                <div class="object-row-actions">
+                    <button type="button" class="object-inspect">Detail sítě</button>
+                    ${done ? `
+                        <button type="button" onclick="jarFromNet(${idx})" class="px-3 py-2 rounded-xl text-xs font-extrabold bg-emerald-500 text-emerald-950 active:scale-95 transition">
+                            Do sklenice
+                        </button>
+                    ` : `<span class="mono text-[10px] text-cyan-300 whitespace-nowrap">Zbývá ${formatHours(remH)}</span>`}
+                </div>
             `;
+            row.querySelector('.object-inspect').onclick = () => openItemDetail('net', net.id);
             netsBox.appendChild(row);
         });
     }
@@ -1997,14 +2036,18 @@ function renderDryTab() {
                     <span class="text-[10px] text-slate-400">
                         ${canCure ? `Další stupeň za <b class="mono text-cyan-300">${formatHours(remCureH)}</b>` : !hasBoveda ? 'Kup Bovedu v Obchodě' : 'Plně vyzrálé Top Shelf'}
                     </span>
+                    <div class="object-row-actions">
+                        <button type="button" class="object-inspect">Detail sklenice</button>
                     ${canCure ? `
                         <button type="button" onclick="burpJar(${idx})" ${jar.burpedToday ? 'disabled' : ''}
                                 class="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 disabled:opacity-35 active:scale-95 transition">
                             ${jar.burpedToday ? 'Odvětráno ✓' : '💨 Odvětrat (Burp)'}
                         </button>
                     ` : ''}
+                    </div>
                 </div>
             `;
+            row.querySelector('.object-inspect').onclick = () => openItemDetail('jar', jar.id);
             jarsBox.appendChild(row);
         });
     }
@@ -2032,9 +2075,11 @@ function renderDryTab() {
             });
             state.rosinStash.forEach(r => {
                 const s = getStrain(r.strainId);
-                const badge = document.createElement('div');
-                badge.className = 'mono text-[10px] font-bold px-2 py-1 rounded-md bg-amber-500/15 text-amber-300 border border-amber-400/30 inline-block';
-                badge.textContent = `🍯 Skladem: ${r.grams} g Live Rosin (${s.name})`;
+                const badge = document.createElement('button');
+                badge.type = 'button';
+                badge.className = 'object-inspect';
+                badge.textContent = `${r.grams} g Live Rosin · ${s.name}`;
+                badge.onclick = () => openItemDetail('rosin', r.strainId);
                 rList.appendChild(badge);
             });
         }
@@ -2170,14 +2215,29 @@ function requestNewOrder() {
 }
 
 function renderBizTab() {
-    try {
-        const jars = (state.curedJars || []).filter(j => j.grams > 0);
-        const stock = document.getElementById('biz-stock');
-        const lvl = ['', 'Sušené', 'Vyzrálé', 'Top Shelf'];
-        stock.innerHTML = jars.length ? jars.map(j => `<span class="px-2 py-1 rounded-lg bg-emerald-950/70 border border-emerald-400/25 text-emerald-100"><b>${getStrain(j.strainId).name}</b> • ${(+j.grams).toFixed(1)} g • ${lvl[j.cureLevel] || ''}</span>`).join('')
-            : '<span class="text-slate-400">Sklenice jsou prázdné – vypěstuj, usuš a dej zrát úrodu.</span>';
-        document.getElementById('biz-earned').textContent = `Vyděláno celkem: ${Math.round(state.earned || 0).toLocaleString('cs-CZ')} Kč`;
-    } catch (e) { console.warn(e); }
+    const stock = document.getElementById('biz-stock');
+    const jars = state.curedJars.filter(jar => jar.grams > 0);
+    const extracts = state.rosinStash.filter(item => item.grams > 0);
+    stock.replaceChildren();
+    if (!jars.length && !extracts.length) {
+        stock.textContent = 'Sklad je prázdný. Úrodu sem dostaneš usušením a uložením do sklenice.';
+    }
+    for (const item of [...jars, ...extracts]) {
+        const strain = getStrain(item.strainId);
+        const isJar = item.cureLevel != null;
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'stock-detail-card';
+        button.style.setProperty('--item-accent', strain.accent);
+        const name = document.createElement('strong');
+        name.textContent = strain.name;
+        const details = document.createElement('span');
+        details.textContent = `${grams(item.grams)} · ${isJar ? CURE_LABELS[item.cureLevel] : 'Live Rosin'}`;
+        button.append(name, details);
+        button.onclick = () => openItemDetail(isJar ? 'jar' : 'rosin', isJar ? item.id : item.strainId);
+        stock.appendChild(button);
+    }
+    document.getElementById('biz-earned').textContent = `Vyděláno celkem: ${formatMoney(state.earned || 0)}`;
     showStudio('biz');
 
     const rep = Math.round(state.reputation);
@@ -2222,6 +2282,7 @@ function renderBizTab() {
                 <div class="text-[10px] font-bold mb-2 ${jar ? 'text-emerald-400' : 'text-rose-300'}">
                     ${jar ? `✓ Skladem ve sklenici (${jar.grams} g)` : '✗ Nedostatek této odrůdy ve sklenici'}
                 </div>
+                <button type="button" class="object-inspect order-inspect">Detail poptávky</button>
                 <div class="grid grid-cols-3 gap-1.5">
                     <button type="button" onclick="declineOrder(${ord.id})" class="py-1.5 rounded-lg text-[10px] font-bold bg-white/10 text-slate-300 active:scale-95 transition">
                         Odmítnout
@@ -2236,6 +2297,7 @@ function renderBizTab() {
                     </button>
                 </div>
             `;
+            div.querySelector('.order-inspect').onclick = () => openItemDetail('order', ord.id);
             oBox.appendChild(div);
         });
     }
@@ -2631,6 +2693,7 @@ window.addEventListener('DOMContentLoaded', () => {
     }, 1000);
 });
 </script>
+<script src="./game-details.js"></script>
 <script type="module" src="./studio-3d.js"></script>
 </body>
 </html>
