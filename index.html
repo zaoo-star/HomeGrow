@@ -601,7 +601,7 @@
                     </div>
                     <div class="flex justify-between text-[10px] text-slate-400 mt-1">
                         <span>Reputace zvedá výkupní ceny i limity odběru</span>
-                        <span id="biz-price-bonus" class="mono font-bold text-emerald-400">Bonus: +2%</span>
+                        <span id="biz-price-bonus" class="mono font-bold text-emerald-400">Výkupní ceny: +2 %</span>
                     </div>
                 </div>
             </div>
@@ -2123,7 +2123,7 @@ function renderBizTab() {
         : rep >= 20 ? 'Spolehlivý lokální dodavatel'
         : 'Začínající domácí pěstitel';
     document.getElementById('biz-tier-name').textContent = tierLabel;
-    document.getElementById('biz-price-bonus').textContent = `Bonus: +${Math.round((getRepBonusMult() - 1) * 100)}%`;
+    document.getElementById('biz-price-bonus').textContent = `Výkupní ceny: +${Math.round((getRepBonusMult() - 1) * 100)} %`;
 
     const oBox = document.getElementById('orders-list');
     oBox.innerHTML = '';
@@ -2203,7 +2203,7 @@ function renderBizTab() {
                     <button type="button" onclick="directSellJar('${b.id}', '${bestJar.id}')" class="px-2.5 py-1 rounded-lg text-[10px] font-extrabold bg-emerald-500 text-emerald-950 active:scale-95 transition">
                         Prodat 2g ${getStrain(bestJar.strainId).name}
                     </button>
-                ` : `<span class="text-[10px] text-slate-400">Nemáš alespoň 2 g ve sklenici</span>`}
+                ` : `<span class="text-[10px] text-slate-400">🔒 Ozve se, až budeš mít aspoň 2 g ve sklenici</span>`}
                 ${hasRosin ? `
                     <button type="button" onclick="directSellRosin()" class="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-400/40 active:scale-95 transition">
                         🍯 Prodat 1g Rosin (1 750 Kč)
