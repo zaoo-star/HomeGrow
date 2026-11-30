@@ -478,8 +478,8 @@ function growRoom() {
         view.growTent = true;
         const growth = progress / 100;
         const selected = focus == null ? null : planters[focus]?.pot;
-        view.target.set(selected?.position.x || 0, selected ? .89 + .68 * growth : 1.51, selected?.position.z || 0);
-        view.distance = selected ? 1.67 + 1.96 * growth : 5.36;
+        view.target.set(selected?.position.x || 0, selected ? .89 + .68 * growth : 1.18, selected?.position.z || 0);
+        view.distance = selected ? 1.67 + 1.96 * growth : 4.48;
         lamp.color.setHex(bloom ? 0xffc5a0 : 0xf0ffe2);
         for (const panel of panels) panel.material.color.setHex(!lit ? 0x222832 : bloom ? 0xffd3ae : 0xeaffdf);
         status.material = ready ? amber : mint;

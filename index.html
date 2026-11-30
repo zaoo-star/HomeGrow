@@ -242,7 +242,7 @@
     <link rel="stylesheet" href="./mobile-play.css">
     <link rel="stylesheet" href="./neon-lab.css">
 <link rel="stylesheet" href="./chronicle.css">
-<link rel="stylesheet" href="./prehlednost.css?v=klub1">
+<link rel="stylesheet" href="./prehlednost.css?v=rostliny2">
 </head>
 <body>
 <svg class="grow-icon-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0">
@@ -331,28 +331,8 @@
                 </button>
             </header>
             <div class="tent-switch"></div>
-            <div id="next-step" class="next-step"></div>
-            <div class="studio-frame">
-                <details class="tent-settings">
-                    <summary>Světlo a výbava stanu</summary>
-                <div class="studio-heading">
-                    <div class="min-w-0">
-                        <div id="stage-tent-name" class="text-[12px] font-extrabold text-emerald-50 truncate">Skříň v komoře (60×60×140)</div>
-                        <div id="stage-gear-line" class="text-[10px] text-slate-400 truncate">Úsporná zářivka CFL 65W • Plastový květináč 11L</div>
-                    </div>
-                    <span id="grow-daylight" class="mono text-[10px] text-emerald-300 text-right">Světlo · 06:00</span>
-                    <div class="light-switch" role="group" aria-label="Světelný cyklus">
-                        <button type="button" id="btn-cycle-veg" data-confirm="Přepnout světelný režim na 18/6" onclick="setLightCycle('18/6')" class="px-2 py-1 rounded-md text-[10px] font-extrabold transition">
-                            18/6
-                        </button>
-                        <button type="button" id="btn-cycle-bloom" data-confirm="Přepnout světelný režim na 12/12" onclick="setLightCycle('12/12')" class="px-2 py-1 rounded-md text-[10px] font-extrabold transition">
-                            12/12
-                        </button>
-                    </div>
-                </div>
 
-                <div id="light-hint" class="light-hint"></div>
-                </details>
+            <div class="studio-frame">
                 <div id="view-grow" class="studio-viewport" data-studio="grow">
                     <img id="img-grow"
                          src="stan_rostlina.jpg"
@@ -377,13 +357,15 @@
                     <div id="hud-stage-pill" class="hud-stage-badge mono">🌱 #1 Auto Northern Light • 22%</div>
                     <div id="fx-overlay"></div>
                 </div>
+                <!-- Výběr slotů 1-4 -->
+                <div id="slots-selector" class="grid grid-cols-4 gap-1.5" role="group" aria-label="Květináče"></div>
+
+                <button type="button" class="watch-replay object-inspect" onclick="openPotReplay()" hidden>Přehrát dosavadní růst</button>
             </div>
 
             <div class="grow-controls" aria-labelledby="plant-controls-heading">
                 <h2 id="plant-controls-heading" class="grow-control-title">Péče o rostliny</h2>
-                <!-- Výběr slotů 1-4 -->
-                <div id="slots-selector" class="grid grid-cols-4 gap-1.5" role="group" aria-label="Květináče"></div>
-
+                <div id="next-step" class="next-step"></div>
                 <!-- Detail vybrané rostliny -->
                 <div id="pot-detail-card" class="card-glass card-highlight"></div>
                 <details id="dose-panel" class="card-glass" hidden>
@@ -412,6 +394,26 @@
                     <button type="button" id="grow-service-action" class="object-inspect" data-confirm="" onclick="resolveGrowIncident()"></button>
                 </div>
 
+                <details class="tent-settings">
+                    <summary>Světlo a výbava stanu</summary>
+                <div class="studio-heading">
+                    <div class="min-w-0">
+                        <div id="stage-tent-name" class="text-[12px] font-extrabold text-emerald-50 truncate">Skříň v komoře (60×60×140)</div>
+                        <div id="stage-gear-line" class="text-[10px] text-slate-400 truncate">Úsporná zářivka CFL 65W • Plastový květináč 11L</div>
+                    </div>
+                    <span id="grow-daylight" class="mono text-[10px] text-emerald-300 text-right">Světlo · 06:00</span>
+                    <div class="light-switch" role="group" aria-label="Světelný cyklus">
+                        <button type="button" id="btn-cycle-veg" data-confirm="Přepnout světelný režim na 18/6" onclick="setLightCycle('18/6')" class="px-2 py-1 rounded-md text-[10px] font-extrabold transition">
+                            18/6
+                        </button>
+                        <button type="button" id="btn-cycle-bloom" data-confirm="Přepnout světelný režim na 12/12" onclick="setLightCycle('12/12')" class="px-2 py-1 rounded-md text-[10px] font-extrabold transition">
+                            12/12
+                        </button>
+                    </div>
+                </div>
+
+                <div id="light-hint" class="light-hint"></div>
+                </details>
                 <details id="grow-advanced" class="card-glass grow-advanced">
                     <summary><span>Náklady, trénink a klima</span> <span id="adv-climate" class="adv-climate"></span></summary>
                     <div class="flex flex-col gap-2 pt-2">
@@ -1714,14 +1716,12 @@ function renderNextStep(tent) {
     const pots = state.pots.slice(0, tent.pots || 1);
     const active = pots.filter(p => p.strainId);
     const seeds = Object.values(state.seeds || {}).reduce((a, c) => a + (c > 0 ? c : 0), 0);
-    const jarG = (state.curedJars || []).reduce((a, j) => a + (j.grams || 0), 0);
     let tip;
     if (active.some(p => p.progress >= 100)) tip = '✂️ Rostlina je hotová – sklízej!';
     else if (active.some(p => p.hasMold)) tip = '🍄 Plíseň! Zkontroluj klima stanu.';
     else if (state.lightCycle === '18/6' && active.some(p => getStrain(p.strainId).cat !== 'auto' && !p.isFlowering && p.progress >= 41.9)) tip = '💡 Rostlina dorostla – otevři „Světlo a výbava stanu“ a přepni na 12/12.';
     else if (active.some(p => p.water < 30)) tip = '💧 Rostlině dochází voda – zalij.';
     else if (active.some(p => p.nutrients < 30)) tip = '🧪 Dochází živiny – přihnoj.';
-    else if (jarG >= 2) tip = '💼 Máš úrodu ve sklenici – prodej ji v Klubu.';
     else if (pots.some(p => !p.strainId) && seeds > 0) tip = '🌱 Máš volný květináč a semínko – zasaď.';
     else if (pots.some(p => !p.strainId)) tip = '🛒 Kup semínko v záložce Semínka.';
     else if (hasSecondTent() && tentNeeds(state.tentSlots[otherTentIdx()])) tip = `⛺ Stan ${otherTentIdx() + 1} potřebuje pozornost (${tentNeeds(state.tentSlots[otherTentIdx()])}) – přepni se na něj.`;
@@ -1785,27 +1785,32 @@ function renderGrowTab() {
         stPill.textContent = `⛺ Prázdný slot #${idx + 1}`;
     }
 
-    // Sloty 1-4
+    // Výběr rostliny u kamery zůstává dostupný i ve stanu s jediným květináčem.
     const row = document.getElementById('slots-selector');
-    row.innerHTML = '';
-    row.style.display = tent.pots > 1 ? '' : 'none';
-    row.style.gridTemplateColumns = `repeat(${tent.pots}, minmax(0, 1fr))`;
-    for (let i = 0; i < tent.pots; i++) {
-        const p = state.pots[i];
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = `slot-card rounded-xl p-1.5 text-center text-[10px] border transition min-h-[42px] ${state.selectedPot === i ? 'is-selected' : 'bg-emerald-950/60 border-emerald-400/15 text-slate-400'}`;
-
-        if (!p || !p.strainId) {
-            btn.onclick = () => selectPot(i);
-            btn.innerHTML = `<div class="font-bold text-emerald-300">+ Slot #${i + 1}</div><div class="text-[9px]">Prázdný</div>`;
-        } else {
-            const s = getStrain(p.strainId);
-            btn.onclick = () => selectPot(i);
-            btn.innerHTML = `<div class="font-bold truncate" style="color:${s.accent};">#${i + 1} ${s.name.split(' ')[0]}</div><div class="mono text-[9px]">${Math.floor(p.progress)}%</div>`;
+    while (row.children.length > tent.pots) row.lastElementChild.remove();
+    state.pots.slice(0, tent.pots).forEach((plant, i) => {
+        let button = row.children[i];
+        if (!button) {
+            button = document.createElement('button');
+            button.type = 'button';
+            button.onclick = () => selectPot(i);
+            row.appendChild(button);
         }
-        row.appendChild(btn);
-    }
+        const strain = plant?.strainId && getStrain(plant.strainId);
+        const pct = strain ? Math.floor(plant.progress) : 0;
+        const phase = pct >= 100 ? 'Ke sklizni' : plant?.isFlowering ? 'Květ' : pct < 18 ? 'Sazenice' : 'Růst';
+        const need = strain && plantNotice(plant, state.lightCycle);
+        button.className = 'watch-pot' + (i === idx ? ' is-selected' : '');
+        button.setAttribute('aria-pressed', String(i === idx));
+        const markup = strain
+            ? `<strong>${strain.name}</strong><span>#${i + 1} · ${phase} · ${pct} %</span><progress max="100" value="${pct}" aria-label="Růst"></progress>${need && pct < 100 ? `<small>${need}</small>` : ''}`
+            : `<strong>Volný květináč</strong><span>#${i + 1} · K zasazení</span>`;
+        if (button.dataset.markup !== markup) {
+            button.innerHTML = markup;
+            button.dataset.markup = markup;
+        }
+    });
+    document.querySelector('.watch-replay').hidden = !hasPlant;
 
     // Detail rostliny
     const detailCard = document.getElementById('pot-detail-card');
@@ -3017,6 +3022,7 @@ function switchTent(i) {
     applyTent(state.tentSlots[i]);
     state.tentSlots[i] = null;
     state.activeTent = i;
+    tentFocus = null;
     AudioFX.play('switch');
     renderAll();
     saveGame();
@@ -3036,14 +3042,18 @@ function buySecondTent() {
     showToast('⛺ Druhý stan je postavený! Přepni se na něj nahoře.');
     switchTent(otherTentIdx());
 }
+function plantNotice(plant, cycle) {
+    if (plant.progress >= 100) return 'Ke sklizni';
+    if (plant.hasMold) return 'Plíseň';
+    if (plant.water < 30) return 'Chybí voda';
+    if (plant.nutrients < 30) return 'Chybí živiny';
+    if (cycle === '18/6' && !plant.isFlowering && plant.progress >= 41.9 && getStrain(plant.strainId).cat !== 'auto') return 'Přepnout světlo';
+    return '';
+}
+
 function tentNeeds(t) {
     const cap = GROWSHOP_CATEGORIES[0].tiers[t.gear?.tent || 0].pots;
-    const pots = (t.pots || []).slice(0, cap).filter(p => p.strainId);
-    if (pots.some(p => p.progress >= 100)) return 'sklizeň';
-    if (pots.some(p => p.water < 30)) return 'voda';
-    if (pots.some(p => p.nutrients < 30)) return 'živiny';
-    if (t.lightCycle === '18/6' && pots.some(p => getStrain(p.strainId).cat !== 'auto' && !p.isFlowering && p.progress >= 41.9)) return 'světlo';
-    return '';
+    return t.pots.slice(0, cap).filter(p => p?.strainId).map(p => plantNotice(p, t.lightCycle)).find(Boolean) || '';
 }
 function renderTentSwitch() {
     const tiers = GROWSHOP_CATEGORIES[0].tiers;
@@ -3052,9 +3062,11 @@ function renderTentSwitch() {
     const html = [0, 1].map(i => {
         const t = data[i];
         if (!t) return `<button type="button" class="tent-chip tent-chip-buy" data-confirm="Koupit druhý stan za ${formatMoney(SECOND_TENT_COST)}" onclick="buySecondTent()">+ Druhý stan<small>${formatMoney(SECOND_TENT_COST)}</small></button>`;
-        const need = i !== act ? tentNeeds(t) : '';
-        return `<button type="button" class="tent-chip ${i === act ? 'is-active' : ''}" onclick="switchTent(${i})">
-            ⛺ Stan ${i + 1}${need ? ` <span class="tent-need">• ${need}</span>` : ''}<small>${tiers[t.gear?.tent || 0].name}</small></button>`;
+        const capacity = tiers[t.gear?.tent || 0].pots;
+        const occupied = t.pots.slice(0, capacity).filter(p => p?.strainId).length;
+        const need = tentNeeds(t);
+        return `<button type="button" class="tent-chip ${i === act ? 'is-active' : ''}" aria-pressed="${i === act}" onclick="switchTent(${i})">
+            <strong>Stan ${i + 1}</strong><small>Obsazeno ${occupied}/${capacity}${need ? ` · <b class="tent-need">${need}</b>` : ''}</small></button>`;
     }).join('');
     document.querySelectorAll('.tent-switch').forEach(el => {
         el.hidden = !hasSecondTent() && Boolean(el.closest('#sec-grow'));
@@ -3356,6 +3368,6 @@ window.addEventListener('DOMContentLoaded', () => {
 <script src="./grow-systems.js"></script>
 <script src="./chronicle.js?v=odrudy1"></script>
 <script src="./game-details.js?v=odrudy1"></script>
-<script type="module" src="./studio-3d.js?v=odrudy1"></script>
+<script type="module" src="./studio-3d.js?v=rostliny2"></script>
 </body>
 </html>

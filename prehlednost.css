@@ -72,3 +72,16 @@
 @media (min-width: 1024px) {
     #sec-grow > :is(.room-banner, .tent-switch, .next-step) { grid-column: 1 / -1; }
 }
+
+/* Rostliny patří přímo k pohledu do stanu. */
+#slots-selector { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; padding:8px; }
+#slots-selector > :only-child { grid-column:1/-1; }
+#slots-selector .watch-pot { display:grid; align-content:start; gap:4px; text-align:left; min-width:0; padding:8px 10px; border:1px solid #415742; border-radius:9px; background:#102019; color:#d0ddc7; }
+#slots-selector .watch-pot.is-selected { background:#263b22; border-color:#a1cf6c; }
+.watch-pot strong { font-size:13px; line-height:1.2; overflow-wrap:anywhere; }
+.watch-pot span,.watch-pot small { font-size:11px; }
+.watch-pot small { color:#ffcb74; }
+.watch-pot progress { width:100%; height:4px; accent-color:#abd87c; }
+.watch-replay { margin:0 8px 8px; min-height:38px; }
+.watch-replay[hidden] { display:none; }
+.tent-chip small { white-space:normal; }
