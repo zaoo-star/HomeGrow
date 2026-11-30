@@ -58,3 +58,17 @@
 .tent-need { color: #fbbf24; font-weight: 800; }
 .gear-tent-note { margin: 4px 2px 2px; font-size: 10.5px; color: #94a3b8; }
 .gear-tent-note:empty { display: none; }
+
+/* Výchozí pohled patří rostlinám a prodeji. */
+#dose-panel[hidden], .tent-switch[hidden], .club-page[hidden] { display: none !important; }
+.tent-settings > summary, #dose-panel > summary {
+    cursor: pointer; color: #eef5da; font-weight: 700; padding: .7rem .85rem;
+}
+#dose-panel { padding: 0; }
+.club-sections { display: flex; gap: 4px; border-radius: 12px; padding: 4px; background: #101e15; }
+.club-sections button { flex: 1; min-height: 44px; border-radius: 8px; }
+.club-sections [aria-pressed="true"] { background: #324b23; border: 1px solid #95c963; color: #edffd5; }
+.club-page { display: grid; gap: 10px; }
+@media (min-width: 1024px) {
+    #sec-grow > :is(.room-banner, .tent-switch, .next-step) { grid-column: 1 / -1; }
+}

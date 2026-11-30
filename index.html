@@ -242,7 +242,7 @@
     <link rel="stylesheet" href="./mobile-play.css">
     <link rel="stylesheet" href="./neon-lab.css">
 <link rel="stylesheet" href="./chronicle.css">
-<link rel="stylesheet" href="./prehlednost.css">
+<link rel="stylesheet" href="./prehlednost.css?v=klub1">
 </head>
 <body>
 <svg class="grow-icon-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0">
@@ -333,6 +333,8 @@
             <div class="tent-switch"></div>
             <div id="next-step" class="next-step"></div>
             <div class="studio-frame">
+                <details class="tent-settings">
+                    <summary>Světlo a výbava stanu</summary>
                 <div class="studio-heading">
                     <div class="min-w-0">
                         <div id="stage-tent-name" class="text-[12px] font-extrabold text-emerald-50 truncate">Skříň v komoře (60×60×140)</div>
@@ -350,6 +352,7 @@
                 </div>
 
                 <div id="light-hint" class="light-hint"></div>
+                </details>
                 <div id="view-grow" class="studio-viewport" data-studio="grow">
                     <img id="img-grow"
                          src="stan_rostlina.jpg"
@@ -377,14 +380,15 @@
             </div>
 
             <div class="grow-controls" aria-labelledby="plant-controls-heading">
-                <h2 id="plant-controls-heading" class="grow-control-title">Ovládání rostlin</h2>
+                <h2 id="plant-controls-heading" class="grow-control-title">Péče o rostliny</h2>
                 <!-- Výběr slotů 1-4 -->
                 <div id="slots-selector" class="grid grid-cols-4 gap-1.5" role="group" aria-label="Květináče"></div>
 
                 <!-- Detail vybrané rostliny -->
                 <div id="pot-detail-card" class="card-glass card-highlight"></div>
-                <div id="dose-panel" class="card-glass dose-panel" hidden>
-                    <div class="dose-title">Dávkování</div>
+                <details id="dose-panel" class="card-glass" hidden>
+                    <summary>Upravit dávku vody a hnojiva</summary>
+                    <div class="dose-panel">
                     <label for="feed-mix">Druh hnojiva</label>
                     <select id="feed-mix" class="object-inspect"></select>
                     <p id="feed-description" class="dose-preview"></p>
@@ -399,7 +403,8 @@
                         <span id="dose-feed-val" class="mono"></span>
                     </div>
                     <p id="dose-preview" class="dose-preview"></p>
-                </div>
+                    </div>
+                </details>
 
                 <div id="grow-service" class="card-glass" hidden>
                     <h2 id="grow-service-title" class="font-bold text-amber-300"></h2>
@@ -408,7 +413,7 @@
                 </div>
 
                 <details id="grow-advanced" class="card-glass grow-advanced">
-                    <summary><span>Pokročilé · náklady, trénink, klima</span> <span id="adv-climate" class="adv-climate"></span></summary>
+                    <summary><span>Náklady, trénink a klima</span> <span id="adv-climate" class="adv-climate"></span></summary>
                     <div class="flex flex-col gap-2 pt-2">
                 <details class="card-glass">
                     <summary>
@@ -667,12 +672,12 @@
             </div>
         </section>
 
-        <!-- 5. ZÁLOŽKA: FIRMIČKA & REPUTACE -->
+        <!-- 5. ZÁLOŽKA: KLUB & REPUTACE -->
         <section id="sec-biz" class="tab-section hidden flex flex-col gap-2" aria-labelledby="title-biz">
             <header class="room-banner">
                 <div class="room-banner-mark"><svg class="grow-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#grow-icon-crate"/></svg></div>
                 <div>
-                    <h1 class="room-title" id="title-biz">Firmička</h1>
+                    <h1 class="room-title" id="title-biz">Klub</h1>
                     <p>Sklad, poptávky a odběratelé</p>
                 </div>
                 <button type="button" class="room-preview-toggle" aria-controls="view-biz" aria-expanded="false">
@@ -715,45 +720,53 @@
             </div>
 
             <div class="room-content">
-                <div class="card-glass club-panel">
-                    <div class="club-panel-heading">
-                        <h2><svg class="grow-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#grow-icon-crate"/></svg>Tvůj sklad</h2>
-                        <span id="biz-earned" class="mono text-[10px] text-emerald-300"></span>
-                    </div>
-                    <div id="biz-stock" class="flex flex-wrap gap-1.5 text-[10.5px]"></div>
+                <div class="club-sections" role="group" aria-label="Části klubu">
+                    <button type="button" aria-controls="club-trade" aria-pressed="true">Prodej</button>
+                    <button type="button" aria-controls="club-stock" aria-pressed="false">Sklad</button>
+                    <button type="button" aria-controls="club-shelf" aria-pressed="false">Sbírka</button>
                 </div>
-
-                <div class="card-glass club-panel">
-                    <div class="club-panel-heading">
-                        <h2><svg class="grow-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4V5Zm4 4h8m-8 4h5"/></svg>Živé poptávky</h2>
-                        <button type="button" data-confirm="Vyžádat klubovou poptávku" onclick="requestNewOrder()" class="text-[10px] font-bold px-2.5 py-1 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 active:scale-95 transition">
-                            + Klubová poptávka
-                        </button>
+                <section id="club-trade" class="club-page">
+                    <div class="card-glass club-panel">
+                        <div class="club-panel-heading">
+                            <h2><svg class="grow-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4V5Zm4 4h8m-8 4h5"/></svg>Živé poptávky</h2>
+                            <button type="button" data-confirm="Vyžádat klubovou poptávku" onclick="requestNewOrder()" class="text-[10px] font-bold px-2.5 py-1 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 active:scale-95 transition">
+                                + Klubová poptávka
+                            </button>
+                        </div>
+                        <div class="mb-2">
+                            <button type="button" class="object-inspect" data-confirm="Vyžádat neoficiální poptávku" onclick="requestNewOrder('informal')">Neoficiální poptávka</button>
+                        </div>
+                        <div id="orders-list" class="flex flex-col gap-2"></div>
                     </div>
-                    <div class="mb-2">
-                        <button type="button" class="object-inspect" data-confirm="Vyžádat neoficiální poptávku" onclick="requestNewOrder('informal')">Neoficiální poptávka</button>
+                    <details class="card-glass club-panel club-buyers">
+                        <summary class="club-panel-heading">
+                            <h2><svg class="grow-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M8 12a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm8-1a3 3 0 1 0 0-6m-13 13v-1a5 5 0 0 1 10 0v1m2-5a5 5 0 0 1 6 4v1"/></svg>Stálí odběratelé</h2>
+                            <span>Důvěra 1–5 ★</span>
+                        </summary>
+                        <div id="buyers-list" class="flex flex-col gap-2"></div>
+                    </details>
+                </section>
+                <section id="club-stock" class="club-page" hidden>
+                    <div class="card-glass club-panel">
+                        <div class="club-panel-heading">
+                            <h2><svg class="grow-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#grow-icon-crate"/></svg>Tvůj sklad</h2>
+                            <span id="biz-earned" class="mono text-[10px] text-emerald-300"></span>
+                        </div>
+                        <div id="biz-stock" class="flex flex-wrap gap-1.5 text-[10.5px]"></div>
                     </div>
-                    <div id="orders-list" class="flex flex-col gap-2"></div>
-                </div>
-
-                <section id="club-collection" class="card-glass club-panel story-section"></section>
-                <details class="card-glass club-panel">
-                    <summary>Deník pěstitele</summary>
-                    <dl class="grid grid-cols-2 gap-2 pt-2">
-                        <div class="sub-panel"><dt>Zpracované šarže</dt><dd id="journal-count" class="mono">0</dd></div>
-                        <div class="sub-panel"><dt>Největší sklizeň</dt><dd id="journal-weight">—</dd></div>
-                        <div class="sub-panel"><dt>Nejlepší kvalita</dt><dd id="journal-quality">—</dd></div>
-                    </dl>
-                    <ol id="journal-recent" class="mt-2 text-xs"></ol>
-                </details>
-
-                <details class="card-glass club-panel club-buyers">
-                    <summary class="club-panel-heading">
-                        <h2><svg class="grow-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M8 12a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm8-1a3 3 0 1 0 0-6m-13 13v-1a5 5 0 0 1 10 0v1m2-5a5 5 0 0 1 6 4v1"/></svg>Stálí odběratelé</h2>
-                        <span>Důvěra 1–5 ★</span>
-                    </summary>
-                    <div id="buyers-list" class="flex flex-col gap-2"></div>
-                </details>
+                </section>
+                <section id="club-shelf" class="club-page" hidden>
+                    <section id="club-collection" class="card-glass club-panel story-section"></section>
+                    <details class="card-glass club-panel">
+                        <summary>Deník pěstitele</summary>
+                        <dl class="grid grid-cols-2 gap-2 pt-2">
+                            <div class="sub-panel"><dt>Zpracované šarže</dt><dd id="journal-count" class="mono">0</dd></div>
+                            <div class="sub-panel"><dt>Největší sklizeň</dt><dd id="journal-weight">—</dd></div>
+                            <div class="sub-panel"><dt>Nejlepší kvalita</dt><dd id="journal-quality">—</dd></div>
+                        </dl>
+                        <ol id="journal-recent" class="mt-2 text-xs"></ol>
+                    </details>
+                </section>
             </div>
         </section>
     </main>
@@ -792,7 +805,7 @@
 
             <button type="button" onclick="switchTab('biz')" data-tab="biz" class="nav-btn">
                 <svg class="grow-icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#grow-icon-crate"/></svg>
-                <span class="nav-label">Firmička</span>
+                <span class="nav-label">Klub</span>
                 <span id="dot-biz" class="hidden absolute top-1 right-3 w-2 h-2 rounded-full bg-amber-400 shadow"></span>
             </button>
         </nav>
@@ -1131,7 +1144,7 @@ const GROWSHOP_CATEGORIES = [
     }
 ];
 
-// 5 stálých odběratelů malé firmičky
+// 5 stálých odběratelů klubu
 const BUYERS_DATA = [
     { id: 'kuba', name: 'Kuba (Kamarád z hospody)', initials: 'KU', color: '#38bdf8', favType: 'Indica', desc: 'Bere pravidelně menší množství na víkend. Má rád Indicu.' },
     { id: 'mara', name: 'Mára (Soused ze čtvrti)', initials: 'MÁ', color: '#34d399', favType: 'Hybrid', desc: 'Spolehlivý odběratel, ocení čistě usušené a propláchnuté květy.' },
@@ -1607,6 +1620,17 @@ for (const button of document.querySelectorAll('.scene-mode')) {
     });
 }
 
+const clubSections = document.querySelectorAll('.club-sections button');
+for (const control of clubSections) {
+    control.addEventListener('click', () => {
+        for (const tab of clubSections) {
+            const selected = tab === control;
+            tab.setAttribute('aria-pressed', String(selected));
+            document.getElementById(tab.getAttribute('aria-controls')).hidden = !selected;
+        }
+    });
+}
+
 const dryStepButtons = document.querySelectorAll('[data-dry-target]');
 function selectDryStep(step) {
     document.getElementById('sec-dry').dataset.dryStep = step;
@@ -1694,10 +1718,10 @@ function renderNextStep(tent) {
     let tip;
     if (active.some(p => p.progress >= 100)) tip = '✂️ Rostlina je hotová – sklízej!';
     else if (active.some(p => p.hasMold)) tip = '🍄 Plíseň! Zkontroluj klima stanu.';
-    else if (state.lightCycle === '18/6' && active.some(p => getStrain(p.strainId).cat !== 'auto' && !p.isFlowering && p.progress >= 41.9)) tip = '💡 Rostlina dorostla – přepni světlo na 12/12, ať začne kvést. Bez toho se růst zastaví.';
+    else if (state.lightCycle === '18/6' && active.some(p => getStrain(p.strainId).cat !== 'auto' && !p.isFlowering && p.progress >= 41.9)) tip = '💡 Rostlina dorostla – otevři „Světlo a výbava stanu“ a přepni na 12/12.';
     else if (active.some(p => p.water < 30)) tip = '💧 Rostlině dochází voda – zalij.';
     else if (active.some(p => p.nutrients < 30)) tip = '🧪 Dochází živiny – přihnoj.';
-    else if (jarG >= 2) tip = '💼 Máš úrodu ve sklenici – prodej ji ve Firmičce.';
+    else if (jarG >= 2) tip = '💼 Máš úrodu ve sklenici – prodej ji v Klubu.';
     else if (pots.some(p => !p.strainId) && seeds > 0) tip = '🌱 Máš volný květináč a semínko – zasaď.';
     else if (pots.some(p => !p.strainId)) tip = '🛒 Kup semínko v záložce Semínka.';
     else if (hasSecondTent() && tentNeeds(state.tentSlots[otherTentIdx()])) tip = `⛺ Stan ${otherTentIdx() + 1} potřebuje pozornost (${tentNeeds(state.tentSlots[otherTentIdx()])}) – přepni se na něj.`;
@@ -1809,7 +1833,7 @@ function renderGrowTab() {
         let remLabel = 'Hotovo!';
         if (!ready) {
             if (s.cat !== 'auto' && !pot.isFlowering && pot.progress >= 41.9) {
-                remLabel = 'Přepni nahoře na 12/12!';
+                remLabel = 'Ve výbavě stanu přepni na 12/12.';
             } else {
                 const remPct = Math.max(0, 100 - pot.progress);
                 const waiting = s.cat !== 'auto' && !pot.isFlowering;
@@ -2621,7 +2645,7 @@ function pressRosin(jarId) {
     saveGame();
 }
 
-// 5. FIRMIČKA & REPUTACE
+// 5. KLUB & REPUTACE
 function spawnOrder(market = 'club') {
     if (state.orders.length >= 3) return;
     const buyer = BUYERS_DATA[Math.floor(Math.random() * BUYERS_DATA.length)];
@@ -2712,7 +2736,7 @@ function renderBizTab() {
     document.getElementById('biz-rep-bar').style.width = `${rep}%`;
 
     const tierLabel = rep >= 80 ? 'Vyhlášený domácí kultivátor'
-        : rep >= 50 ? 'Zavedená malá pěstební firmička'
+        : rep >= 50 ? 'Zavedený pěstitelský klub'
         : rep >= 20 ? 'Spolehlivý lokální dodavatel'
         : 'Začínající domácí pěstitel';
     document.getElementById('biz-tier-name').textContent = tierLabel;
@@ -3032,7 +3056,13 @@ function renderTentSwitch() {
         return `<button type="button" class="tent-chip ${i === act ? 'is-active' : ''}" onclick="switchTent(${i})">
             ⛺ Stan ${i + 1}${need ? ` <span class="tent-need">• ${need}</span>` : ''}<small>${tiers[t.gear?.tent || 0].name}</small></button>`;
     }).join('');
-    document.querySelectorAll('.tent-switch').forEach(el => { el.innerHTML = html; });
+    document.querySelectorAll('.tent-switch').forEach(el => {
+        el.hidden = !hasSecondTent() && Boolean(el.closest('#sec-grow'));
+        if (el.dataset.markup !== html) {
+            el.innerHTML = html;
+            el.dataset.markup = html;
+        }
+    });
     const note = document.getElementById('gear-tent-note');
     if (note) note.textContent = hasSecondTent()
         ? `Stan, světlo, vzduch, květináče a klima kupuješ do Stanu ${act + 1}. Hnojiva a sušárna jsou společné.` : '';
