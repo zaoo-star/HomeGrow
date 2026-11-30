@@ -242,7 +242,7 @@
     <link rel="stylesheet" href="./mobile-play.css">
     <link rel="stylesheet" href="./neon-lab.css">
 <link rel="stylesheet" href="./chronicle.css">
-<link rel="stylesheet" href="./prehlednost.css?v=rostliny2">
+<link rel="stylesheet" href="./prehlednost.css?v=svetlo1">
 </head>
 <body>
 <svg class="grow-icon-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0">
@@ -333,6 +333,19 @@
             <div class="tent-switch"></div>
 
             <div class="studio-frame">
+                <div class="tent-light-bar">
+                    <div><strong>Režim světla</strong>
+                    <span id="grow-daylight" class="mono text-[10px] text-emerald-300 text-right">Světlo · 06:00</span>
+                    </div>
+                    <div class="light-switch" role="group" aria-label="Světelný cyklus">
+                        <button type="button" id="btn-cycle-veg" data-confirm="Přepnout světelný režim na 18/6" onclick="setLightCycle('18/6')" class="px-2 py-1 rounded-md text-[10px] font-extrabold transition">
+                            18/6
+                        </button>
+                        <button type="button" id="btn-cycle-bloom" data-confirm="Přepnout světelný režim na 12/12" onclick="setLightCycle('12/12')" class="px-2 py-1 rounded-md text-[10px] font-extrabold transition">
+                            12/12
+                        </button>
+                    </div>
+                </div>
                 <div id="view-grow" class="studio-viewport" data-studio="grow">
                     <img id="img-grow"
                          src="stan_rostlina.jpg"
@@ -395,21 +408,13 @@
                 </div>
 
                 <details class="tent-settings">
-                    <summary>Světlo a výbava stanu</summary>
+                    <summary>Výbava stanu</summary>
                 <div class="studio-heading">
                     <div class="min-w-0">
                         <div id="stage-tent-name" class="text-[12px] font-extrabold text-emerald-50 truncate">Skříň v komoře (60×60×140)</div>
                         <div id="stage-gear-line" class="text-[10px] text-slate-400 truncate">Úsporná zářivka CFL 65W • Plastový květináč 11L</div>
                     </div>
-                    <span id="grow-daylight" class="mono text-[10px] text-emerald-300 text-right">Světlo · 06:00</span>
-                    <div class="light-switch" role="group" aria-label="Světelný cyklus">
-                        <button type="button" id="btn-cycle-veg" data-confirm="Přepnout světelný režim na 18/6" onclick="setLightCycle('18/6')" class="px-2 py-1 rounded-md text-[10px] font-extrabold transition">
-                            18/6
-                        </button>
-                        <button type="button" id="btn-cycle-bloom" data-confirm="Přepnout světelný režim na 12/12" onclick="setLightCycle('12/12')" class="px-2 py-1 rounded-md text-[10px] font-extrabold transition">
-                            12/12
-                        </button>
-                    </div>
+
                 </div>
 
                 <div id="light-hint" class="light-hint"></div>
@@ -1719,7 +1724,7 @@ function renderNextStep(tent) {
     let tip;
     if (active.some(p => p.progress >= 100)) tip = '✂️ Rostlina je hotová – sklízej!';
     else if (active.some(p => p.hasMold)) tip = '🍄 Plíseň! Zkontroluj klima stanu.';
-    else if (state.lightCycle === '18/6' && active.some(p => getStrain(p.strainId).cat !== 'auto' && !p.isFlowering && p.progress >= 41.9)) tip = '💡 Rostlina dorostla – otevři „Světlo a výbava stanu“ a přepni na 12/12.';
+    else if (state.lightCycle === '18/6' && active.some(p => getStrain(p.strainId).cat !== 'auto' && !p.isFlowering && p.progress >= 41.9)) tip = '💡 Rostlina dorostla – nad náhledem stanu přepni světlo na 12/12.';
     else if (active.some(p => p.water < 30)) tip = '💧 Rostlině dochází voda – zalij.';
     else if (active.some(p => p.nutrients < 30)) tip = '🧪 Dochází živiny – přihnoj.';
     else if (pots.some(p => !p.strainId) && seeds > 0) tip = '🌱 Máš volný květináč a semínko – zasaď.';
@@ -1838,7 +1843,7 @@ function renderGrowTab() {
         let remLabel = 'Hotovo!';
         if (!ready) {
             if (s.cat !== 'auto' && !pot.isFlowering && pot.progress >= 41.9) {
-                remLabel = 'Ve výbavě stanu přepni na 12/12.';
+                remLabel = 'Nad náhledem stanu přepni světlo na 12/12.';
             } else {
                 const remPct = Math.max(0, 100 - pot.progress);
                 const waiting = s.cat !== 'auto' && !pot.isFlowering;

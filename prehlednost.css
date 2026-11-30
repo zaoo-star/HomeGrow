@@ -85,3 +85,8 @@
 .watch-replay { margin:0 8px 8px; min-height:38px; }
 .watch-replay[hidden] { display:none; }
 .tent-chip small { white-space:normal; }
+
+.tent-light-bar { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:5px 10px; background:#14251b; }
+.tent-light-bar strong,.tent-light-bar #grow-daylight { display:block; }
+.tent-light-bar strong { color:#edf6dc; font-size:13px; }
+.tent-light-bar .light-switch button { min-height:44px; min-width:54px; }
