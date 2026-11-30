@@ -1,7 +1,7 @@
 import * as THREE from './vendor/three.module.min.js';
-import {createSpecimen} from './studio-plant.js';
+import {createSpecimen} from './studio-plant.js?v=odrudy1';
 
-export function growthFilm(canvas, slot) {
+export function growthFilm(canvas, slot, strainId) {
     const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true});
     renderer.setSize(540, 360, false);
     const scene = new THREE.Scene();
@@ -15,7 +15,7 @@ export function growthFilm(canvas, slot) {
     const pot = new THREE.Mesh(new THREE.CylinderGeometry(.46,.34,.55,32), new THREE.MeshStandardMaterial({color:0x53473e}));
     pot.position.y = .28;
     scene.add(pot);
-    const plant = createSpecimen(294 + Math.max(0,slot-1));
+    const plant = createSpecimen(294 + Math.max(0,(slot || 1)-1), strainId);
     plant.model.position.y = .56;
     scene.add(plant.model);
     return {

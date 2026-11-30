@@ -19,6 +19,30 @@ const leafMaterial = new THREE.MeshStandardMaterial({
 });
 const floretMaterial = new THREE.MeshStandardMaterial({ roughness: .92 });
 
+// Art direction for the seed catalogue. Ratios are relative to the base mesh.
+function profile(height, spread, bladeWidth, bloomWidth, bloomTint) {
+    return {height, spread, bladeWidth, bloomWidth, bloomTint};
+}
+
+const varieties = {
+    auto_nl: profile(.88, 1.04, 1.18, 1.04, '#77995e'),
+    auto_blueberry: profile(.80, 1.12, 1.32, 1.24, '#805389'),
+    auto_amnesia: profile(1.08, .89, .69, .80, '#acb46e'),
+    auto_gorilla: profile(.94, 1.14, 1.07, 1.18, '#a8b18a'),
+    fem_ww: profile(1.00, .98, 1.02, 1.15, '#c1c4ad'),
+    fem_skunk: profile(.95, 1.19, 1.12, 1.03, '#989943'),
+    fem_amnesia: profile(1.17, .84, .62, .74, '#b5a567'),
+    fem_black_dom: profile(.78, 1.16, 1.39, 1.31, '#654e68'),
+    fast_ak47: profile(1.06, .99, .88, .95, '#a48958'),
+    fast_kush_mints: profile(.87, 1.11, 1.24, 1.12, '#87ae92'),
+    fast_white_fire: profile(1.07, .94, .88, 1.21, '#bdbea0'),
+    cali_sherbet: profile(.91, 1.13, 1.09, 1.16, '#b78281'),
+    cali_gelato: profile(.89, 1.03, 1.16, 1.22, '#886995'),
+    f1_godfather: profile(1.02, 1.08, 1.30, 1.30, '#727852'),
+    f1_biscotti: profile(.96, .97, .96, 1.27, '#995e71')
+};
+const neutral = profile(1, 1, 1, 1, '#8a995e');
+
 function randomSequence(seed) {
     let value = seed;
     return () => {
@@ -80,7 +104,7 @@ function point(angle, radius, y) {
     return new THREE.Vector3(Math.sin(angle) * radius, y, Math.cos(angle) * radius);
 }
 
-function addFan(leaflets, origin, heading, length, leafCount, random) {
+function addFan(leaflets, origin, heading, length, leafCount, random, bladeWidth) {
     const outer = (leafCount - 1) / 2;
     for (let i = -outer; i <= outer; i++) {
         const offset = Math.abs(i);
@@ -89,7 +113,7 @@ function addFan(leaflets, origin, heading, length, leafCount, random) {
         leaf.position.copy(origin);
         leaf.rotation.order = 'YXZ';
         leaf.rotation.set(-.12 + offset * .12 + random() * .22, heading + i * .41, i * -.08);
-        leaf.scale.set(size * (.93 + random() * .13), size, size);
+        leaf.scale.set(size * bladeWidth * (.93 + random() * .13), size, size);
         leaf.updateMatrix();
         leaflets.push({
             matrix: leaf.matrix,
@@ -112,21 +136,22 @@ function addLeaves(parent, leaves) {
 
 const pistilMaterial = new THREE.LineBasicMaterial({vertexColors:true});
 
-function makeFlowers(tips, random) {
+function makeFlowers(tips, random, variety) {
     const count = 56;
     const cluster = new THREE.Group();
     const threads = [];
     const threadColors = [];
     const flowers = new THREE.InstancedMesh(floretGeometry, floretMaterial, tips.length * count);
     const piece = new THREE.Object3D();
-    const colors = ['#67833f', '#8e9b63', '#739250', '#b2b891', '#697a45', '#859b66'];
+    const tint = new THREE.Color(variety.bloomTint);
+    const colors = ['#67833f', '#8e9b63', '#739250', '#b2b891', '#697a45', '#859b66'].map((color, i) => new THREE.Color(color).lerp(tint, i % 3 ? .80 : .22));
     let index = 0;
     for (const { origin, size } of tips) {
         for (let i = 0; i < count; i++) {
             const angle = i * 2.39996;
             const t = (i + .5) / count;
             const belly = Math.pow(Math.sin(Math.PI * t), .62) * (1.25 - .6 * t);
-            const radius = (.012 + .062 * belly) * size;
+            const radius = (.012 + .062 * belly) * size * variety.bloomWidth;
             piece.position.copy(origin).add(point(angle, radius, (t * .32 - .065) * size));
             piece.rotation.set(.24 * Math.cos(angle), angle, .3 * Math.sin(angle));
             const scale = (.021 + random() * .013) * size;
@@ -140,7 +165,7 @@ function makeFlowers(tips, random) {
             for (let k = 0; k < 4; k++) threadColors.push(hair.r,hair.g,hair.b);
             piece.updateMatrix();
             flowers.setMatrixAt(index, piece.matrix);
-            flowers.setColorAt(index++, new THREE.Color(colors[i % colors.length]));
+            flowers.setColorAt(index++, colors[i % colors.length]);
         }
     }
     flowers.castShadow = true;
@@ -155,7 +180,9 @@ function makeFlowers(tips, random) {
 
 const cotyledon = new THREE.SphereGeometry(1, 10, 6);
 const seedMaterial = new THREE.MeshStandardMaterial({color:0x93b454, roughness:.68});
-export function createSpecimen(seed) {
+export function createSpecimen(seed, strainId) {
+    const variety = varieties[strainId] || neutral;
+    for (const char of strainId || '') seed = Math.imul(seed, 31) + char.charCodeAt(0);
     const random = randomSequence(seed);
     const model = new THREE.Group();
     const stem = new THREE.Group();
@@ -186,14 +213,14 @@ export function createSpecimen(seed) {
             const tip = point(angle + .12, spread, .22 + random() * .075);
             stemBetween(tier, new THREE.Vector3(), elbow, .010);
             stemBetween(tier, elbow, tip, .007);
-            addFan(leaves, elbow, angle + (branchIndex ? -.75 : .75), .20 + width * .25, i < 2 ? 3 : i < 7 ? 7 : 5, random);
-            addFan(leaves, tip, angle - .15, .24 + width * .30, i < 2 ? 3 : i < 7 ? 7 : 5, random);
+            addFan(leaves, elbow, angle + (branchIndex ? -.75 : .75), .20 + width * .25, i < 2 ? 3 : i < 7 ? 7 : 5, random, variety.bladeWidth);
+            addFan(leaves, tip, angle - .15, .24 + width * .30, i < 2 ? 3 : i < 7 ? 7 : 5, random, variety.bladeWidth);
             if (i >= 3) flowers.push({ tier, origin: tip, size: .81 + i * .044 });
         }
         if (i >= 2 && i % 2 === 0) {
             const base = point(heading - 1.35, width * .28, .056);
             stemBetween(tier, new THREE.Vector3(), base, .006);
-            addFan(leaves, base, heading - 1.35, .21 + width * .16, 5, random);
+            addFan(leaves, base, heading - 1.35, .21 + width * .16, 5, random, variety.bladeWidth);
         }
         addLeaves(tier, leaves);
     }
@@ -201,7 +228,7 @@ export function createSpecimen(seed) {
     const crown = new THREE.Group();
     model.add(crown);
     const newLeaves = [];
-    for (let i = 0; i < 3; i++) addFan(newLeaves, new THREE.Vector3(), i * 2.09, .25, 3, random);
+    for (let i = 0; i < 3; i++) addFan(newLeaves, new THREE.Vector3(), i * 2.09, .25, 3, random, variety.bladeWidth);
     addLeaves(crown, newLeaves);
 
     const seedLeaves = new THREE.Group();
@@ -217,18 +244,18 @@ export function createSpecimen(seed) {
     const heads = flowers.map(({ tier, origin, size: clusterSize }) => {
         const head = new THREE.Group();
         head.position.copy(origin);
-        head.add(makeFlowers([{ origin: new THREE.Vector3(), size: clusterSize }], random));
+        head.add(makeFlowers([{ origin: new THREE.Vector3(), size: clusterSize }], random, variety));
         tier.add(head);
         return head;
     });
-    const topFlower = makeFlowers([{ origin: new THREE.Vector3(0, .08, 0), size: 1.62 }], random);
+    const topFlower = makeFlowers([{ origin: new THREE.Vector3(0, .08, 0), size: 1.62 }], random, variety);
     crown.add(topFlower);
 
     function update(progress, flowering, training = {}) {
         const growth = THREE.MathUtils.clamp(progress / 100, 0, 1);
         const height = .038 + .972 * Math.pow(growth, .81);
         const spread = .32 + .68 * Math.sqrt(growth);
-        model.scale.set(spread * (training.lst ? 1.18 : 1), training.topping ? .83 : 1, spread);
+        model.scale.set(spread * variety.spread * (training.lst ? 1.18 : 1), variety.height * (training.topping ? .83 : 1), spread * variety.spread);
         model.rotation.z = training.lst ? .27 : 0;
         crown.visible = !training.topping;
         seedLeaves.visible = growth < .19;
@@ -252,5 +279,12 @@ export function createSpecimen(seed) {
     }
 
     update(100, false);
-    return { model, update };
+    function dispose() {
+        model.traverse(part => {
+            if (part.isInstancedMesh) part.dispose();
+            if (part.isLineSegments) part.geometry.dispose();
+        });
+        model.removeFromParent();
+    }
+    return { model, update, dispose };
 }

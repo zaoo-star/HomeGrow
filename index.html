@@ -1737,7 +1737,7 @@ function renderGrowTab() {
         growPhoto.src = assetPath;
     }
     showStudio('grow', {
-        group: state.pots.slice(0, tent.pots).map(p => ({ planted: !!p.strainId, progress: Math.floor(p.progress), flowering: p.isFlowering || p.progress >= 100, training: p.training || {} })),
+        group: state.pots.slice(0, tent.pots).map(p => ({ planted: !!p.strainId, strainId: p.strainId, progress: Math.floor(p.progress), flowering: p.isFlowering || p.progress >= 100, training: p.training || {} })),
         focus: tentFocus,
         planted: hasPlant,
         progress: hasPlant ? Math.floor(pot.progress) : 0,
@@ -1887,10 +1887,10 @@ function renderGrowTab() {
                 </button>
             ` : `
                 <div class="plant-actions grid gap-1.5" style="grid-template-columns:repeat(${canFlush ? 3 : 2},minmax(0,1fr))">
-                    <button type="button" data-confirm="" onclick="waterPot(${idx})" class="py-2 rounded-xl text-[11px] font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 active:scale-95 transition">
+                    <button type="button" onclick="confirmPlantCare(${idx}, 'water')" class="py-2 rounded-xl text-[11px] font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 active:scale-95 transition">
                         Zalít +${doseWater()} % · ${formatMoney(waterCost(doseWater()))}
                     </button>
-                    <button type="button" data-confirm="" onclick="feedPot(${idx})" class="py-2 rounded-xl text-[11px] font-bold bg-purple-500/20 text-purple-200 border border-purple-400/40 active:scale-95 transition">
+                    <button type="button" onclick="confirmPlantCare(${idx}, 'feed')" class="py-2 rounded-xl text-[11px] font-bold bg-purple-500/20 text-purple-200 border border-purple-400/40 active:scale-95 transition">
                         Hnojivo ${doseFeed()} % · ${formatMoney(feedCost(doseFeed()))}
                     </button>
                     ${canFlush ? `<button type="button" data-confirm="" onclick="flushPot(${idx})" ${canFlush && !isFlushed ? '' : 'disabled'}
@@ -1972,6 +1972,32 @@ function setLightCycle(cycle) {
 
     renderAll();
     saveGame();
+}
+
+function confirmPlantCare(idx, kind) {
+    const plant = state.pots[idx];
+    if (!plant?.strainId || plant.progress >= 100) return;
+    const watering = kind === 'water';
+    const dose = watering ? doseWater() : doseFeed();
+    const cost = watering ? waterCost(dose) : feedCost(dose);
+    const mix = selectedMix();
+    const tent = activeTentIdx();
+    const after = watering ? Math.min(100, plant.water + dose) : nutrientsAfterFeed(plant, dose);
+    storyPage(watering ? 'Potvrdit zálivku?' : 'Potvrdit hnojení?');
+    storyBody.append(node('p', getStrain(plant.strainId).name + ' · stan ' + (tent + 1) + ' · květináč ' + (idx + 1)),
+        node('p', watering ? 'Voda: ' + Math.round(plant.water) + ' → ' + Math.round(after) + ' %'
+            : mix.name + ' · ' + dose + ' % dávky · živiny: ' + Math.round(plant.nutrients) + ' → ' + Math.round(after) + ' %'));
+    if (after > (watering ? 80 : 88)) storyBody.append(node('p', watering ? 'Tato dávka může rostlinu přelít.' : 'Tato dávka může rostlinu přehnojit.'));
+    const apply = storyAction((watering ? 'Zalít' : 'Přihnojit') + ' za ' + formatMoney(cost), () => {
+        if (!storyDialog.open) return;
+        storyDialog.close();
+        if (activeTentIdx() !== tent || state.pots[idx] !== plant || plant.progress >= 100) return;
+        if (watering) waterPot(idx);
+        else feedPot(idx);
+    });
+    const cancel = storyAction('Zrušit', () => storyDialog.close());
+    storyBody.append(cancel, apply);
+    cancel.focus();
 }
 
 function waterPot(idx) {
@@ -3298,8 +3324,8 @@ window.addEventListener('DOMContentLoaded', () => {
 });
 </script>
 <script src="./grow-systems.js"></script>
-<script src="./chronicle.js?v=confirm1"></script>
-<script src="./game-details.js?v=confirm1"></script>
-<script type="module" src="./studio-3d.js"></script>
+<script src="./chronicle.js?v=odrudy1"></script>
+<script src="./game-details.js?v=odrudy1"></script>
+<script type="module" src="./studio-3d.js?v=odrudy1"></script>
 </body>
 </html>

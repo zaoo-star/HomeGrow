@@ -74,7 +74,7 @@ function renderEquipmentCatalog() {
             panel.appendChild(card);
         });
         if (pendingArt.length) {
-            import('./studio-objects.js').then(({ buildObjectModel }) => objectViewer.renderThumbnails(pendingArt, buildObjectModel))
+            import('./studio-objects.js?v=odrudy1').then(({ buildObjectModel }) => objectViewer.renderThumbnails(pendingArt, buildObjectModel))
                 .catch(() => {});
         }
     }
@@ -117,7 +117,7 @@ function plantDetail(index) {
     const phase = ready ? 'Připravená ke sklizni' : pot.isFlowering ? 'Květ' : pot.progress < 18 ? 'Sazenice' : 'Vegetace';
     return {
         title: strain.name, tag: `Květináč ${index + 1} · ${phase}`, accent: strain.accent, desc: strain.desc,
-        model: { kind: 'plant', slot: index, training: pot.training, level: state.gear.pot, accent: strain.accent, progress: pot.progress, flowering: pot.isFlowering || ready },
+        model: { kind: 'plant', strainId: pot.strainId, slot: index, training: pot.training, level: state.gear.pot, accent: strain.accent, progress: pot.progress, flowering: pot.isFlowering || ready },
         metrics: [['Růst', percentage(pot.progress)], ['Výška', `${value(pot.heightCm)} cm`],
             ['Voda', percentage(pot.water)], ['Živiny', percentage(pot.nutrients)], ['Zdraví', percentage(pot.health)],
             ['Odhad sušiny', grams(calcExpectedDryG(pot, strain))]],
@@ -215,7 +215,7 @@ function openItemDetail(kind, id, level) {
     document.getElementById('object-feedback').textContent = '';
     const entry = readItemDetail(selectedDetail);
     itemViewer.open(itemDialog.querySelector('.seed-detail-viewport'),
-        async () => (await import('./studio-objects.js')).buildObjectModel(entry.model),
+        async () => (await import('./studio-objects.js?v=odrudy1')).buildObjectModel(entry.model),
         entry.accent, entry.model.kind === 'light' && entry.model.level > 0 ? [-.31, -.47, .04] : undefined);
     if (!firstOpen && kind === 'gear') itemDialog.querySelector('.object-tiers [aria-pressed="true"]')?.focus();
 }

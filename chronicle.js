@@ -155,9 +155,9 @@ async function openReplay(story) {
     storyBody.append(stage, caption, range, play);
     show(0);
     try {
-        const { growthFilm } = await import('./growth-film.js');
+        const { growthFilm } = await import('./growth-film.js?v=odrudy1');
         if (!stage.isConnected || !storyDialog.open) return;
-        const film = growthFilm(canvas, story.slot);
+        const film = growthFilm(canvas, story.slot, story.strainId);
         draw = film.draw;
         stopDrawing = film.close;
         show(+range.value);
@@ -229,7 +229,7 @@ function renderCollection() {
         view.append(canvas, node('span', '', 'object-preview-fallback'), reset);
         box.append(view);
         const config = {kind:'cabinet', accent:'#a5dc7b', wraps:Object.keys(c.wraps).slice(-5), jars, record:bestHarvest()};
-        cabinetViewer.open(view, async () => (await import('./studio-objects.js')).buildObjectModel(config),config.accent,[.06,-.25,0]);
+        cabinetViewer.open(view, async () => (await import('./studio-objects.js?v=odrudy1')).buildObjectModel(config),config.accent,[.06,-.25,0]);
     } else {
         const buy = confirmedStoryAction('Pořídit osvětlenou vitrínu · 450 Kč', () => {
             if (c.cabinet || state.cash < 450) return;

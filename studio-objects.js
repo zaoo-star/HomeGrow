@@ -1,5 +1,5 @@
 import * as THREE from './vendor/three.module.min.js';
-import { createSpecimen } from './studio-plant.js';
+import { createSpecimen } from './studio-plant.js?v=odrudy1';
 
 const granular = new THREE.IcosahedronGeometry(1, 2);
 const points = granular.attributes.position;
@@ -322,7 +322,7 @@ export function buildObjectModel(config) {
     else if (config.kind === 'jar') jarPreview(parts, config);
     else if (config.kind === 'plant') {
         potPreview(parts, { level: config.level });
-        const specimen = createSpecimen(294 + (config.slot || 0));
+        const specimen = createSpecimen(294 + (config.slot || 0), config.strainId);
         specimen.update(config.progress, config.flowering, config.training);
         specimen.model.position.y = .91;
         parts.root.add(specimen.model);

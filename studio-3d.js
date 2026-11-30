@@ -1,5 +1,5 @@
 import * as THREE from './vendor/three.module.min.js';
-import { createSpecimen } from './studio-plant.js';
+import { createSpecimen } from './studio-plant.js?v=odrudy1';
 
 const materials = new Map();
 const textures = new Map();
@@ -444,14 +444,12 @@ function growRoom() {
             const i = planters.length;
             const pot = planter(root, 0, .37, .475, true);
             pot.position.y = .137;
-            const specimen = createSpecimen(294 + i);
-            specimen.model.position.y = .61;
-            pot.add(specimen.model);
             pot.userData.slot = i;
             view.potTargets.push(pot);
-            planters.push({ pot, specimen });
+            planters.push({ pot });
         }
-        planters.forEach(({pot, specimen}, i) => {
+        planters.forEach((planterSlot, i) => {
+            const {pot} = planterSlot;
             const slot = slots[i];
             pot.visible = !!slot;
             if (!slot) return;
@@ -459,8 +457,18 @@ function growRoom() {
             pot.position.x = (i % columns - (columns - 1) / 2) * .87;
             pot.position.z = slots.length < 3 ? .32 : i < 2 ? -.38 : .57;
             pot.scale.setScalar(slots.length === 1 ? 1 : .76);
-            specimen.model.visible = slot.planted;
-            specimen.update(slot.progress, slot.flowering, slot.training);
+            if (planterSlot.strainId !== slot.strainId || (!slot.planted && planterSlot.specimen)) {
+                planterSlot.specimen?.dispose();
+                planterSlot.specimen = undefined;
+                planterSlot.strainId = slot.strainId;
+            }
+            if (!slot.planted) return;
+            if (!planterSlot.specimen) {
+                planterSlot.specimen = createSpecimen(294 + i, slot.strainId);
+                planterSlot.specimen.model.position.y = .61;
+                pot.add(planterSlot.specimen.model);
+            }
+            planterSlot.specimen.update(slot.progress, slot.flowering, slot.training);
         });
         lamp.intensity = lit ? 8 : 0;
         specimenFill.intensity = lit ? 7 : .6;
