@@ -278,6 +278,7 @@ function refreshItemDetail() {
     for (const [i, action] of detail.actions.entries()) {
         const button = actions.children[i] || actions.appendChild(document.createElement('button'));
         button.type = 'button';
+        button.dataset.confirm = '';
         button.className = action.secondary ? '' : 'seed-buy-button';
         if (button.textContent !== action.label) button.textContent = action.label;
         button.disabled = Boolean(action.disabled);

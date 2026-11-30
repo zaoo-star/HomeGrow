@@ -340,10 +340,10 @@
                     </div>
                     <span id="grow-daylight" class="mono text-[10px] text-emerald-300 text-right">Světlo · 06:00</span>
                     <div class="light-switch" role="group" aria-label="Světelný cyklus">
-                        <button type="button" id="btn-cycle-veg" onclick="setLightCycle('18/6')" class="px-2 py-1 rounded-md text-[10px] font-extrabold transition">
+                        <button type="button" id="btn-cycle-veg" data-confirm="Přepnout světelný režim na 18/6" onclick="setLightCycle('18/6')" class="px-2 py-1 rounded-md text-[10px] font-extrabold transition">
                             18/6
                         </button>
-                        <button type="button" id="btn-cycle-bloom" onclick="setLightCycle('12/12')" class="px-2 py-1 rounded-md text-[10px] font-extrabold transition">
+                        <button type="button" id="btn-cycle-bloom" data-confirm="Přepnout světelný režim na 12/12" onclick="setLightCycle('12/12')" class="px-2 py-1 rounded-md text-[10px] font-extrabold transition">
                             12/12
                         </button>
                     </div>
@@ -404,7 +404,7 @@
                 <div id="grow-service" class="card-glass" hidden>
                     <h2 id="grow-service-title" class="font-bold text-amber-300"></h2>
                     <p id="grow-service-desc" class="mb-2 text-xs text-slate-400"></p>
-                    <button type="button" id="grow-service-action" class="object-inspect" onclick="resolveGrowIncident()"></button>
+                    <button type="button" id="grow-service-action" class="object-inspect" data-confirm="" onclick="resolveGrowIncident()"></button>
                 </div>
 
                 <details id="grow-advanced" class="card-glass grow-advanced">
@@ -726,12 +726,12 @@
                 <div class="card-glass club-panel">
                     <div class="club-panel-heading">
                         <h2><svg class="grow-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4V5Zm4 4h8m-8 4h5"/></svg>Živé poptávky</h2>
-                        <button type="button" onclick="requestNewOrder()" class="text-[10px] font-bold px-2.5 py-1 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 active:scale-95 transition">
+                        <button type="button" data-confirm="Vyžádat klubovou poptávku" onclick="requestNewOrder()" class="text-[10px] font-bold px-2.5 py-1 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 active:scale-95 transition">
                             + Klubová poptávka
                         </button>
                     </div>
                     <div class="mb-2">
-                        <button type="button" class="object-inspect" onclick="requestNewOrder('informal')">Neoficiální poptávka</button>
+                        <button type="button" class="object-inspect" data-confirm="Vyžádat neoficiální poptávku" onclick="requestNewOrder('informal')">Neoficiální poptávka</button>
                     </div>
                     <div id="orders-list" class="flex flex-col gap-2"></div>
                 </div>
@@ -846,30 +846,30 @@
 
         <div class="sub-panel flex items-center justify-between">
             <span class="text-xs font-bold text-emerald-50">Zvukové efekty</span>
-            <button type="button" id="btn-audio-toggle" onclick="toggleAudio()" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/35">
+            <button type="button" id="btn-audio-toggle" data-confirm="" onclick="toggleAudio()" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/35">
                 🔊 Zapnuto
             </button>
         </div>
 
         <div class="grid grid-cols-2 gap-2">
-            <button type="button" onclick="exportSaveString()" class="py-2 rounded-xl text-xs font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 active:scale-95 transition">
+            <button type="button" data-confirm="Zkopírovat uloženou pozici do schránky" onclick="exportSaveString()" class="py-2 rounded-xl text-xs font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 active:scale-95 transition">
                 📤 Kopírovat save
             </button>
-            <button type="button" onclick="importSaveString()" class="py-2 rounded-xl text-xs font-bold bg-purple-500/20 text-purple-300 border border-purple-400/40 active:scale-95 transition">
+            <button type="button" data-confirm="Nahradit současnou hru vloženou pozicí" onclick="importSaveString()" class="py-2 rounded-xl text-xs font-bold bg-purple-500/20 text-purple-300 border border-purple-400/40 active:scale-95 transition">
                 📥 Načíst save
             </button>
         </div>
 
         <div class="flex items-center gap-2">
             <span class="text-[10px] text-amber-300 font-bold">⏩ Test:</span>
-            <button type="button" onclick="fastForwardHours(1)" class="flex-1 mono text-[11px] font-bold py-2 rounded-xl bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 active:scale-95 transition">+1h</button>
-            <button type="button" onclick="fastForwardHours(6)" class="flex-1 mono text-[11px] font-bold py-2 rounded-xl bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 active:scale-95 transition">+6h</button>
+            <button type="button" data-confirm="Posunout herní čas o 1 h" onclick="fastForwardHours(1)" class="flex-1 mono text-[11px] font-bold py-2 rounded-xl bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 active:scale-95 transition">+1h</button>
+            <button type="button" data-confirm="Posunout herní čas o 6 h" onclick="fastForwardHours(6)" class="flex-1 mono text-[11px] font-bold py-2 rounded-xl bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 active:scale-95 transition">+6h</button>
         </div>
-        <button type="button" class="object-inspect" onclick="restorePrevious()">Obnovit pozici před posledním importem</button>
+        <button type="button" class="object-inspect" data-confirm="Nahradit současnou hru předchozí zálohou" onclick="restorePrevious()">Obnovit pozici před posledním importem</button>
         <textarea id="save-textarea" rows="2" aria-label="Kód uložené pozice" placeholder="Kód uložené pozice..."
                   class="w-full rounded-xl bg-black/80 text-emerald-300 border border-emerald-400/20 p-2 text-[11px] resize-none focus:outline-none focus:border-emerald-400"></textarea>
 
-        <button type="button" id="btn-reset-save" onclick="confirmResetSave()" class="w-full py-2 rounded-xl text-xs font-bold bg-rose-500/20 text-rose-200 border border-rose-400/40 active:scale-95 transition">
+        <button type="button" id="btn-reset-save" data-confirm="Smazat hru včetně předchozí zálohy" onclick="confirmResetSave()" class="w-full py-2 rounded-xl text-xs font-bold bg-rose-500/20 text-rose-200 border border-rose-400/40 active:scale-95 transition">
             🗑️ Resetovat hru
         </button>
     </div>
@@ -907,7 +907,7 @@
             <dl id="seed-detail-stats"></dl>
             <div class="seed-detail-order">
                 <span id="seed-detail-owned"></span>
-                <button type="button" id="seed-detail-buy" class="seed-buy-button" onclick="purchaseSeedFromDetail()"></button>
+                <button type="button" id="seed-detail-buy" class="seed-buy-button" data-confirm="" onclick="purchaseSeedFromDetail()"></button>
             </div>
             <p id="seed-detail-status" role="status"></p>
         </div>
@@ -1186,7 +1186,7 @@ let state = {
 
 let activeTab = 'grow';
 let plantingSlot = 0;
-let resetArmed = false;
+
 
 // Web Audio efekty
 const AudioFX = {
@@ -1333,7 +1333,6 @@ function loadGame() {
 }
 
 function openSaveModal() {
-    resetArmed = false;
     document.getElementById('btn-reset-save').textContent = '🗑️ Resetovat hru';
     document.getElementById('btn-audio-toggle').textContent = state.audioOn ? '🔊 Zapnuto' : '🔇 Vypnuto';
     document.getElementById('modal-save').classList.add('is-open');
@@ -1381,13 +1380,6 @@ function importSaveString() {
 }
 
 function confirmResetSave() {
-    const btn = document.getElementById('btn-reset-save');
-    if (!resetArmed) {
-        resetArmed = true;
-        btn.textContent = '⚠️ Klikni znovu pro reset!';
-        AudioFX.play('warn');
-        return;
-    }
     try { localStorage.removeItem(SAVE_KEY); localStorage.removeItem(SAVE_KEY + '-previous'); } catch (e) {}
     location.reload();
 }
@@ -1580,6 +1572,21 @@ function fastForwardHours(hrs) {
     renderAll();
     saveGame();
 }
+
+// The native dialog pauses the simulation until the player decides.
+document.addEventListener('click', event => {
+    const button = event.target.closest?.('button[data-confirm]');
+    if (!button || button.disabled) return;
+    const label = button.innerText.trim().replace(/\s+/g, ' ');
+    const subject = button.closest('dialog')?.querySelector('h2')?.textContent;
+    let action = button.dataset.confirm || label;
+    if (button.id === 'btn-audio-toggle') action = state.audioOn ? 'Vypnout zvuk' : 'Zapnout zvuk';
+    const message = [subject, action, 'Provést tuto akci?'].filter(Boolean).join('\n');
+    if (!window.confirm(message)) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+    }
+}, true);
 
 const roomPreviewToggles = document.querySelectorAll('.room-preview-toggle');
 for (const button of roomPreviewToggles) {
@@ -1875,18 +1882,18 @@ function renderGrowTab() {
             ${pot.hasMold ? `<div class="text-[10px] text-rose-300 mb-1.5">🍄 Vysoká vlhkost v květu způsobila plíseň!</div>` : ''}
 
             ${ready ? `
-                <button type="button" onclick="harvestPot(${idx})" class="w-full py-2.5 rounded-xl text-xs font-extrabold bg-emerald-500 text-emerald-950 active:scale-95 transition">
+                <button type="button" data-confirm="" onclick="harvestPot(${idx})" class="w-full py-2.5 rounded-xl text-xs font-extrabold bg-emerald-500 text-emerald-950 active:scale-95 transition">
                     Sklidit zralé květy (~${estDry} g sušiny)
                 </button>
             ` : `
                 <div class="plant-actions grid gap-1.5" style="grid-template-columns:repeat(${canFlush ? 3 : 2},minmax(0,1fr))">
-                    <button type="button" onclick="waterPot(${idx})" class="py-2 rounded-xl text-[11px] font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 active:scale-95 transition">
+                    <button type="button" data-confirm="" onclick="waterPot(${idx})" class="py-2 rounded-xl text-[11px] font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-400/40 active:scale-95 transition">
                         Zalít +${doseWater()} % · ${formatMoney(waterCost(doseWater()))}
                     </button>
-                    <button type="button" onclick="feedPot(${idx})" class="py-2 rounded-xl text-[11px] font-bold bg-purple-500/20 text-purple-200 border border-purple-400/40 active:scale-95 transition">
+                    <button type="button" data-confirm="" onclick="feedPot(${idx})" class="py-2 rounded-xl text-[11px] font-bold bg-purple-500/20 text-purple-200 border border-purple-400/40 active:scale-95 transition">
                         Hnojivo ${doseFeed()} % · ${formatMoney(feedCost(doseFeed()))}
                     </button>
-                    ${canFlush ? `<button type="button" onclick="flushPot(${idx})" ${canFlush && !isFlushed ? '' : 'disabled'}
+                    ${canFlush ? `<button type="button" data-confirm="" onclick="flushPot(${idx})" ${canFlush && !isFlushed ? '' : 'disabled'}
                             class="py-2 rounded-xl text-[11px] font-bold border active:scale-95 transition disabled:opacity-35 ${isFlushed ? 'bg-emerald-500 text-emerald-950 border-emerald-300' : 'bg-amber-500/20 text-amber-300 border-amber-400/40'}">
                         ${isFlushed ? 'Propláchnuté' : `Proplach · ${formatMoney(supplyPrice('flush'))}`}
                     </button>` : ''}
@@ -2410,7 +2417,7 @@ function renderDryTab() {
                                     <option value="careful" ${net.trim !== 'quick' ? 'selected' : ''}>Pečlivý · vyšší kvalita</option>
                                 </select>
                             </label>
-                            <button type="button" onclick="jarFromNet(${idx})" class="px-3 py-2 rounded-xl text-xs font-extrabold bg-emerald-500 text-emerald-950 active:scale-95 transition">
+                            <button type="button" data-confirm="" onclick="jarFromNet(${idx})" class="px-3 py-2 rounded-xl text-xs font-extrabold bg-emerald-500 text-emerald-950 active:scale-95 transition">
                                 Do sklenice
                             </button>
                         ` : `<span class="mono text-[10px] text-cyan-300 whitespace-nowrap">Zbývá ${formatHours(remH)}</span>`}
@@ -2484,7 +2491,7 @@ function renderDryTab() {
                 row.className = 'sub-panel flex justify-between items-center';
                 row.innerHTML = `
                     <span class="text-xs font-bold text-emerald-50">5 g <b style="color:${s.accent};">${s.name}</b> → 1 g Rosin</span>
-                    <button type="button" onclick="pressRosin('${j.id}')" class="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-400/40 active:scale-95 transition">
+                    <button type="button" data-confirm="Vylisovat 5 g ze sklenice na 1 g rosinu" onclick="pressRosin('${j.id}')" class="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-400/40 active:scale-95 transition">
                         🔥 Vylisovat
                     </button>
                 `;
@@ -2762,7 +2769,7 @@ function renderBizTab() {
                     </button>
                 ` : `<span class="text-[10px] text-slate-400">🔒 Ozve se, až budeš mít aspoň 2 g ve sklenici</span>`}
                 ${hasRosin ? `
-                    <button type="button" onclick="directSellRosin()" class="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-400/40 active:scale-95 transition">
+                    <button type="button" data-confirm="" onclick="directSellRosin()" class="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-400/40 active:scale-95 transition">
                         🍯 Prodat 1g Rosin (${formatMoney(1750 * getRepBonusMult())})
                     </button>
                 ` : ''}
@@ -2831,7 +2838,7 @@ function chooseSaleJar(buyerId) {
     storyPage('Vyber šarži pro výkup');
     for (const jar of state.curedJars.filter(j => j.grams >= 2)) {
         const label = originOf(jar).name + ' · skladem ' + jar.grams + ' g · 2 g za ' + formatMoney(directPrice(jar, buyerId));
-        storyBody.append(storyAction(label, () => {
+        storyBody.append(confirmedStoryAction(label, () => {
             storyDialog.close();
             directSellJar(buyerId, jar.id);
         }));
@@ -2994,7 +3001,7 @@ function renderTentSwitch() {
     const data = [0, 1].map(i => i === act ? extractTent() : state.tentSlots?.[i]);
     const html = [0, 1].map(i => {
         const t = data[i];
-        if (!t) return `<button type="button" class="tent-chip tent-chip-buy" onclick="buySecondTent()">+ Druhý stan<small>${formatMoney(SECOND_TENT_COST)}</small></button>`;
+        if (!t) return `<button type="button" class="tent-chip tent-chip-buy" data-confirm="Koupit druhý stan za ${formatMoney(SECOND_TENT_COST)}" onclick="buySecondTent()">+ Druhý stan<small>${formatMoney(SECOND_TENT_COST)}</small></button>`;
         const need = i !== act ? tentNeeds(t) : '';
         return `<button type="button" class="tent-chip ${i === act ? 'is-active' : ''}" onclick="switchTent(${i})">
             ⛺ Stan ${i + 1}${need ? ` <span class="tent-need">• ${need}</span>` : ''}<small>${tiers[t.gear?.tent || 0].name}</small></button>`;
@@ -3291,8 +3298,8 @@ window.addEventListener('DOMContentLoaded', () => {
 });
 </script>
 <script src="./grow-systems.js"></script>
-<script src="./chronicle.js"></script>
-<script src="./game-details.js?v=prehled2"></script>
+<script src="./chronicle.js?v=confirm1"></script>
+<script src="./game-details.js?v=confirm1"></script>
 <script type="module" src="./studio-3d.js"></script>
 </body>
 </html>

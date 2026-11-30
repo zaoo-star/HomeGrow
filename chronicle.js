@@ -53,6 +53,12 @@ function storyAction(label, act) {
     return btn;
 }
 
+function confirmedStoryAction(label, act, message = label) {
+    const button = storyAction(label, act);
+    button.dataset.confirm = message;
+    return button;
+}
+
 function stopStory() {
     clearInterval(playback);
     playback = undefined;
@@ -91,7 +97,7 @@ function inspectOwnedPacket(id) {
         view.classList.add('packet-opened');
         const tray = node('div', null, 'seed-tray');
         for (let i = 0; i < Math.min(8, count); i++) {
-            const seed = storyAction('', () => plantSeed(id));
+            const seed = confirmedStoryAction('', () => plantSeed(id), 'Zasadit ' + strain.name + ' · substrát ' + formatMoney(supplyPrice('substrate')));
             seed.className = 'loose-seed';
             seed.setAttribute('aria-label', 'Zasadit semínko ' + (i + 1));
             seed.style.animationDelay = i * 45 + 'ms';
@@ -184,7 +190,7 @@ function openBatch(story) {
     label.value = story.style;
     const revenue = story.sales.reduce((sum, sale) => sum + sale.amount, 0);
     storyBody.append(node('p', getStrain(story.strainId).name + (story.slot ? (story.tent ? ' · stan ' + story.tent : '') + ' · květináč č. ' + story.slot : ' · původní zásoba')),
-        title, label, storyAction('Uložit etiketu', () => {
+        title, label, confirmedStoryAction('Uložit etiketu', () => {
             story.name = title.value.trim() || getStrain(story.strainId).name;
             story.style = Number(label.value);
             saveGame(); renderAll(); storyDialog.close();
@@ -225,7 +231,7 @@ function renderCollection() {
         const config = {kind:'cabinet', accent:'#a5dc7b', wraps:Object.keys(c.wraps).slice(-5), jars, record:bestHarvest()};
         cabinetViewer.open(view, async () => (await import('./studio-objects.js')).buildObjectModel(config),config.accent,[.06,-.25,0]);
     } else {
-        const buy = storyAction('Pořídit osvětlenou vitrínu · 450 Kč', () => {
+        const buy = confirmedStoryAction('Pořídit osvětlenou vitrínu · 450 Kč', () => {
             if (c.cabinet || state.cash < 450) return;
             state.cash -= 450; c.cabinet = true; saveGame(); renderAll();
         });
